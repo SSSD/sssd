@@ -59,6 +59,7 @@ def client_setup_sssd(client: Client, provider: IPA | LDAP):
     else:
         client.sssd.domain["local_auth_policy"] = "enable:passkey"
 
+    client.sssd.clear()
     client.sssd.start()
 
 
@@ -189,6 +190,7 @@ def test_gdm__passkey_login_succeeds_when_pin_disabled(client: Client, ipa: IPA)
     client.gdm.kb_send("tab")
     client.gdm.click_on("Security key PIN")
     client.gdm.kb_send("enter")
+    time.sleep(2)
     client.gdm.assert_text("Touch security key")
     client.vfido.touch()
     client.gdm.wait_for_login(client)
@@ -318,7 +320,9 @@ def test_gdm__passkey_login_rejected_when_passkey_mapping_removed(client: Client
     client.gdm.click_on("listed?")
     client.gdm.kb_write(testuser)
     client.gdm.kb_send("tab")
-    assert client.gdm.assert_text("Password"), "User was not prompted for Password as expected!"
+    assert client.gdm.assert_text_with_output("Password").rc == 0, (
+        "User was not prompted for Password as expected!"
+    )
 
 
 @pytest.mark.builtwith(client=["gdm", "passkey", "vfido"])
@@ -368,7 +372,10 @@ def test_gdm__passkey_login_rejected_with_unregistered_mapping(client: Client, i
     client.gdm.kb_send("tab")
     client.gdm.click_on("Security key PIN")
     client.gdm.kb_write(pin)
-    assert client.gdm.assert_text("Security key PIN"), "User was not prompted again for PIN as expected!"
+    client.gdm.kb_send("tab")
+    assert client.gdm.assert_text_with_output("Security key PIN").rc == 0, (
+        "User was not prompted again for PIN as expected!"
+    )
 
 
 @pytest.mark.builtwith(client=["gdm", "passkey", "vfido"])
@@ -396,6 +403,8 @@ def test_gdm__passkey_local_login_succeeds_with_pin(client: Client, ldap: LDAP):
     client_setup_vfido(client, pin=pin)
 
     ldap.user(testuser).add()
+
+    import time; time.sleep(5)
 
     mapping = client.sssctl.passkey_register(username=testuser, domain="ldap.test", pin=123456, virt_type="vfido")
 
@@ -483,6 +492,7 @@ def test_gdm__smartcard_login_succeeds_with_pin(client: Client, ipa: IPA):
 
     enroll_smartcard(client, ipa, testuser, id="01")
 
+    client.gdm.kb_send("esc")
     client.gdm.click_on("listed?")
     client.gdm.kb_write(testuser)
     client.gdm.kb_send("tab")
@@ -493,7 +503,6 @@ def test_gdm__smartcard_login_succeeds_with_pin(client: Client, ipa: IPA):
 
 
 @pytest.mark.builtwith(client="gdm")
-@pytest.mark.builtwith(client="vfido")
 @pytest.mark.topology(KnownTopology.BareIPA)
 def test_gdm__smartcard_login_fails_with_incorrect_pin(client: Client, ipa: IPA):
     """
@@ -518,6 +527,7 @@ def test_gdm__smartcard_login_fails_with_incorrect_pin(client: Client, ipa: IPA)
 
     enroll_smartcard(client, ipa, testuser)
 
+    client.gdm.kb_send("esc")
     client.gdm.click_on("listed?")
     client.gdm.kb_send("tab")
     client.gdm.click_on("Username")
@@ -528,14 +538,16 @@ def test_gdm__smartcard_login_fails_with_incorrect_pin(client: Client, ipa: IPA)
 
     client.gdm.kb_write(pin[:-1])
     time.sleep(5)
-    assert client.gdm.assert_text("PIN"), "No new PIN prompt! User may have logged in with incorrect PIN!"
-    client.gdm.done()
+    assert client.gdm.assert_text_with_output("PIN").rc == 0, (
+        "No new PIN prompt! User may have logged in with incorrect PIN!"
+    )
 
 
 @pytest.mark.flaky(max_runs=5)
 @pytest.mark.importance("critical")
 @pytest.mark.topology(KnownTopology.BareIPA)
 @pytest.mark.builtwith(client="gdm")
+@pytest.mark.builtwith(client="vfido")
 def test_gdm__smartcard_login_succeeds_with_certs_and_passkey(client: Client, ipa: IPA):
     """
     :title: Login via GDM using smart card and passkey
@@ -571,6 +583,7 @@ def test_gdm__smartcard_login_succeeds_with_certs_and_passkey(client: Client, ip
 
     ipa.user(testuser).passkey_add_register(client=client, pin=pin, virt_type="vfido")
 
+    client.gdm.kb_send("esc")
     client.gdm.click_on("listed?")
     client.gdm.kb_write(testuser)
     client.gdm.kb_send("tab")
@@ -584,6 +597,7 @@ def test_gdm__smartcard_login_succeeds_with_certs_and_passkey(client: Client, ip
     # from previous login
     client.journald.clear()
 
+    client.gdm.kb_send("esc")
     client.gdm.click_on("listed?")
     client.gdm.kb_write(testuser)
     client.gdm.kb_send("tab")
@@ -601,7 +615,7 @@ def test_gdm__smartcard_login_succeeds_with_certs_and_passkey(client: Client, ip
 
 @pytest.mark.topology(KnownTopology.GDM)
 @pytest.mark.builtwith(client="gdm")
-@pytest.mark.builtwith(client="idp-provider")
+@pytest.mark.builtwith(client="external-idp")
 def test_gdm__xidp_login_rejected_for_invalid_password(client: Client, ipa: IPA, keycloak: Keycloak):
     """
     :title: Login via GDM with external IdP user is rejected with invalid password
@@ -622,10 +636,12 @@ def test_gdm__xidp_login_rejected_for_invalid_password(client: Client, ipa: IPA,
         client, testuser, password[:-1]
     ), "GDM EIdP Login passed when it should have failed!"
 
+    client.gdm.done()
+
 
 @pytest.mark.topology(KnownTopology.GDM)
 @pytest.mark.builtwith(client="gdm")
-@pytest.mark.builtwith(client="idp-provider")
+@pytest.mark.builtwith(client="external-idp")
 def test_gdm__xidp_login_rejected_when_user_disabled(client: Client, ipa: IPA, keycloak: Keycloak):
     """
     :title: Login via GDM with external IdP user is rejected when login is disabled
@@ -647,10 +663,12 @@ def test_gdm__xidp_login_rejected_when_user_disabled(client: Client, ipa: IPA, k
 
     assert not client.gdm.login_idp(client, testuser, password), "GDM EIdP Login passed when it should have failed!"
 
+    client.gdm.done()
+
 
 @pytest.mark.topology(KnownTopology.GDM)
 @pytest.mark.builtwith(client="gdm")
-@pytest.mark.builtwith(client="idp-provider")
+@pytest.mark.builtwith(client="external-idp")
 def test_gdm__xidp_user_is_forced_to_change_password_before_login(client: Client, ipa: IPA, keycloak: Keycloak):
     """
     :title: Login via GDM with external IdP when user must change their password
@@ -674,12 +692,13 @@ def test_gdm__xidp_user_is_forced_to_change_password_before_login(client: Client
         client, testuser, f"{password}:::NewPa55"
     ), "GDM EIdP Login with password change failed!"
 
+    client.gdm.done()
 
-@pytest.mark.flaky(max_runs=5)
+
 @pytest.mark.importance("critical")
 @pytest.mark.topology(KnownTopology.GDM)
 @pytest.mark.builtwith(client="gdm")
-@pytest.mark.builtwith(client="idp-provider")
+@pytest.mark.builtwith(client="external-idp")
 def test_gdm__xidp_login_succeeds_and_gets_kerberos_ticket(client: Client, ipa: IPA, keycloak: Keycloak):
     """
     :title: Login via GDM with external IdP user
@@ -701,3 +720,5 @@ def test_gdm__xidp_login_succeeds_and_gets_kerberos_ticket(client: Client, ipa: 
     assert client.gdm.login_idp(client, testuser, password), "GDM EIdP Login failed!"
 
     assert kerberos(client.host).user_has_tgt("kcgdmuser1", ipa.realm), "Kerberos ticket not found!"
+
+    client.gdm.done()
