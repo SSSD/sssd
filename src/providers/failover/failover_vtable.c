@@ -35,6 +35,15 @@ sss_failover_vtable_set_connect(struct sss_failover_ctx *fctx,
 }
 
 void
+sss_failover_vtable_set_disconnected(struct sss_failover_ctx *fctx,
+                                     sss_failover_vtable_disconnected_t cb,
+                                     void *data)
+{
+    fctx->vtable->disconnected.cb = cb;
+    fctx->vtable->disconnected.data = data;
+}
+
+void
 sss_failover_vtable_set_conn_reusable(struct sss_failover_ctx *fctx,
                                       sss_failover_vtable_conn_reusable_t cb,
                                       void *data)
