@@ -265,7 +265,7 @@ sss_failover_connection_set(struct sss_failover_ctx *fctx, void *connection)
     size_t ref_count;
     void *ptr;
 
-    if (connection == fctx->connection) {
+    if (sss_failover_connection_cmp(fctx, connection)) {
         /* It is the same connection, nothing to do. This also covers the case
          * where both are set to NULL. */
         return;
@@ -338,4 +338,11 @@ sss_failover_connection_get_ref(TALLOC_CTX *mem_ctx, struct sss_failover_ctx *fc
     }
 
     return conn;
+}
+
+bool
+sss_failover_connection_cmp(struct sss_failover_ctx *fctx,
+                            void *conn)
+{
+    return fctx->connection == conn;
 }
