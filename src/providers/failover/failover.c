@@ -185,7 +185,7 @@ sss_failover_set_active_server(struct sss_failover_ctx *fctx,
                                struct sss_failover_server *server)
 {
     if (fctx->active_server != NULL) {
-        if (server == fctx->active_server) {
+        if (sss_failover_active_server_cmp(fctx, server)) {
             /* it is the same server, nothing to do */
             return;
         }
@@ -211,6 +211,13 @@ sss_failover_set_active_server(struct sss_failover_ctx *fctx,
         sss_failover_set_connection(fctx, NULL);
         return;
     }
+}
+
+bool
+sss_failover_active_server_cmp(struct sss_failover_ctx *fctx,
+                               struct sss_failover_server *server)
+{
+    return fctx->active_server == server;
 }
 
 bool
