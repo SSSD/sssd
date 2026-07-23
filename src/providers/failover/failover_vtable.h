@@ -77,6 +77,17 @@ typedef bool
                                        void *connection,
                                        void *pvt);
 
+typedef void
+(*sss_failover_vtable_conn_op_start_t)(struct sss_failover_ctx *fctx,
+                                      void *connection,
+                                      void *pvt);
+
+typedef void
+(*sss_failover_vtable_conn_op_done_t)(struct sss_failover_ctx *fctx,
+                                      void *connection,
+                                      void *pvt);
+
+
 struct sss_failover_vtable_connect {
     sss_failover_vtable_connect_send_t send;
     sss_failover_vtable_connect_recv_t recv;
@@ -90,6 +101,16 @@ struct sss_failover_vtable_disconnected {
 
 struct sss_failover_vtable_conn_reusable {
     sss_failover_vtable_conn_reusable_t cb;
+    void *data;
+};
+
+struct sss_failover_vtable_conn_op_start {
+    sss_failover_vtable_conn_op_start_t cb;
+    void *data;
+};
+
+struct sss_failover_vtable_conn_op_done {
+    sss_failover_vtable_conn_op_done_t cb;
     void *data;
 };
 
@@ -107,6 +128,12 @@ struct sss_failover_vtable {
 
     /* Check whether a connection can be reused for a new operation. */
     struct sss_failover_vtable_conn_reusable conn_reusable;
+
+    /* Connection is used by new operation. */
+    struct sss_failover_vtable_conn_op_start conn_op_start;
+
+    /* Operation using the connection finished. */
+    struct sss_failover_vtable_conn_op_done conn_op_done;
 };
 
 void
@@ -130,5 +157,15 @@ sss_failover_vtable_set_kinit(struct sss_failover_ctx *fctx,
                               sss_failover_vtable_kinit_send_t send_fn,
                               sss_failover_vtable_kinit_recv_t recv_fn,
                               void *data);
+
+void
+sss_failover_vtable_set_conn_op_start(struct sss_failover_ctx *fctx,
+                                      sss_failover_vtable_conn_op_start_t cb,
+                                      void *data);
+
+void
+sss_failover_vtable_set_conn_op_done(struct sss_failover_ctx *fctx,
+                                     sss_failover_vtable_conn_op_done_t cb,
+                                     void *data);
 
 #endif /* _FAILOVER_VTABLE_H_ */
