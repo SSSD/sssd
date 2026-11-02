@@ -5,8 +5,9 @@ Tests where the ``id_provider`` is set to ``ldap`` and the ``auth_provider``
 is set to ``krb5``. They use ``KnownTopology.LDAP_KRB5`` (client + LDAP + KDC,
 host keytab provisioned by the topology controller).
 
-Misc krb cases ported from sssd-qe krb_misc and the credential cache location
-cases from sssd-qe krb_credential_cache are included in this module.
+Misc krb cases ported from sssd-qe krb_misc, the credential cache location
+cases from sssd-qe krb_credential_cache and the SASL GSSAPI bind cases are
+included in this module.
 
 :requirement: SSSD - Kerberos
 """
@@ -14,6 +15,7 @@ cases from sssd-qe krb_credential_cache are included in this module.
 from __future__ import annotations
 
 import time
+from datetime import datetime
 from fnmatch import fnmatch
 
 import pytest
@@ -771,3 +773,56 @@ def test_ldap_krb5__access_provider_krb5_denies_deleted_user_with_k5login(
 
     assert not client.auth.ssh.password("user1", "Secret123"), "user1 login should fail after LDAP deletion!"
     assert client.auth.ssh.password("user2", "Secret123"), "user2 login should still succeed!"
+
+
+@pytest.mark.importance("high")
+@pytest.mark.authentication
+@pytest.mark.parametrize("lifetime", [120, 600])
+@pytest.mark.topology(KnownTopology.LDAP_KRB5)
+def test_ldap_krb5__ldap_krb5_ticket_lifetime_is_used_for_the_gssapi_service_ticket(
+    client: Client, provider: GenericProvider, kdc: KDC, lifetime: int
+):
+    """
+    :title: GSSAPI bind obtains its credentials for the configured ticket lifetime
+
+    :setup:
+        1. Create user "user1" and its kerberos principal
+        2. Configure SSSD with a GSSAPI bind and ldap_krb5_ticket_lifetime
+        3. Start SSSD
+    :steps:
+        1. Resolve user1
+        2. Check the service credential cache and the lifetime of the TGT in it
+    :expectedresults:
+        1. User is resolvable
+        2. The TGT is valid for exactly ldap_krb5_ticket_lifetime seconds
+    :customerscenario: False
+    """
+    provider.user("user1").add()
+    kdc.principal("user1").add()
+
+    client.sssd.common.sasl_gssapi(kdc)
+    client.sssd.domain["ldap_krb5_ticket_lifetime"] = str(lifetime)
+    client.sssd.start()
+
+    assert client.tools.id("user1"), "User user1 is not resolvable!"
+
+    ccache = f"/var/lib/sss/db/ccache_{kdc.realm}"
+    assert client.fs.exists(ccache), f"GSSAPI service credential cache {ccache} was not created!"
+
+    service = f"ldap/{provider.host.hostname}@{kdc.realm}"
+    tgt = f"krbtgt/{kdc.realm}@{kdc.realm}"
+    result = client.host.conn.run(f"LC_ALL=C klist -c FILE:{ccache}")
+
+    lifetimes = {}
+    for line in result.stdout.splitlines():
+        fields = line.split()
+        if len(fields) != 5 or fields[4] not in (service, tgt):
+            continue
+
+        start = datetime.strptime(f"{fields[0]} {fields[1]}", "%m/%d/%y %H:%M:%S")
+        expires = datetime.strptime(f"{fields[2]} {fields[3]}", "%m/%d/%y %H:%M:%S")
+        lifetimes[fields[4]] = int((expires - start).total_seconds())
+
+    assert service in lifetimes, f"No ticket for {service} in {ccache}:\n{result.stdout}"
+    granted = lifetimes[tgt]
+    assert granted == lifetime, f"TGT in {ccache} is valid for {granted} seconds, expected {lifetime}!"
