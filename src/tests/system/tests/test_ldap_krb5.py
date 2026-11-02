@@ -104,9 +104,7 @@ def test_ldap_krb5__ldap_child_handles_missing_keytab_without_segfault(
     :setup:
         1. Create user and kerberos principal
         2. Configure SSSD
-        3. Configure ``ldap_krb5_keytab`` to ``/etc/krb5.keytab`` (topology default path
-           and SELinux context), remove that file via :meth:`client.fs.rm` (backed up for
-           teardown), then start SSSD
+        3. Remove the provisioned keytab and start SSSD
     :steps:
         1. Trigger user lookup
         2. Check journal for segfault messages
@@ -120,13 +118,9 @@ def test_ldap_krb5__ldap_child_handles_missing_keytab_without_segfault(
     provider.user("puser1").add(uid=1001, gid=1001, password="12345678")
     kdc.principal("puser1").add(password="12345678")
 
-    client.sssd.common.krb5_auth(kdc)
-    client.sssd.domain["ldap_sasl_mech"] = "GSSAPI"
-
-    # Use the real keytab path (correct SELinux type); avoid /tmp copies. fs.rm backs up
-    # and restores /etc/krb5.keytab after the test.
-    client.sssd.domain["ldap_krb5_keytab"] = "/etc/krb5.keytab"
-    client.fs.rm("/etc/krb5.keytab")
+    client.sssd.common.sasl_gssapi(kdc)
+    keytab = client.sssd.domain["ldap_krb5_keytab"]
+    client.fs.rm(keytab)
 
     client.sssd.restart(clean=True)
 
@@ -172,9 +166,9 @@ def test_ldap_krb5__keytab_selects_correct_principal_with_multiple_realms(
     provider.user("puser1").add(uid=1001, gid=1001, password="12345678")
     kdc.principal("puser1").add(password="12345678")
 
-    # Topology provisions host keytab at /etc/krb5.keytab; copy for ktutil input.
+    keytab = client.sssd.domain["ldap_krb5_keytab"]
     valid_keytab = "/tmp/sssd_client_valid.keytab"
-    client.fs.copy("/etc/krb5.keytab", valid_keytab)
+    client.fs.copy(keytab, valid_keytab)
 
     wrong_principal = f"nfs/{client.host.hostname}@TEST.EXAMPLE.COM"
     mixed_keytab = "/tmp/first_invalid.keytab"
@@ -187,13 +181,12 @@ def test_ldap_krb5__keytab_selects_correct_principal_with_multiple_realms(
     if result.rc != 0:
         pytest.skip(f"ktutil failed to create mixed keytab: {result.stderr or result.stdout}")
 
-    client.fs.rm("/etc/krb5.keytab")
-    client.fs.copy(mixed_keytab, "/etc/krb5.keytab")
+    client.fs.rm(keytab)
+    client.fs.copy(mixed_keytab, keytab, mode="0600")
 
     client.sssd.common.krb5_auth(kdc)
     client.sssd.domain["krb5_realm"] = "TEST.EXAMPLE.COM"
     client.sssd.domain["ldap_sasl_mech"] = "GSSAPI"
-    client.sssd.domain["ldap_krb5_keytab"] = "/etc/krb5.keytab"
     client.sssd.domain["debug_level"] = "0xFFF0"
     client.sssd.start()
 
@@ -677,8 +670,9 @@ def test_ldap_krb5__access_provider_krb5_allows_cross_user_access_via_k5login(
     :setup:
         1. Create LDAP users with matching groups and Kerberos principals
         2. Configure SSSD with LDAP+KRB5 and access_provider=krb5, then start SSSD
-        3. Enable GSSAPI authentication, relax the strict acceptor check and reload SSHD
-        4. Create home directories for both users and user1's .k5login listing both principals
+        3. Link the keytab provisioned by the topology controller as the system default
+        4. Enable GSSAPI authentication, relax the strict acceptor check and reload SSHD
+        5. Create home directories for both users and user1's .k5login listing both principals
     :steps:
         1. Log in as user1 directly with user1's password
         2. Log in as user2, then from that session use the cached ticket to SSH as user1 via GSSAPI
@@ -698,6 +692,12 @@ def test_ldap_krb5__access_provider_krb5_allows_cross_user_access_via_k5login(
     client.sssd.domain["access_provider"] = "krb5"
     client.sssd.domain["cache_credentials"] = "true"
     client.sssd.start()
+
+    # sshd picks its GSSAPI acceptor key from the system default keytab,
+    # link it to the keytab provisioned by the topology controller.
+    client.fs.backup("/etc/krb5.keytab")
+    keytab = client.sssd.domain["ldap_krb5_keytab"]
+    client.host.conn.run(f"ln -sf {keytab} /etc/krb5.keytab")
 
     client.sshd.config_set([{"GSSAPIAuthentication": "yes", "GSSAPIStrictAcceptorCheck": "no"}])
     client.sshd.reload()
