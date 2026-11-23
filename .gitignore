@@ -131,3 +131,4 @@ src/tests/system/docs/_build
 src/tests/system/docs/api
 !src/tests/system/docs/Makefile
 !src/tests/system/lib/sssd
+src/tests/system/mhc-idp-credentials.yaml
