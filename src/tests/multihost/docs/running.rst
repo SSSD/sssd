@@ -137,21 +137,9 @@ Executing Tests
 
         * Only collect tests, do not execute::
 
-                $ cd sssd/src/tests/multihost/ipa
-                $ pytest -s -v --multihost-config=mhc.yaml -v test_hbac.py \
+                $ cd <test-suite-directory>
+                $ pytest -s -v --multihost-config=mhc.yaml -v <test_module.py> \
                 --collect-only
-                ====================== test session starts ===============
-                collected 6 items
-                <Module 'test_hbac.py'>
-                  <Class 'Testipahbac'>
-                    <Instance '()'>
-                      <Function 'test_sssctl_sshd'>
-                      <Function 'test_hbac_changes'>
-                      <Function 'test_hbac_refresh_time'>
-                      <Function 'test_multiple_hbac_rules'>
-                      <Function 'test_nested_groups'>
-                      <Function 'test_auto_private_group'>
-                ========== no tests ran in 0.01 seconds ==============
 
         * Executing test suite::
 
