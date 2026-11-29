@@ -402,7 +402,16 @@ sss_resp_get_shell_override(struct ldb_message *msg,
                             struct sss_domain_info *domain)
 {
     const char *shell;
+    bool is_override = false;
     int i;
+
+    shell = sss_view_ldb_msg_find_attr_as_string_ex(domain, msg, SYSDB_SHELL,
+                                                    NULL, &is_override);
+
+    /* Individual overrides have the highest priority, same as homedir. */
+    if (is_override) {
+        return shell;
+    }
 
     /* Check whether we are unconditionally overriding
      * the server for the login shell. */
@@ -412,8 +421,6 @@ sss_resp_get_shell_override(struct ldb_message *msg,
         return rctx->override_shell;
     }
 
-    shell = sss_view_ldb_msg_find_attr_as_string(domain, msg, SYSDB_SHELL,
-                                                 NULL);
     if (shell == NULL) {
         /* Check whether there is a default shell specified */
         if (domain->default_shell) {

@@ -1036,10 +1036,16 @@ fallback_homedir = /home/%u
                     <listitem>
                         <para>
                             Override the login shell for all users. This
-                            option supersedes any other shell options if
-                            it takes effect and can be set either in the
-                            [nss] section or per-domain.
+                            option can be set either in the [nss] section or per-domain.
                         </para>
+                        <para>
+                            Please note, the login shell from a specific override for the user,
+                            either locally (see
+                            <citerefentry><refentrytitle>sss_override</refentrytitle>
+                            <manvolnum>8</manvolnum></citerefentry>) or centrally managed IPA
+                            id-overrides, has a higher precedence and will be used instead of the
+                            value given by override_shell.
+                       </para>
                         <para>
                             Default: not set (SSSD will use the value
                             retrieved from LDAP)
