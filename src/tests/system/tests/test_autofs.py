@@ -9,6 +9,7 @@ from __future__ import annotations
 import time
 
 import pytest
+from pytest_mh import mh_fixture
 from sssd_test_framework.roles.client import Client
 from sssd_test_framework.roles.generic import GenericProvider
 from sssd_test_framework.roles.ldap import LDAP
@@ -715,3 +716,565 @@ def test_autofs__unknown_mount_point_error_is_immediate(client: Client, nfs: NFS
 
     elapsed_ms = int(next(line for line in result.stdout_lines if line.startswith("elapsed_ms=")).split("=")[1])
     assert elapsed_ms < 5000, f"Unknown mount point lookup was delayed ({elapsed_ms} ms), it should be immediate!"
+
+
+@pytest.mark.topology(KnownTopology.LDAP)
+@pytest.mark.parametrize(
+    "search_base",
+    [
+        pytest.param("rootdse", marks=pytest.mark.importance("medium")),
+        pytest.param("inherited", marks=pytest.mark.importance("high")),
+        pytest.param("explicit", marks=pytest.mark.importance("high")),
+    ],
+)
+def test_autofs__ldap_search_base_selection(client: Client, ldap: LDAP, nfs: NFS, search_base: str):
+    """
+    :title: Autofs discovers, inherits, or overrides the LDAP search base
+    :description:
+        Exercise rootDSE discovery when no base is configured, inheritance from
+        ldap_search_base, and an explicit ldap_autofs_search_base overriding it.
+    :setup:
+        1. Create NIS automount maps and an NFS export in a dedicated LDAP subtree
+        2. Configure the selected search-base scenario and enable autofs
+        3. Start SSSD with an empty cache
+    :steps:
+        1. Load automount maps and mount the export
+        2. Read the domain log
+    :expectedresults:
+        1. The configured map and export are available; excluded maps are absent
+        2. SSSD logs the selected search base or rootDSE discovery
+    :customerscenario: False
+    :requirement: autofs
+    """
+    subtree = ldap.ou("mount").add()
+    other = ldap.ou("other-mounts").add()
+    export = nfs.export("export").add()
+    master = ldap.automount.map("auto.master", basedn=subtree).add()
+    exports = ldap.automount.map("auto.export", basedn=subtree).add()
+    master.key("/var/export").add(info=exports)
+    key = exports.key("export").add(info=export)
+
+    client.sssd.common.autofs()
+    client.sssd.domain.pop("ldap_autofs_search_base", None)
+    if search_base == "rootdse":
+        client.sssd.domain.pop("ldap_search_base", None)
+        expected_base = ldap.naming_context
+    elif search_base == "inherited":
+        client.sssd.domain["ldap_search_base"] = subtree.dn
+        expected_base = subtree.dn
+    else:
+        other_master = ldap.automount.map("auto.master", basedn=other).add()
+        excluded = ldap.automount.map("auto.excluded", basedn=other).add()
+        other_master.key("/var/excluded").add(info=excluded)
+        excluded.key("export").add(info=export)
+        client.sssd.domain["ldap_search_base"] = other.dn
+        client.sssd.domain["ldap_autofs_search_base"] = subtree.dn
+        expected_base = subtree.dn
+
+    client.sssd.start(clean=True)
+    client.automount.reload()
+    assert client.automount.dumpmaps() == {
+        "/var/export": {"map": "auto.export", "keys": [str(key)]},
+    }, "Autofs did not restrict lookup to the selected LDAP search base!"
+    assert client.automount.mount("/var/export/export", export), "Unable to mount the discovered export!"
+
+    log = client.fs.read(client.sssd.logs.domain())
+    if search_base == "rootdse":
+        assert "Got rootdse" in log, "SSSD did not discover the rootDSE!"
+        assert f"Setting option [ldap_autofs_search_base] to [{expected_base}]" in log
+    elif search_base == "inherited":
+        assert f"Option ldap_autofs_search_base set to {expected_base}" in log
+    else:
+        assert f"Search base added: [AUTOFS][{expected_base}][SUBTREE]" in log
+
+
+@pytest.mark.importance("high")
+@pytest.mark.topology(KnownTopology.LDAP)
+def test_autofs__provider_none_disables_map_loading(client: Client, ldap: LDAP, nfs: NFS):
+    """
+    :title: autofs_provider=none cannot load maps into an empty cache
+    :setup:
+        1. Create NIS automount maps and an NFS export
+        2. Configure autofs_provider=none and an explicit autofs search base
+        3. Start SSSD with an empty cache
+    :steps:
+        1. Load automount maps
+        2. Access the configured export
+    :expectedresults:
+        1. The provider's map is absent
+        2. The export cannot be accessed
+    :customerscenario: False
+    :requirement: autofs
+    """
+    export = nfs.export("export").add()
+    master = ldap.automount.map("auto.master").add()
+    exports = ldap.automount.map("auto.export").add()
+    master.key("/var/autofs-disabled").add(info=exports)
+    exports.key("export").add(info=export)
+
+    client.sssd.common.autofs()
+    client.sssd.domain["autofs_provider"] = "none"
+    client.sssd.domain["ldap_autofs_search_base"] = f"ou=autofs,{ldap.naming_context}"
+    client.sssd.start(clean=True)
+    client.automount.reload()
+
+    assert "/var/autofs-disabled" not in client.automount.dumpmaps(), "Maps were loaded with provider=none!"
+    result = client.host.conn.exec(["timeout", "10", "ls", "-d", "/var/autofs-disabled/export"], raise_on_error=False)
+    assert result.rc not in (0, 124), "The disabled export was accessible or its lookup timed out!"
+
+
+@pytest.mark.importance("medium")
+@pytest.mark.ticket(bz=822404)
+@pytest.mark.topology(KnownTopology.LDAP)
+@pytest.mark.parametrize("map_type", ["direct", "indirect", "home"])
+def test_autofs__nis_schema_attributes_and_mounts(client: Client, ldap: LDAP, nfs: NFS, map_type: str):
+    """
+    :title: Configured NIS schema attributes support direct, indirect, and home maps
+    :setup:
+        1. Create a NIS map of the selected type and an NFS export
+        2. Explicitly configure the NIS map and entry attribute names
+        3. Start SSSD and autofs
+    :steps:
+        1. Access the configured mount point
+        2. Read the domain log
+    :expectedresults:
+        1. The correct NFS export is mounted
+        2. All five configured NIS schema options are logged
+    :customerscenario: False
+    :requirement: autofs
+    """
+    export = nfs.export("export").add()
+    master = ldap.automount.map("auto.master").add()
+    exports = ldap.automount.map(f"auto.{map_type}").add()
+    if map_type == "direct":
+        client.fs.mkdir("/var/autofs-direct")
+        master.key("/-").add(info=exports)
+        path = "/var/autofs-direct/export"
+        exports.key(path).add(info=export)
+    elif map_type == "home":
+        master.key("/var/autofs-home").add(info=exports)
+        # Home maps commonly substitute the requested user name in a wildcard entry.
+        exports.key("*").add(info=f"-fstype=nfs,rw {export.hostname}:{nfs.exports_dir}/&")
+        path = "/var/autofs-home/export"
+    else:
+        master.key("/var/export").add(info=exports)
+        exports.key("export").add(info=export)
+        path = "/var/export/export"
+
+    options = {
+        "ldap_autofs_map_object_class": "nisMap",
+        "ldap_autofs_map_name": "nisMapName",
+        "ldap_autofs_entry_object_class": "nisObject",
+        "ldap_autofs_entry_key": "cn",
+        "ldap_autofs_entry_value": "nisMapEntry",
+    }
+    client.sssd.common.autofs()
+    client.sssd.domain.update(options)
+    client.sssd.start()
+    client.automount.reload()
+
+    assert client.automount.mount(path, export), f"Unable to mount the {map_type} map export!"
+    log = client.fs.read(client.sssd.logs.domain())
+    for option, value in options.items():
+        assert f"Option {option} has value {value}" in log, f"NIS option {option} was not applied!"
+
+
+@pytest.mark.importance("high")
+@pytest.mark.topology(KnownTopology.LDAP)
+@pytest.mark.usefixtures("autofs_local_master")
+def test_autofs__entry_cache_autofs_timeout_controls_cache_ttl(client: Client, ldap: LDAP, nfs: NFS):
+    """
+    :title: Autofs reuses cached LDAP entries until entry_cache_autofs_timeout expires
+    :setup:
+        1. Create an indirect NIS map and two NFS exports
+        2. Use a local master map and set entry_cache_autofs_timeout=30
+        3. Start SSSD and autofs
+    :steps:
+        1. Load and mount the original key
+        2. Update its LDAP location and read the map before cache expiry
+        3. Wait for expiry, read the map, and mount the key again
+    :expectedresults:
+        1. The original export is mounted and LDAP is searched
+        2. The old location is returned without another LDAP search
+        3. LDAP is searched again and the updated export is mounted
+    :customerscenario: False
+    :requirement: autofs
+    """
+    old = nfs.export("old").add()
+    new = nfs.export("new").add()
+    exports = ldap.automount.map("auto.export").add()
+    key = exports.key("export").add(info=old)
+    old_key = str(key)
+    # Reading auto.master invalidates SSSD's autofs maps. A local master avoids
+    # that forced refresh, so this test measures the configured cache TTL.
+    client.fs.write("/etc/auto.master", "/var/export sss:auto.export\n")
+    client.sssd.common.autofs()
+    client.sssd.domain["entry_cache_autofs_timeout"] = "30"
+    client.sssd.start()
+    started = time.monotonic()
+    client.automount.reload()
+    assert client.automount.mount("/var/export/export", old), "Initial export did not mount!"
+    assert _autofs_dump_keys(client) == [old_key]
+    log_path = client.sssd.logs.domain()
+    log = client.fs.read(log_path)
+    search = "Searching for automount map entries with base"
+    assert search in log, "Initial map lookup did not search LDAP!"
+
+    key.modify(info=new)
+    assert _autofs_dump_keys(client) == [old_key], "Map expired before its TTL!"
+    assert time.monotonic() - started < 30, "Setup exceeded the cache TTL; the pre-expiry check is invalid!"
+    assert search not in client.fs.read(log_path)[len(log) :], "An unexpired map was fetched from LDAP again!"
+
+    time.sleep(31)
+    log_offset = len(client.fs.read(log_path))
+    assert _autofs_dump_keys(client) == [str(key)], "Expired map was not refreshed!"
+    assert search in client.fs.read(log_path)[log_offset:], "Expired map lookup did not search LDAP!"
+    assert client.automount.mount("/var/export/export", new), "Updated export did not mount after expiry!"
+
+
+@pytest.mark.importance("medium")
+@pytest.mark.topology(KnownTopology.LDAP)
+@pytest.mark.usefixtures("autofs_local_master")
+def test_autofs__updated_key_location_visible_after_cache_expiry(client: Client, ldap: LDAP, nfs: NFS):
+    """
+    :title: A direct map uses the updated LDAP location after cache expiry
+    :setup:
+        1. Create a direct NIS map pointing to the first of two NFS exports
+        2. Use a local master map and set entry_cache_autofs_timeout=10
+        3. Start SSSD and autofs
+    :steps:
+        1. Mount the original export
+        2. Update the key's location in LDAP
+        3. Wait for cache expiry and restart only autofs
+        4. Mount the same key again
+    :expectedresults:
+        1. The first export is mounted
+        2. LDAP contains the new location
+        3. Autofs restarts while SSSD continues running
+        4. The second export is mounted at the original path
+    :customerscenario: False
+    :requirement: autofs
+    """
+    old = nfs.export("old").add()
+    new = nfs.export("new").add()
+    direct = ldap.automount.map("auto.direct").add()
+    key = direct.key("/var/autofs-direct/export").add(info=old)
+    client.fs.mkdir("/var/autofs-direct")
+    client.fs.write("/etc/auto.master", "/- sss:auto.direct\n")
+    client.sssd.common.autofs()
+    client.sssd.domain["entry_cache_autofs_timeout"] = "10"
+    client.sssd.start()
+    client.automount.reload()
+
+    assert client.automount.mount(key.name, old), "Original direct-map export did not mount!"
+    key.modify(info=new)
+    time.sleep(11)
+    client.svc.restart("autofs")
+    assert client.automount.mount(key.name, new), "Updated direct-map export did not mount!"
+
+
+@pytest.mark.importance("medium")
+@pytest.mark.topology(KnownTopology.LDAP)
+@pytest.mark.usefixtures("autofs_local_master")
+def test_autofs__deleted_map_key_inaccessible_after_cache_expiry(client: Client, ldap: LDAP, nfs: NFS):
+    """
+    :title: A deleted direct-map key stops exposing its NFS content after cache expiry
+    :setup:
+        1. Create a direct NIS map and an NFS export containing a marker file
+        2. Use a local master map and set entry_cache_autofs_timeout=10
+        3. Start SSSD and autofs
+    :steps:
+        1. Read the exported marker and unmount the NFS share
+        2. Delete the map key from LDAP
+        3. Wait for cache expiry and restart autofs
+        4. Try to read the marker again
+    :expectedresults:
+        1. The initial marker is accessible
+        2. The LDAP key is removed
+        3. Autofs reloads the expired direct map
+        4. NFS content is inaccessible and no NFS mount remains at the old path
+    :customerscenario: False
+    :requirement: autofs
+    """
+    export = nfs.export("export").add()
+    nfs.fs.write(f"{export.fullpath}/marker", "exported data\n")
+    direct = ldap.automount.map("auto.direct").add()
+    key = direct.key("/var/autofs-direct/export").add(info=export)
+    client.fs.mkdir("/var/autofs-direct")
+    client.fs.write("/etc/auto.master", "/- sss:auto.direct\n")
+    client.sssd.common.autofs()
+    client.sssd.domain["entry_cache_autofs_timeout"] = "10"
+    client.sssd.start()
+    client.automount.reload()
+
+    assert client.fs.read(f"{key.name}/marker").strip() == "exported data"
+    client.host.conn.exec(["umount", key.name])
+    key.delete()
+    time.sleep(11)
+    client.svc.restart("autofs")
+
+    # An empty underlying directory may survive a direct mount's removal.
+    # Check exported content rather than treating that directory as an NFS mount.
+    result = client.host.conn.exec(["timeout", "10", "cat", f"{key.name}/marker"], raise_on_error=False)
+    assert result.rc not in (0, 124), "Deleted key still exposes NFS content or its lookup hangs!"
+    result = client.host.conn.exec(
+        ["findmnt", "-rn", "-t", "nfs,nfs4", "--mountpoint", key.name], raise_on_error=False
+    )
+    assert result.rc == 1, "The deleted key still has an NFS mount!"
+
+
+@pytest.mark.importance("high")
+@pytest.mark.ticket(bz=870045)
+@pytest.mark.topology(KnownTopology.LDAP)
+def test_autofs__master_map_reread_on_autofs_restart(client: Client, ldap: LDAP, nfs: NFS):
+    """
+    :title: Restarting autofs refreshes auto.master even before the cache TTL expires
+    :setup:
+        1. Create a NIS master map, an indirect map, and an NFS export
+        2. Set entry_cache_autofs_timeout=600 and start SSSD and autofs
+    :steps:
+        1. Mount the initial export
+        2. Add a second indirect map and its master-map reference to LDAP
+        3. Restart only autofs and mount the new export before cache expiry
+        4. Check the master-map refresh log and dumped maps
+    :expectedresults:
+        1. The initial export is mounted
+        2. The additional map exists on LDAP
+        3. The new mount works without restarting SSSD or expiring its cache
+        4. auto.master was refreshed and both mount points are present
+    :customerscenario: True
+    :requirement: autofs
+    """
+    export = nfs.export("export").add()
+    master = ldap.automount.map("auto.master").add()
+    first = ldap.automount.map("auto.first").add()
+    master.key("/var/first").add(info=first)
+    key1 = first.key("export").add(info=export)
+    client.sssd.common.autofs()
+    client.sssd.domain["entry_cache_autofs_timeout"] = "600"
+    client.sssd.start()
+    started = time.monotonic()
+    client.automount.reload()
+    assert client.automount.mount("/var/first/export", export), "Initial map did not mount!"
+
+    second = ldap.automount.map("auto.second").add()
+    master.key("/var/second").add(info=second)
+    key2 = second.key("export").add(info=export)
+    log_path = client.sssd.logs.domain()
+    offset = len(client.fs.read(log_path))
+    client.svc.restart("autofs")
+    assert client.automount.mount("/var/second/export", export), "Restart did not discover the new master entry!"
+    assert time.monotonic() - started < 600, "The master-map TTL expired before the restart check!"
+    assert "Requested refresh for: auto.master" in client.fs.read(log_path)[offset:]
+    assert client.automount.dumpmaps() == {
+        "/var/first": {"map": "auto.first", "keys": [str(key1)]},
+        "/var/second": {"map": "auto.second", "keys": [str(key2)]},
+    }, "Restart did not load both master-map entries!"
+
+
+@pytest.mark.importance("high")
+@pytest.mark.ticket(bz=[876531, 894428])
+@pytest.mark.topology(KnownTopology.LDAP)
+@pytest.mark.usefixtures("autofs_local_master")
+@pytest.mark.parametrize("scope", ["all", "map", "domain"])
+def test_autofs__sss_cache_invalidates_autofs_map_entries(client: Client, ldap: LDAP, nfs: NFS, scope: str):
+    """
+    :title: sss_cache invalidates all or selected autofs maps before their normal expiry
+    :setup:
+        1. Create two NIS maps pointing to an original NFS export
+        2. Use a local master map and set entry_cache_autofs_timeout=600
+        3. Populate both maps in SSSD's persistent cache
+    :steps:
+        1. Change both LDAP map locations
+        2. Read the populated maps and their entries from SSSD's persistent cache
+        3. Run sss_cache -A, -a auto.export, or -a auto.export --domain DOMAIN
+        4. Read the cache expiration timestamps without looking up the maps
+        5. Restart SSSD with its persistent cache intact and mount the invalidated key
+    :expectedresults:
+        1. LDAP has the new locations
+        2. Both maps and their entries are cached and unexpired
+        3. sss_cache succeeds without map lookup or invalidation errors
+        4. Selected maps and entries are expired; the non-selected map is unchanged
+        5. The invalidated key mounts the new NFS export
+    :customerscenario: True
+    :requirement: autofs
+    """
+    old = nfs.export("old").add()
+    new = nfs.export("new").add()
+    exports = ldap.automount.map("auto.export").add()
+    other = ldap.automount.map("auto.other").add()
+    key = exports.key("export").add(info=old)
+    other_key = other.key("other").add(info=old)
+    old_key, old_other = str(key), str(other_key)
+    client.fs.write("/etc/auto.master", "/var/export sss:auto.export\n/var/other sss:auto.other\n")
+    client.sssd.common.autofs()
+    client.sssd.domain["entry_cache_autofs_timeout"] = "600"
+    client.sssd.start()
+    started = time.monotonic()
+    keys = _autofs_dump_keys(client)
+    assert set(keys) == {old_key, old_other}, "Initial maps did not contain both original keys!"
+    key.modify(info=new)
+    other_key.modify(info=new)
+
+    assert client.sssd.default_domain is not None
+    cache = f"/var/lib/sss/db/cache_{client.sssd.default_domain}.ldb"
+    now = int(client.host.conn.exec(["date", "+%s"]).stdout.strip())
+    before = {}
+    for name in ("auto.export", "auto.other"):
+        dn = f"name={name},cn=autofsmaps,cn=custom,cn={client.sssd.default_domain},cn=sysdb"
+        before[name] = client.ldb.search(cache, basedn=dn)
+        assert len(before[name]) == 2, f"Expected one cached map and one cached entry for {name}!"
+        for attrs in before[name].values():
+            assert int(attrs["dataExpireTimestamp"][0]) > now, f"{name} was already expired!"
+    args = ["sss_cache", "--debug", "10"]
+    if scope == "all":
+        args.append("-A")
+    else:
+        args.extend(["-a", "auto.export"])
+        if scope == "domain":
+            assert client.sssd.default_domain is not None
+            args.extend(["--domain", client.sssd.default_domain])
+    result = client.host.conn.exec(args)
+    assert result.rc == 0, f"sss_cache exited with {result.rc}: {result.stderr}"
+    # NSS memory-cache lock retries can log "Failed" before falling back to
+    # SIGHUP. Check autofs errors here and verify actual invalidation below.
+    for error in ("No cache object matched", "No such autofs map", "Couldn't invalidate", "Could not invalidate"):
+        assert error.lower() not in result.stderr.lower(), f"sss_cache reported an error: {result.stderr}"
+
+    assert time.monotonic() - started < 600, "Cache expired naturally before invalidation was verified!"
+    # Check sss_cache's effect before restarting SSSD or looking up any map:
+    # those operations may independently refresh the cache and mask a failure.
+    for name, records in before.items():
+        dn = f"name={name},cn=autofsmaps,cn=custom,cn={client.sssd.default_domain},cn=sysdb"
+        after = client.ldb.search(cache, basedn=dn)
+        assert after.keys() == records.keys(), f"sss_cache removed cached records for {name}!"
+        if scope == "all" or name == "auto.export":
+            for attrs in after.values():
+                assert attrs["dataExpireTimestamp"] == ["1"], f"sss_cache did not expire {name}!"
+            assert after[dn]["enumerationExpireTimestamp"] == ["1"], f"Enumeration of {name} was not expired!"
+        else:
+            assert after == records, "sss_cache changed the non-selected map!"
+
+    client.sssd.restart(clean=False)
+    client.automount.reload()
+    assert client.automount.mount("/var/export/export", new), "Invalidated key did not mount the updated export!"
+
+
+@pytest.mark.importance("high")
+@pytest.mark.ticket(bz=811987)
+@pytest.mark.topology(KnownTopology.LDAP)
+@pytest.mark.parametrize("scenario", ["legacy-mount", "path-max-dump"])
+def test_autofs__path_max_length_keys(client: Client, ldap: LDAP, nfs: NFS, scenario: str):
+    """
+    :title: Long direct-map keys are returned intact and the legacy long key mounts
+    :setup:
+        1. Read PATH_MAX and NAME_MAX from the client's /var filesystem
+        2. Construct a 242-byte legacy mount key or a PATH_MAX minus one byte enumeration key
+        3. Create the NIS direct map and an NFS export
+        4. Start SSSD
+    :steps:
+        1. Dump the map and verify the full key is returned intact
+        2. For the legacy mount scenario, start autofs and access the long direct-map key
+    :expectedresults:
+        1. SSSD returns the complete key and its NFS location
+        2. For the legacy mount scenario, the NFS export is mounted at the complete 242-byte path
+    :customerscenario: True
+    :requirement: autofs
+    """
+    path_max = int(client.host.conn.exec(["getconf", "PATH_MAX", "/var"]).stdout.strip())
+    name_max = int(client.host.conn.exec(["getconf", "NAME_MAX", "/var"]).stdout.strip())
+    # The legacy BZ811987 case used a 242-byte path. Autofs lookup(sss)
+    # limits mount keys to KEY_MAX_LEN (NAME_MAX), independently of SSSD's
+    # PATH_MAX key limit. Exercise the latter through map enumeration.
+    target_length = 242 if scenario == "legacy-mount" else path_max - 1
+    path = "/var/autofs-long"
+    while len(path) < target_length:
+        remaining = target_length - len(path)
+        # Leave room for a slash and at least one byte in the final component.
+        length = min(name_max, 16 if scenario == "legacy-mount" else name_max, remaining - 1)
+        if remaining - length - 1 == 1:
+            length -= 1
+        assert length > 0, "Unable to construct the long path within NAME_MAX!"
+        path += "/" + "x" * length
+    assert len(path.encode()) == target_length
+    if scenario == "legacy-mount":
+        client.fs.mkdir("/var/autofs-long")
+        client.host.conn.exec(["mkdir", "-p", path])
+    export = nfs.export("export").add()
+    master = ldap.automount.map("auto.master").add()
+    direct = ldap.automount.map("auto.direct").add()
+    master.key("/-").add(info=direct)
+    key = direct.key(path).add(info=export)
+
+    client.sssd.common.autofs()
+    client.sssd.start()
+    assert str(key) in _autofs_dump_keys(client), f"The {target_length}-byte key was missing or truncated!"
+    if scenario == "legacy-mount":
+        client.automount.reload()
+        assert client.automount.mount(path, export), f"Unable to mount the {target_length}-byte direct-map key!"
+
+
+@pytest.mark.importance("medium")
+@pytest.mark.ticket(bz=967636)
+@pytest.mark.topology(KnownTopology.LDAP)
+def test_autofs__dumpmaps_returns_complete_map_with_many_entries(client: Client, ldap: LDAP, nfs: NFS):
+    """
+    :title: Ten consecutive map dumps return all 250 NIS automount entries
+    :setup:
+        1. Create a NIS master map and an indirect map with 250 distinct keys
+        2. Point all keys to an NFS export
+        3. Start SSSD and autofs
+    :steps:
+        1. Dump automount maps ten times
+        2. Mount the first and last entries
+    :expectedresults:
+        1. Every dump contains exactly the same complete set of 250 keys and locations
+        2. Both exports mount correctly
+    :customerscenario: True
+    :requirement: autofs
+    """
+    export = nfs.export("export").add()
+    master = ldap.automount.map("auto.master").add()
+    exports = ldap.automount.map("auto.export").add()
+    master.key("/var/export").add(info=exports)
+    expected = {str(exports.key(f"key{i}").add(info=export)) for i in range(250)}
+    client.sssd.common.autofs()
+    client.sssd.start()
+    client.automount.reload()
+
+    for attempt in range(10):
+        maps = client.automount.dumpmaps()
+        assert "/var/export" in maps, f"Dump {attempt + 1} is missing the automount map!"
+        assert maps["/var/export"]["map"] == "auto.export"
+        keys = maps["/var/export"]["keys"]
+        assert len(keys) == 250, f"Dump {attempt + 1} returned {len(keys)} entries instead of 250!"
+        assert set(keys) == expected, f"Dump {attempt + 1} contains missing or unexpected entries!"
+    assert client.automount.mount("/var/export/key0", export), "First key did not mount!"
+    assert client.automount.mount("/var/export/key249", export), "Last key did not mount!"
+
+
+def _autofs_dump_keys(client: Client) -> list[str]:
+    """Read key lines without the framework's instance-type-only map parser.
+
+    Explicit sss maps in a local master file are printed as ``type: sss``;
+    AutomountUtils.dumpmaps() only recognizes ``instance type(s): sss``.
+    These tests use distinct key names to distinguish the cached maps.
+    """
+    result = client.host.conn.run("automount -m")
+    return [line.strip() for line in result.stdout.splitlines() if " | " in line]
+
+
+@mh_fixture()
+def autofs_local_master(client: Client):
+    """Use a file master map so cache tests do not implicitly invalidate auto.master.
+
+    The indirect and direct maps still use SSSD. Only the master map bypasses
+    NSS; selecting an absolute file name prevents an sss-first nsswitch entry
+    from invalidating the cache under test. Files are restored by client.fs.
+    """
+    client.fs.sed(r"/^[[:space:]]*master_map_name[[:space:]]*=/d", "/etc/autofs.conf", args=["-i"])
+    client.fs.sed(
+        r"/^\[[[:space:]]*autofs[[:space:]]*\]/a master_map_name = /etc/auto.master",
+        "/etc/autofs.conf",
+        args=["-i"],
+    )
