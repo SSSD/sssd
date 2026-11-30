@@ -38,9 +38,6 @@ class
 * clear_sssd_cache: Stops sssd service. Removes cache files from
   ``/var/lib/sss/db`` and starts sssd service. Sleeps for 10 seconds.
 
-* enable_autofs_schema: Backup sssd.conf and Edit sssd.conf and specify
-  ``autofs_provider = ad`` and ``debug_level = 9``
-
 * enable_ad_sudoschema: Enable AD Sudo Schema
 
 * create_ad_sudousers: Create users in Windows Active Directory with username
@@ -115,16 +112,6 @@ function
 
 * create_aduser_group: Creates AD user ``testuser<randomnumber>`` and AD Groups
   ``testgroup<randomnumber>``
-
-* add_nisobject:
-
-  * uses Indirect parameterization and takes map name as the parameter from
-    test case. (example: ``/export``, ``/project1``)
-  * Installs nfs-utils package on nfs server and starts  nfs-server.
-  * Add map based on request parameter.
-
-
-* set_autofs_search_base: Enable autofs search base in sssd.conf
 
 * add_user_in_domain_local_group: Add domain local AD group
   ``ltestgoup<randomnumber>``
