@@ -915,18 +915,32 @@ def setup_sssd_krb(session_multihost, setup_sssd):
 
 @pytest.fixture(scope='class')
 def create_host_keytab(session_multihost, request):
-    """ Configure host keytab on client """
-    # delete keytab file if it exists
+    """ Configure host keytab on client
+
+    Use kadmin.local on the KDC and copy the keytab to the client. Remote
+    kadmin from the client fails under FIPS with:
+    "Communication failure with server while initializing kadmin interface".
+    """
     delete_keytab = "rm -f /etc/krb5.keytab"
     session_multihost.client[0].run_command(delete_keytab, raiseonerr=False)
     client_host = session_multihost.client[0].sys_hostname
-    add_principal = "add_principal -clearpolicy"\
-                    " -randkey host/%s" % client_host
-    cmd1 = "kadmin -p root/admin -w Secret123 -q '%s'" % add_principal
-    session_multihost.client[0].run_command(cmd1, raiseonerr=False)
-    ktadd = 'ktadd -k /etc/krb5.keytab host/%s' % client_host
-    cmd2 = "kadmin -p root/admin -w Secret123 -q '%s'" % ktadd
-    session_multihost.client[0].run_command(cmd2)
+    master = session_multihost.master[0]
+    krb = krb5srv(master, 'EXAMPLE.TEST')
+    remote_kt = '/tmp/sssd_client_host.keytab'
+    master.run_command('rm -f %s' % remote_kt, raiseonerr=False)
+    try:
+        krb.add_principal(p_type=None, service='host',
+                          service_name=client_host)
+    except subprocess.CalledProcessError:
+        # Principal may already exist from a prior test setup
+        pass
+    assert krb.add_remove_keytab('host/%s' % client_host, remote_kt, 'add')
+    keytab_bytes = master.get_file_contents(remote_kt)
+    session_multihost.client[0].put_file_contents('/etc/krb5.keytab',
+                                                  keytab_bytes)
+    session_multihost.client[0].run_command(
+        'restorecon -v /etc/krb5.keytab', raiseonerr=False)
+    master.run_command('rm -f %s' % remote_kt, raiseonerr=False)
 
     def remove_keytab():
         """ Remove keytab """
