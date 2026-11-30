@@ -11,7 +11,6 @@ Following are the pytest markers used
 * tier1: Tier1 test cases
 * tier2: Tier2 test cases
 * tier3: Tier3 test cases
-* automount: Test cases related to autofs responder
 * configmerge: Tests related to Config merge
 * configvalidation: Tests related to sssd config validation
 * cache_performance: Tests related to cache performance testing
@@ -232,10 +231,6 @@ We have following class scope fixtures in conftest.py
 * netgroups
     Create Netgroups organisational unit and add netgroup
     users.
-* enable_autofs_schema
-    Enable autofs schema(rfc2307) on Windows AD
-* enable_autofs_service
-    Enable autofs responder on sssd.conf
 * default_sssd
     Setup default sssd.conf as shown below:
 
