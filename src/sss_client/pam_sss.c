@@ -2942,8 +2942,8 @@ static int get_authtok_for_password_change(pam_handle_t *pamh,
     return PAM_SUCCESS;
 }
 
-#define SC_ENTER_LABEL_FMT "Please insert smart card labeled\n %s"
-#define SC_ENTER_FMT "Please insert smart card"
+#define SC_ENTER_LABEL_FMT _("Please insert smart card labeled\n")
+#define SC_ENTER_FMT _("Please insert smart card")
 
 static int check_login_token_name(pam_handle_t *pamh, struct pam_items *pi,
                                   int retries, bool quiet_mode)
@@ -2961,9 +2961,9 @@ static int check_login_token_name(pam_handle_t *pamh, struct pam_items *pi,
     }
 
     if (login_token_name == NULL) {
-        ret = asprintf(&prompt, SC_ENTER_FMT);
+        ret = asprintf(&prompt, "%s", SC_ENTER_FMT);
     } else {
-        ret = asprintf(&prompt, SC_ENTER_LABEL_FMT, login_token_name);
+        ret = asprintf(&prompt, "%s %s", SC_ENTER_LABEL_FMT, login_token_name);
     }
     if (ret == -1) {
         return ENOMEM;
