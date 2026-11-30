@@ -235,63 +235,6 @@ def create_domain_local_group(session_multihost, request):
 
 
 @pytest.fixture(scope="function")
-def add_nisobject(session_multihost, request):
-    """ Add nisobject to auto.direct map """
-    share_list = [request.param]
-    nfs_server = session_multihost.master[0].external_hostname
-    client_ip = session_multihost.client[0].ip
-    server = sssdTools(session_multihost.master[0])
-    bkup = 'cp -af /etc/exports /etc/exports.backup'
-    session_multihost.master[0].run_command(bkup)
-    session_multihost.master[0].package_mgmt('nfs-utils', action='install')
-    server.export_nfs_fs(share_list, client_ip)
-    start_nfs = 'systemctl start nfs-server'
-    try:
-        session_multihost.master[0].run_command(start_nfs)
-    except subprocess.CalledProcessError:
-        pytest.fail("Unable to start nfs server")
-    ad = ADOperations(session_multihost.ad[0])
-    ret = ad.add_map(request.param, nfs_server)
-    assert ret == 'Success'
-
-    def remove_project():
-        """ Remove the nisproject from map """
-        stop_autofs = 'systemctl stop autofs'
-        session_multihost.client[0].run_command(stop_autofs)
-        ret = ad.delete_map(request.param)
-        assert ret == 'Success'
-        remove_share = 'rm -rf %s' % request.param
-        session_multihost.master[0].run_command(remove_share)
-        restore = 'cp -f /etc/exports.backup /etc/exports'
-        session_multihost.master[0].run_command(restore)
-        stop_nfs = "systemctl stop nfs-server"
-        try:
-            session_multihost.master[0].run_command(stop_nfs)
-        except subprocess.CalledProcessError:
-            pytest.fail("failed to stop nfs-server")
-    request.addfinalizer(remove_project)
-
-
-@pytest.fixture(scope="function")
-def set_autofs_search_base(session_multihost, request):
-    """ Enable autofs service """
-    client = sssdTools(session_multihost.client[0])
-    client.backup_sssd_conf()
-    domain_name = client.get_domain_section_name()
-    domain_section = 'domain/{}'.format(domain_name)
-    domain_basedn_entry = session_multihost.ad[0].domain_basedn_entry
-    autofs_dn = "ou=automount,%s" % (domain_basedn_entry)
-    sssd_params = {'ldap_autofs_search_base': autofs_dn}
-    client.sssd_conf(domain_section, sssd_params)
-
-    def remove_autofs_search_base():
-        """ Remove autofs search base """
-        client.restore_sssd_conf()
-        client.clear_sssd_cache()
-    request.addfinalizer(remove_autofs_search_base)
-
-
-@pytest.fixture(scope="function")
 def add_user_in_domain_local_group(request, session_multihost,
                                    create_aduser_group):
     """ Add user in domain local AD group"""
@@ -471,56 +414,6 @@ def clear_sssd_cache(session_multihost):
     """ Clear sssd cache """
     client = sssdTools(session_multihost.client[0])
     client.clear_sssd_cache()
-
-
-@pytest.fixture(scope="class")
-def enable_autofs_schema(session_multihost, request):
-    """ Enable autofs schema(rfc2307) to Windows AD.
-    :param obj session_multihost: multihost object
-    :param obj request: pytest request object
-    """
-    ad_realm = session_multihost.ad[0].realm
-    ad_password = session_multihost.ad[0].ssh_password
-    ad_client = sssdTools(session_multihost.client[0], session_multihost.ad[0])
-    try:
-        ad_client.remove_automount(verbose=False)
-    except subprocess.CalledProcessError:
-        print("Automount entry not found")
-    else:
-        print("Existing automount entry deleted")
-    realm_output = ad_client.join_ad(ad_realm, ad_password)
-    ad = ADOperations(session_multihost.ad[0])
-    ad.add_autofs_schema()
-
-    def remove_automount_entries():
-        """ Remove autofs schema from Windows AD """
-        ad_client.disjoin_ad(realm_output)
-        ad_client.remove_automount()
-    request.addfinalizer(remove_automount_entries)
-
-
-@pytest.fixture(scope="class")
-def enable_autofs_service(session_multihost,
-                          request):  # pylint: disable=unused-argument
-    """ Enable autofs service """
-    client = sssdTools(session_multihost.client[0])
-    client.backup_sssd_conf()
-    services = {'services': 'nss, pam, autofs'}
-    client.sssd_conf('sssd', services)
-    domain_name = client.get_domain_section_name()
-    domain_section = 'domain/{}'.format(domain_name)
-    sssd_params = {'autofs_provider': 'ad',
-                   'debug_level': '9'}
-    client.sssd_conf(domain_section, sssd_params)
-
-    def disable_autofs_service():
-        """ Disable autofs service in sssd.conf """
-        services = {'services': 'nss, pam'}
-        client.sssd_conf('sssd', services)
-        client.clear_sssd_cache()
-        stop_autofs = 'systemctl stop autofs'
-        session_multihost.client[0].run_command(stop_autofs)
-    request.addfinalizer(disable_autofs_service)
 
 
 @pytest.fixture(scope="class")
