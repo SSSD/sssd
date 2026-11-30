@@ -1080,41 +1080,6 @@ def netgroups(session_multihost):
 
 
 @pytest.fixture(scope="class")
-def enable_autofs_schema(session_multihost, request):
-    """ Enable autofs schema(rfc2307) to Windows AD.
-    :param obj session_multihost: multihost object
-    :param obj request: pytest request object
-    """
-    ldap_inst = LdapOperations.for_ds_host(session_multihost.master[0],
-                                         ds_rootdn, ds_rootpw)
-    ldap_inst.autofs_nis_schema(ds_suffix)
-
-
-@pytest.fixture(scope="class")
-def enable_autofs_service(session_multihost,
-                          request):  # pylint: disable=unused-argument
-    """ Enable autofs service """
-    client = sssdTools(session_multihost.client[0])
-    client.backup_sssd_conf()
-    services = {'services': 'nss, pam, autofs'}
-    client.sssd_conf('sssd', services)
-    domain_name = client.get_domain_section_name()
-    domain_section = 'domain/{}'.format(domain_name)
-    sssd_params = {'autofs_provider': 'ldap',
-                   'debug_level': '9'}
-    client.sssd_conf(domain_section, sssd_params)
-
-    def disable_autofs_service():
-        """ Disable autofs service in sssd.conf """
-        services = {'services': 'nss, pam'}
-        client.sssd_conf('sssd', services)
-        client.clear_sssd_cache()
-        stop_autofs = 'systemctl stop autofs'
-        session_multihost.client[0].run_command(stop_autofs)
-    request.addfinalizer(disable_autofs_service)
-
-
-@pytest.fixture(scope="class")
 def default_sssd(session_multihost, request):
     """ Setup default sssd.conf """
     contents = '''[sssd]
