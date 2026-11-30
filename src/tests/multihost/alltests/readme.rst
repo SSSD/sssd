@@ -17,7 +17,6 @@ Following are the pytest markers used
 * cache_performance: Tests related to cache performance testing
 * misc: Tests related to misc bugs automation
 * hostmap: Tests related to hostmap and network map
-* journald: Tests related to journald
 * krb5: Tests related to krb5
 * kcm: Tests related to kcm
 * krbaccessprovider: Tests related to kerberos access provider
@@ -233,12 +232,6 @@ We have following class scope fixtures in conftest.py
 * netgroups
     Create Netgroups organisational unit and add netgroup
     users.
-* write_journalsssd
-    Create /etc/sysconfig/sssd and start systemd-journald
-    service for journald test suite.
-* update_journald_conf
-    Update /etc/systemd/journald.conf to turn off any kind
-    of rate limiting for journald test suite.
 * enable_autofs_schema
     Enable autofs schema(rfc2307) on Windows AD
 * enable_autofs_service
