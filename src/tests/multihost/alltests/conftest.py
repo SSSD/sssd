@@ -1075,26 +1075,6 @@ def netgroups(session_multihost):
     ldap_inst.modify_ldap(user, add_member)
 
 
-@pytest.fixture(scope='class')
-def write_journalsssd(session_multihost, request):
-    """ Creating /etc/sysconfig/sssd and start systemd-journald service"""
-    contents = "DEBUG_LOGGER=--logger=journald"
-    session_multihost.client[0].put_file_contents('/etc/sysconfig/sssd',
-                                                  contents)
-    restart_journald = 'systemctl restart systemd-journald'
-    session_multihost.client[0].run_command(restart_journald)
-
-    def remove_journalsssd():
-        """ Remove  /etc/sysconfig/sssd"""
-        cmd = 'rm -f /etc/sysconfig/sssd'
-        restart_journald = 'systemctl restart systemd-journald'
-        restart_sssd = 'systemctl restart sssd'
-        session_multihost.client[0].run_command(cmd)
-        session_multihost.client[0].run_command(restart_journald)
-        session_multihost.client[0].run_command(restart_sssd)
-    request.addfinalizer(remove_journalsssd)
-
-
 @pytest.fixture(scope="class")
 def enable_autofs_schema(session_multihost, request):
     """ Enable autofs schema(rfc2307) to Windows AD.
