@@ -9,12 +9,26 @@ from __future__ import annotations
 import time
 
 import pytest
-from pytest_mh import mh_fixture
 from sssd_test_framework.roles.client import Client
 from sssd_test_framework.roles.generic import GenericProvider
 from sssd_test_framework.roles.ldap import LDAP
 from sssd_test_framework.roles.nfs import NFS
 from sssd_test_framework.topology import KnownTopology, KnownTopologyGroup
+
+
+def autofs_local_master(client: Client) -> None:
+    """Use a file master map so reading auto.master does not invalidate cached autofs maps.
+
+    The indirect and direct maps still use SSSD. Only the master map bypasses
+    NSS; selecting an absolute file name prevents an sss-first nsswitch entry
+    from invalidating the cache under test. Files are restored by client.fs.
+    """
+    client.fs.sed(r"/^[[:space:]]*master_map_name[[:space:]]*=/d", "/etc/autofs.conf", args=["-i"])
+    client.fs.sed(
+        r"/^\[[[:space:]]*autofs[[:space:]]*\]/a master_map_name = /etc/auto.master",
+        "/etc/autofs.conf",
+        args=["-i"],
+    )
 
 
 @pytest.mark.importance("critical")
@@ -881,7 +895,6 @@ def test_autofs__nis_schema_attributes_and_mounts(client: Client, ldap: LDAP, nf
 
 @pytest.mark.importance("high")
 @pytest.mark.topology(KnownTopology.LDAP)
-@pytest.mark.usefixtures("autofs_local_master")
 def test_autofs__entry_cache_autofs_timeout_controls_cache_ttl(client: Client, ldap: LDAP, nfs: NFS):
     """
     :title: Autofs reuses cached LDAP entries until entry_cache_autofs_timeout expires
@@ -900,6 +913,7 @@ def test_autofs__entry_cache_autofs_timeout_controls_cache_ttl(client: Client, l
     :customerscenario: False
     :requirement: autofs
     """
+    autofs_local_master(client)
     old = nfs.export("old").add()
     new = nfs.export("new").add()
     exports = ldap.automount.map("auto.export").add()
@@ -934,7 +948,6 @@ def test_autofs__entry_cache_autofs_timeout_controls_cache_ttl(client: Client, l
 
 @pytest.mark.importance("medium")
 @pytest.mark.topology(KnownTopology.LDAP)
-@pytest.mark.usefixtures("autofs_local_master")
 def test_autofs__updated_key_location_visible_after_cache_expiry(client: Client, ldap: LDAP, nfs: NFS):
     """
     :title: A direct map uses the updated LDAP location after cache expiry
@@ -955,6 +968,7 @@ def test_autofs__updated_key_location_visible_after_cache_expiry(client: Client,
     :customerscenario: False
     :requirement: autofs
     """
+    autofs_local_master(client)
     old = nfs.export("old").add()
     new = nfs.export("new").add()
     direct = ldap.automount.map("auto.direct").add()
@@ -975,7 +989,6 @@ def test_autofs__updated_key_location_visible_after_cache_expiry(client: Client,
 
 @pytest.mark.importance("medium")
 @pytest.mark.topology(KnownTopology.LDAP)
-@pytest.mark.usefixtures("autofs_local_master")
 def test_autofs__deleted_map_key_inaccessible_after_cache_expiry(client: Client, ldap: LDAP, nfs: NFS):
     """
     :title: A deleted direct-map key stops exposing its NFS content after cache expiry
@@ -996,6 +1009,7 @@ def test_autofs__deleted_map_key_inaccessible_after_cache_expiry(client: Client,
     :customerscenario: False
     :requirement: autofs
     """
+    autofs_local_master(client)
     export = nfs.export("export").add()
     nfs.fs.write(f"{export.fullpath}/marker", "exported data\n")
     direct = ldap.automount.map("auto.direct").add()
@@ -1075,7 +1089,6 @@ def test_autofs__master_map_reread_on_autofs_restart(client: Client, ldap: LDAP,
 @pytest.mark.importance("high")
 @pytest.mark.ticket(bz=[876531, 894428])
 @pytest.mark.topology(KnownTopology.LDAP)
-@pytest.mark.usefixtures("autofs_local_master")
 @pytest.mark.parametrize("scope", ["all", "map", "domain"])
 def test_autofs__sss_cache_invalidates_autofs_map_entries(client: Client, ldap: LDAP, nfs: NFS, scope: str):
     """
@@ -1099,6 +1112,7 @@ def test_autofs__sss_cache_invalidates_autofs_map_entries(client: Client, ldap: 
     :customerscenario: True
     :requirement: autofs
     """
+    autofs_local_master(client)
     old = nfs.export("old").add()
     new = nfs.export("new").add()
     exports = ldap.automount.map("auto.export").add()
@@ -1262,19 +1276,3 @@ def _autofs_dump_keys(client: Client) -> list[str]:
     """
     result = client.host.conn.run("automount -m")
     return [line.strip() for line in result.stdout.splitlines() if " | " in line]
-
-
-@mh_fixture()
-def autofs_local_master(client: Client):
-    """Use a file master map so cache tests do not implicitly invalidate auto.master.
-
-    The indirect and direct maps still use SSSD. Only the master map bypasses
-    NSS; selecting an absolute file name prevents an sss-first nsswitch entry
-    from invalidating the cache under test. Files are restored by client.fs.
-    """
-    client.fs.sed(r"/^[[:space:]]*master_map_name[[:space:]]*=/d", "/etc/autofs.conf", args=["-i"])
-    client.fs.sed(
-        r"/^\[[[:space:]]*autofs[[:space:]]*\]/a master_map_name = /etc/auto.master",
-        "/etc/autofs.conf",
-        args=["-i"],
-    )
