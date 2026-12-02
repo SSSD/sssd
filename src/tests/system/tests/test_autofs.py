@@ -31,6 +31,17 @@ def autofs_local_master(client: Client) -> None:
     )
 
 
+def _autofs_dump_keys(client: Client) -> list[str]:
+    """Read key lines without the framework's instance-type-only map parser.
+
+    Explicit sss maps in a local master file are printed as ``type: sss``;
+    AutomountUtils.dumpmaps() only recognizes ``instance type(s): sss``.
+    These tests use distinct key names to distinguish the cached maps.
+    """
+    result = client.host.conn.run("automount -m")
+    return [line.strip() for line in result.stdout.splitlines() if " | " in line]
+
+
 @pytest.mark.importance("critical")
 @pytest.mark.ticket(gh=6739)
 @pytest.mark.parametrize("cache_first", [False, True])
@@ -1181,6 +1192,10 @@ def test_autofs__sss_cache_invalidates_autofs_map_entries(client: Client, ldap: 
 def test_autofs__path_max_length_keys(client: Client, ldap: LDAP, nfs: NFS, scenario: str):
     """
     :title: Long direct-map keys are returned intact and the legacy long key mounts
+    :description:
+        The legacy BZ811987 case used a 242-byte path. Autofs lookup(sss) limits mount keys to
+        KEY_MAX_LEN (NAME_MAX), independently of SSSD's PATH_MAX key limit, so the longer
+        PATH_MAX-length key is exercised through map enumeration rather than a mount.
     :setup:
         1. Read PATH_MAX and NAME_MAX from the client's /var filesystem
         2. Construct a 242-byte legacy mount key or a PATH_MAX minus one byte enumeration key
@@ -1197,9 +1212,6 @@ def test_autofs__path_max_length_keys(client: Client, ldap: LDAP, nfs: NFS, scen
     """
     path_max = int(client.host.conn.exec(["getconf", "PATH_MAX", "/var"]).stdout.strip())
     name_max = int(client.host.conn.exec(["getconf", "NAME_MAX", "/var"]).stdout.strip())
-    # The legacy BZ811987 case used a 242-byte path. Autofs lookup(sss)
-    # limits mount keys to KEY_MAX_LEN (NAME_MAX), independently of SSSD's
-    # PATH_MAX key limit. Exercise the latter through map enumeration.
     target_length = 242 if scenario == "legacy-mount" else path_max - 1
     path = "/var/autofs-long"
     while len(path) < target_length:
@@ -1223,6 +1235,7 @@ def test_autofs__path_max_length_keys(client: Client, ldap: LDAP, nfs: NFS, scen
     client.sssd.common.autofs()
     client.sssd.start()
     assert str(key) in _autofs_dump_keys(client), f"The {target_length}-byte key was missing or truncated!"
+
     if scenario == "legacy-mount":
         client.automount.reload()
         assert client.automount.mount(path, export), f"Unable to mount the {target_length}-byte direct-map key!"
@@ -1263,16 +1276,6 @@ def test_autofs__dumpmaps_returns_complete_map_with_many_entries(client: Client,
         keys = maps["/var/export"]["keys"]
         assert len(keys) == 250, f"Dump {attempt + 1} returned {len(keys)} entries instead of 250!"
         assert set(keys) == expected, f"Dump {attempt + 1} contains missing or unexpected entries!"
+
     assert client.automount.mount("/var/export/key0", export), "First key did not mount!"
     assert client.automount.mount("/var/export/key249", export), "Last key did not mount!"
-
-
-def _autofs_dump_keys(client: Client) -> list[str]:
-    """Read key lines without the framework's instance-type-only map parser.
-
-    Explicit sss maps in a local master file are printed as ``type: sss``;
-    AutomountUtils.dumpmaps() only recognizes ``instance type(s): sss``.
-    These tests use distinct key names to distinguish the cached maps.
-    """
-    result = client.host.conn.run("automount -m")
-    return [line.strip() for line in result.stdout.splitlines() if " | " in line]
