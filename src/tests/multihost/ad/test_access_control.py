@@ -2,7 +2,6 @@
 
 :requirement: ad_access_control
 :casecomponent: sssd
-:subsystemteam: sst_idm_sssd
 :upstream: yes
 :status: approved
 """
