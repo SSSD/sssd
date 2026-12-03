@@ -554,6 +554,9 @@ ipa_subdom_get_k5_svc(struct ipa_subdomains_ctx *ctx,
         talloc_free(k5svc_ent);
         return NULL;
     }
+    krb5_service_set_upper_case_realm(k5svc_ent->k5svc,
+                        dp_opt_get_bool(ctx->sdap_id_ctx->opts->basic,
+                                        SDAP_FORCE_UPPER_CASE_REALM));
     DLIST_ADD(ctx->k5svc_list, k5svc_ent);
 
     return k5svc_ent->k5svc;
