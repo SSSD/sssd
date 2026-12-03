@@ -2,7 +2,6 @@
 
 :requirement: krb_ldap_connection
 :casecomponent: sssd
-:subsystemteam: sst_idm_sssd
 :upstream: yes
 :status: approved
 """
