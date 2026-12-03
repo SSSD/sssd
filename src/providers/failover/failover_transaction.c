@@ -572,10 +572,9 @@ _sss_failover_transaction_connected_recv(TALLOC_CTX *mem_ctx,
     state = tevent_req_data(req,
                             struct sss_failover_transaction_connected_state);
 
-    if (state->connection == NULL) {
-        DEBUG(SSSDBG_CRIT_FAILURE, "Bug: connection should not be NULL!\n");
-        return NULL;
-    }
+    /* state->connection can not be NULL at this point, if it is NULL the main
+     * request is terminated, the error is propagated to the caller and we never
+     * reach this place. */
 
     /* It is a talloc_reference so we have to use reparent. */
     return talloc_reparent(state, mem_ctx, state->connection);
