@@ -7,47 +7,16 @@ SSSD AD Provider Test Cases
 from __future__ import annotations
 
 import time
+from typing import cast
 
 import pytest
 from sssd_test_framework.roles.ad import AD
 from sssd_test_framework.roles.client import Client
-from sssd_test_framework.roles.generic import GenericADProvider
+from sssd_test_framework.roles.generic import GenericADProvider, GenericProvider
+from sssd_test_framework.roles.samba import Samba
 from sssd_test_framework.topology import KnownTopology, KnownTopologyGroup
 
 SMARTCARD_PIN = "123456"
-
-
-def configure_ad_tls(client: Client, ad: AD) -> None:
-    """
-    Prepare the client for secure LDAP communication with the AD domain controller.
-
-    Installs the AD CA certificate for TLS verification and configures OpenLDAP
-    with tls-endpoint channel binding, which is the binding compatible with
-    TLS 1.3 (tls-unique is not available in TLS 1.3).
-
-    :param client: Client role object.
-    :type client: Client
-    :param ad: AD role object.
-    :type ad: AD
-    """
-    # Remote CI labs may not resolve the DC; SSSD looks up ad_server via DNS.
-    ssh_target = ad.host.config.get("conn", {}).get("host", ad.server)
-    lookup = client.host.conn.run(f"getent ahostsv4 {ssh_target}", raise_on_error=False)
-    if lookup.rc == 0 and lookup.stdout.strip():
-        ad_ip = lookup.stdout.split()[0]
-        client.fs.write("/etc/resolv.conf", f"search {ad.domain}\nnameserver {ad_ip}\n")
-
-    try:
-        ca = ad.export_root_ca_certificate()
-    except RuntimeError:
-        pytest.skip("AD CA certificate not available; install AD Certificate Services on the DC")
-
-    client.fs.mkdir_p("/etc/openldap/certs")
-    client.fs.write("/etc/openldap/certs/cacert.pem", ca)
-    client.fs.write(
-        "/etc/openldap/ldap.conf",
-        "SASL_CBINDING tls-endpoint\nTLS_CACERT /etc/openldap/certs/cacert.pem\nSASL_NOCANON on\n",
-    )
 
 
 def skip_unless_windows_server_2025(ad: AD) -> None:
@@ -86,7 +55,7 @@ def enroll_ad_smartcard(client: Client, ad: AD, username: str) -> None:
 
     client.fs.write("/etc/sssd/pki/sssd_auth_ca_db.pem", ad.ca.get_ca_cert())
 
-    client.smartcard.add_cert_key_by_path(cert_path, key_path, source=ad, name=username)
+    client.smartcard.add_cert_key_by_path(cert_path, key_path, source=ad, name=username, pin=SMARTCARD_PIN)
 
 
 def _setup_range_retrieval(ad: AD, max_val_range: int, number_of_users: int) -> None:
@@ -144,6 +113,86 @@ def _teardown_range_retrieval(ad: AD) -> None:
         $newLimits += "MaxValRange=1500"
         Set-ADObject -Identity $policyDN -Replace @{{lDAPAdminLimits = $newLimits}}
     """)
+
+
+@pytest.mark.importance("high")
+@pytest.mark.topology(KnownTopologyGroup.AnyAD)
+@pytest.mark.ticket(bz=1421622)
+@pytest.mark.parametrize(
+    "group_name",
+    ["domain users", "Domain Users", "DOMAIN USERS", "dOmAiN uSeRs"],
+    ids=["lower", "title_case", "upper", "mixed"],
+)
+def test_ad__lookup_group_is_case_sensitive(client: Client, group_name: str):
+    """
+    :title: Mixed-case group names resolve to the same group
+    :setup:
+        1. Start SSSD
+    :steps:
+        1. Look up the group with getent and sssctl using one spelling
+    :expectedresults:
+        1. The group is found and sssctl shows the cached group
+    :customerscenario: False
+    :requirement: ad_parameters
+    """
+    client.sssd.start()
+
+    assert client.tools.getent.group(group_name) is not None, f"Group '{group_name}' was not found!"
+    assert client.sssctl.group_show(group_name).rc == 0, f"sssctl group-show failed for '{group_name}'!"
+
+
+@pytest.mark.importance("high")
+@pytest.mark.topology(KnownTopologyGroup.AnyAD)
+@pytest.mark.ticket(bz=[1527149, 1549675])
+@pytest.mark.parametrize(
+    "group_name",
+    [r"BUILTIN\Users", "Users@BUILTIN"],
+    ids=["backslash", "qualified"],
+)
+def test_ad__lookup_excludes_builtin_group(client: Client, group_name: str):
+    """
+    :title: Built-in groups are not returned
+    :setup:
+        1. Start SSSD
+    :steps:
+        1. Look up the built-in group
+    :expectedresults:
+        1. The group is not found
+    :customerscenario: True
+    :requirement: ad_parameters
+    """
+    client.sssd.start()
+
+    assert client.tools.getent.group(group_name, service="sss") is None, f"'{group_name}' was found!"
+
+
+@pytest.mark.importance("high")
+@pytest.mark.topology(KnownTopologyGroup.AnyAD)
+@pytest.mark.ticket(bz=1592964)
+def test_ad__lookup_local_domain_group_when_pac_is_enabled(client: Client, provider: GenericADProvider):
+    """
+    :title: Domain-local group stays visible when the PAC responder is enabled
+    :setup:
+        1. Create a user and group with the user as a member
+        2. Enable PAC, configure, and start SSSD
+    :steps:
+        1. Look up user
+    :expectedresults:
+        1. User is found and is a member of group1
+    :customerscenario: True
+    :requirement: ad_parameters
+    """
+    user = provider.user("user1").add()
+    # samba-tool accepts Domain, Global, or Universal. Domain is the domain-local scope.
+    scope = "Domain" if isinstance(provider, Samba) else "DomainLocal"
+    provider.group("group1").add(scope=scope).add_member(user)  # type: ignore[call-arg]
+
+    client.sssd.enable_responder("pac")
+    client.sssd.start()
+
+    result = client.tools.id("user1")
+    assert result is not None, "user1 was not found!"
+    assert result.memberof("group1"), "group1 is missing from user1's groups!"
 
 
 @pytest.mark.topology(KnownTopologyGroup.AnyAD)
@@ -213,7 +262,9 @@ def test_ad__user_authentication_when_provider_is_set_to_ldap_with_gss_spnego(
     lambda client, sssd_service_user: ((sssd_service_user == "root") or client.features["non-privileged"]),
     "SSSD was built without support for running under non-root",
 )
-def test_authentication__using_the_users_email_address(client: Client, ad: AD, method: str, sssd_service_user: str):
+def test_ad__user_authentication_using_the_users_email_address(
+    client: Client, ad: AD, method: str, sssd_service_user: str
+):
     """
     :title: Login using the user's email address
     :description:
@@ -248,7 +299,7 @@ def test_authentication__using_the_users_email_address(client: Client, ad: AD, m
 
 @pytest.mark.topology(KnownTopology.Samba)
 @pytest.mark.importance("critical")
-def test_ad__group_with_fsp_member(client: Client, provider: GenericADProvider):
+def test_ad__lookup_group_with_an_fsp_member(client: Client, provider: GenericADProvider):
     """
     :title: Lookup a group which has a foreign security principal (FSP) as member
     :description:
@@ -267,7 +318,6 @@ def test_ad__group_with_fsp_member(client: Client, provider: GenericADProvider):
            the test group
     :customerscenario: False
     """
-
     user = provider.user("testuser").add()
     group = provider.group("testgroup").add().add_member(user)
 
@@ -287,17 +337,12 @@ def test_ad__group_with_fsp_member(client: Client, provider: GenericADProvider):
 @pytest.mark.ticket(bz=1762415)
 @pytest.mark.importance("high")
 @pytest.mark.topology(KnownTopology.AD)
-def test_ad__force_ldaps_over_636(client: Client, ad: AD):
+def test_ad__connect_using_ldaps(client: Client, ad: AD):
     """
-    :title: Force LDAPS over 636 with AD provider
-    :description:
-        When plain LDAP port 389 is blocked, SSSD must use LDAPS on port 636 to
-        contact the AD domain controller.
+    :title: Connect to AD using LDAPS
     :setup:
-        1. Create user
-        2. Install AD CA certificate and configure OpenLDAP for LDAPS channel bindings
-        3. Block outbound port 389
-        4. Configure ``ad_use_ldaps`` and ``ldap_id_mapping``
+        1. Create user and block LDAP traffic
+        2. Configure and start SSSD
     :steps:
         1. Lookup user
         2. Check SSSD domain logs
@@ -307,46 +352,12 @@ def test_ad__force_ldaps_over_636(client: Client, ad: AD):
     :customerscenario: True
     """
     user = ad.user("ldapsuser").add()
-
-    # Remote CI labs may not resolve the DC; SSSD looks up ad_server via DNS.
-    ssh_target = ad.host.config.get("conn", {}).get("host", ad.server)
-    lookup = client.host.conn.run(f"getent ahostsv4 {ssh_target}", raise_on_error=False)
-    if lookup.rc == 0 and lookup.stdout.strip():
-        ad_ip = lookup.stdout.split()[0]
-        client.fs.write("/etc/resolv.conf", f"search {ad.domain}\nnameserver {ad_ip}\n")
-
-    # getadcacert.ps1: export enterprise CA for LDAPS channel bindings.
-    ca = ad.host.conn.run(
-        r"""
-Import-Module ActiveDirectory
-$c = Get-ChildItem cert:\LocalMachine\My | Where-Object { $_.Subject -like "*CA*" } | Select-Object -First 1
-if (-not $c) {
-    $c = Get-ChildItem Cert:\LocalMachine\Root | Where-Object {
-        $_.Issuer -eq $_.Subject -and $_.Subject -like '*CA*'
-    } | Select-Object -First 1
-}
-if (-not $c) { Write-Error "CA not found"; exit 1 }
-"-----BEGIN CERTIFICATE-----`r`n" + [Convert]::ToBase64String($c.RawData, 'InsertLineBreaks') `
-    + "`r`n-----END CERTIFICATE-----"
-""".strip(),
-        raise_on_error=False,
-    )
-    if ca.rc != 0 or "BEGIN CERTIFICATE" not in (ca.stdout or ""):
-        pytest.skip("AD CA certificate not available; install AD Certificate Services on the DC")
-
-    client.fs.mkdir_p("/etc/openldap/certs")
-    client.fs.write("/etc/openldap/certs/cacert.pem", ca.stdout.strip() + "\n")
-    client.fs.write(
-        "/etc/openldap/ldap.conf",
-        "SASL_CBINDING tls-endpoint\n" "TLS_CACERT /etc/openldap/certs/cacert.pem\n" "SASL_NOCANON on\n",
-    )
-
     client.firewall.outbound.drop_port((389, "tcp"))
 
-    client.sssd.domain["ad_use_ldaps"] = "True"
+    cacert = client.ssl.install_ca_cert(ad.export_root_ca_certificate(), name="ad-ca.crt")
+    client.sssd.common.ssl_tls(cast(GenericProvider, ad), cacert=cacert)
     client.sssd.domain["ldap_id_mapping"] = "true"
     client.sssd.domain["debug_level"] = "9"
-    client.sssd.clear(db=True, memcache=True, logs=True)
     client.sssd.start()
 
     time.sleep(3)
@@ -362,7 +373,7 @@ if (-not $c) { Write-Error "CA not found"; exit 1 }
 @pytest.mark.topology(KnownTopology.AD)
 @pytest.mark.ticket(jira="IDM-6828")
 @pytest.mark.importance("high")
-def test_ad__starttls_with_sasl_sealing(client: Client, ad: AD):
+def test_ad__connect_using_starttls_with_sasl_sealing(client: Client, ad: AD):
     """
     :title: AD provider connects over StartTLS with SASL sealing
     :description:
@@ -372,8 +383,7 @@ def test_ad__starttls_with_sasl_sealing(client: Client, ad: AD):
         without TLS negotiation failures.
     :setup:
         1. Add AD user
-        2. Install the AD CA certificate and configure OpenLDAP channel binding
-        3. Configure ``ldap_id_use_start_tls`` and start SSSD
+        2. Configure SSSD for with StartTLS and start SSSD
     :steps:
         1. Lookup AD user
         2. Authenticate as the AD user
@@ -386,18 +396,12 @@ def test_ad__starttls_with_sasl_sealing(client: Client, ad: AD):
     """
     user = ad.user("starttlsuser").add()
 
-    configure_ad_tls(client, ad)
-
+    cacert = client.ssl.install_ca_cert(ad.export_root_ca_certificate(), name="ad-ca.crt")
+    client.sssd.domain["ldap_tls_cacert"] = cacert
     client.sssd.domain["ldap_id_use_start_tls"] = "True"
-    # AD rejects SASL sign/seal on a TLS-protected connection ("Cannot bind
-    # using sign/seal on a connection on which TLS or SSL is in effect",
-    # 00002029). StartTLS provides the confidentiality, so no SASL security
-    # layer is requested.
     client.sssd.domain["ldap_sasl_minssf"] = "0"
     client.sssd.domain["ldap_sasl_maxssf"] = "0"
     client.sssd.domain["ldap_id_mapping"] = "true"
-    client.sssd.domain["debug_level"] = "9"
-    client.sssd.clear(db=True, memcache=True, logs=True)
     client.sssd.start()
 
     result = client.tools.getent.passwd(f"{user.name}@{ad.domain}")
@@ -414,7 +418,7 @@ def test_ad__starttls_with_sasl_sealing(client: Client, ad: AD):
 @pytest.mark.topology(KnownTopology.AD)
 @pytest.mark.ticket(jira="IDM-6828")
 @pytest.mark.importance("high")
-def test_ad__ldaps_tls13_negotiation(client: Client, ad: AD):
+def test_ad__connect_using_ldaps_tls13_negotiation(client: Client, ad: AD):
     """
     :title: SSSD uses TLS 1.3 for LDAPS connection to the domain controller
     :description:
@@ -444,8 +448,7 @@ def test_ad__ldaps_tls13_negotiation(client: Client, ad: AD):
 
     user = ad.user("tls13user").add()
 
-    configure_ad_tls(client, ad)
-
+    cacert = client.ssl.install_ca_cert(ad.export_root_ca_certificate(), name="ad-ca.crt")
     # Prove that TLS 1.3 is used, not only available: SSSD reads the OpenLDAP
     # client configuration, so requiring TLS 1.3 makes any fallback fail.
     # ldap.conf(5): "To require TLS 1.x or higher, set this option to 3.(x+1)"
@@ -459,7 +462,7 @@ def test_ad__ldaps_tls13_negotiation(client: Client, ad: AD):
     if "Protocol version: TLSv1.3" not in (probe.stdout + probe.stderr):
         pytest.skip(f"DC does not negotiate TLS 1.3 over LDAPS: {(probe.stderr or probe.stdout).strip()}")
 
-    client.sssd.domain["ad_use_ldaps"] = "True"
+    client.sssd.common.ssl_tls(cast(GenericProvider, ad), cacert=cacert)
     client.sssd.domain["ldap_id_mapping"] = "true"
     client.sssd.domain["debug_level"] = "9"
     client.sssd.clear(db=True, memcache=True, logs=True)
@@ -556,3 +559,105 @@ def test_ad__range_retrieval_lookup_users_that_exceed_max_range(client: Client, 
         assert len(result.members) == number_of_users, "Some users are missing in the group!"
     finally:
         _teardown_range_retrieval(ad)
+
+
+@pytest.mark.importance("medium")
+@pytest.mark.topology(KnownTopologyGroup.AnyAD)
+@pytest.mark.ticket(bz=1431858)
+def test_ad__keytab_contains_the_host_principal_for_this_client(client: Client, provider: GenericADProvider):
+    """
+    :title: Host keytab principal matches this client
+    :setup:
+        1. Create user and Start SSSD
+    :steps:
+        1. Look up user
+        2. List the host keytab
+    :expectedresults:
+        1. user is found
+        2. The keytab contains a host principal for this client's hostname
+    :customerscenario: False
+    :requirement: ad_parameters
+    """
+    provider.user("user1").add()
+    client.sssd.start()
+
+    user = client.tools.getent.passwd("user1")
+    assert user is not None, "user1 was not found!"
+
+    hostname = client.host.conn.run("hostname -f").stdout.strip()
+    # Provisioned Samba keeps the join keytab under /var/enrollment and removes /etc/krb5.keytab.
+    keytab_path = getattr(provider.host, "client", {}).get("krb5_keytab", "/etc/krb5.keytab")
+    keytab = client.host.conn.run(f"klist -kt {keytab_path}").stdout
+    assert f"host/{hostname.lower()}" in keytab.lower(), f"Keytab {keytab_path} is missing host/{hostname}!"
+
+
+@pytest.mark.importance("high")
+@pytest.mark.topology(KnownTopologyGroup.AnyAD)
+@pytest.mark.ticket(bz=1527662)
+def test_ad__user_login_does_not_require_email_match(client: Client, provider: GenericADProvider):
+    """
+    :title: User login does not require email match
+    :setup:
+        1. Create user1 with email user2@domain
+        2. Create user2 with a different email
+        3. Start SSSD
+    :steps:
+        1. Look up both users
+        2. Authenticate as both users
+    :expectedresults:
+        1. Both users are found and have different ids
+        2. Both users authenticate
+    :customerscenario: True
+    :requirement: ad_parameters
+    """
+    provider.user("user1").add(password="Secret123", email=f"user2@{provider.domain}")
+    provider.user("user2").add(password="Secret123", email=f"user2-other@{provider.domain}")
+
+    client.sssd.start()
+
+    user1 = client.tools.getent.passwd("user1")
+    user2 = client.tools.getent.passwd("user2")
+    assert user1 is not None, "user1 was not found!"
+    assert user2 is not None, "user2 was not found!"
+    assert user1.uid != user2.uid, "user1 and user2 resolved to the same id!"
+
+    assert client.auth.ssh.password("user1", "Secret123"), "user1 failed to log in!"
+    assert client.auth.ssh.password("user2", "Secret123"), "user2 failed to log in!"
+
+
+@pytest.mark.importance("high")
+@pytest.mark.topology(KnownTopologyGroup.AnyAD)
+@pytest.mark.ticket(bz=1794016)
+def test_ad__backend_does_not_crash_with_domains_configured(client: Client, provider: GenericADProvider):
+    """
+    :title: Backend stays up with cache refresh and a second domain
+    :setup:
+        1. Create AD and local users
+        2. Configure and start SSSD
+    :steps:
+        1. Look up both users and check for a backend core dump
+    :expectedresults:
+        1. Both users are found and sssd_be did not dump core
+    :customerscenario: False
+    :requirement: ad_parameters
+    """
+    provider.user("user1").add()
+    client.local.user("user2").add()
+
+    client.sssd.domain["entry_cache_timeout"] = "5400"
+    client.sssd.domain["refresh_expired_interval"] = "4000"
+    client.sssd.dom("local").update(
+        id_provider="proxy",
+        proxy_lib_name="files",
+        proxy_pam_target="system-auth",
+    )
+    client.sssd.sssd["domains"] = f"local, {client.sssd.default_domain}"
+    client.sssd.start()
+
+    directory_user = client.tools.getent.passwd("user1", service="sss")
+    local_user = client.tools.getent.passwd("user2", service="sss")
+    assert directory_user is not None, "user1 was not found through SSSD!"
+    assert local_user is not None, "user2 was not found through SSSD!"
+
+    cores = [dump for dump in client.coredumpd.list_coredumps() if "sssd_be" in dump.get("exe", "")]
+    assert not cores, f"sssd_be dumped core: {cores}!"
