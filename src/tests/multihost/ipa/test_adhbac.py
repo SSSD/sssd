@@ -2,7 +2,6 @@
 
 :requirement: HBAC (ipa_provider)
 :casecomponent: sssd
-:subsystemteam: sst_idm_sssd
 :upstream: yes
 :status: approved
 """

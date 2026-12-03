@@ -2,7 +2,6 @@
 
 :requirement: ad_misc
 :casecomponent: sssd
-:subsystemteam: sst_idm_sssd
 :upstream: yes
 :status: approved
 """

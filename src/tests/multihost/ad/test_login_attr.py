@@ -2,7 +2,6 @@
 
 :requirement: ad_login_attr
 :casecomponent: sssd
-:subsystemteam: sst_idm_sssd
 :upstream: yes
 :caseautomation: Automated
 :testtype: functional
