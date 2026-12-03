@@ -552,6 +552,15 @@ def test_ldap_krb5__krb5_ccachedir_substitutions_are_created_correctly(
 
     if cctype in ("FILE", "DIR"):
         parent = residual.rsplit("/", 1)[0]
+
+        # SELinux in enforcing mode does not allow krb5_child, running in the
+        # sssd_t domain, to write to user home directories, so the
+        # authentication fails when the credential cache is placed there.
+        if passwd.home is not None and (parent == passwd.home or parent.startswith(passwd.home + "/")):
+            result = client.host.conn.run("getenforce", raise_on_error=False)
+            if result.rc == 0 and result.stdout.strip() == "Enforcing":
+                pytest.skip("SELinux is in enforcing mode, krb5_child cannot write to user home directories")
+
         if not client.fs.exists(parent):
             client.fs.mkdir_p(parent, mode="0700", user="user1")
 
