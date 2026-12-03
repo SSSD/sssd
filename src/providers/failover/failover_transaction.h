@@ -89,6 +89,9 @@ sss_failover_transaction_send(TALLOC_CTX *mem_ctx,
  * This function must be called from the connected callback passed to
  * sss_failover_transaction_send(). The connection reference is reparented to
  * @p mem_ctx.
+ *
+ * This function will always return a valid connection, it will never return
+ * NULL.
  */
 void *
 _sss_failover_transaction_connected_recv(TALLOC_CTX *mem_ctx,
