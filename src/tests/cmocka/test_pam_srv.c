@@ -88,7 +88,14 @@
 #define TEST_TOKEN2_NAME "SSSD Test Token Number 2"
 #define TEST_KEY_ID "C554C9F82C2A9D58B70921C143304153A8A42F17"
 #define TEST_LABEL "SSSD test cert 0001"
+#ifdef SOFTHSM2_PATH
 #define TEST_MODULE_NAME SOFTHSM2_PATH
+#else
+/* Without softhsm2 configure does not set SOFTHSM2_PATH (and HAVE_TEST_CA is not set); the
+ * certificate tests using this name are then compiled but not registered. Placeholder so the
+ * file still compiles. */
+#define TEST_MODULE_NAME "libsofthsm2.so"
+#endif
 #define TEST_PROMPT "SSSD test cert 0001\nCN=SSSD test cert 0001,OU=SSSD test,O=SSSD"
 #define TEST2_PROMPT "SSSD test cert 0002\nCN=SSSD test cert 0002,OU=SSSD test,O=SSSD"
 #define TEST5_PROMPT "SSSD test cert 0005\nCN=SSSD test cert 0005,OU=SSSD test,O=SSSD"
