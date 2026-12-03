@@ -1479,6 +1479,7 @@ ifp_users_user_update_groups_list_send(TALLOC_CTX *mem_ctx,
                                        struct ifp_ctx *ctx)
 {
     struct ifp_users_user_update_groups_list_state *state;
+    struct cache_req_data *data;
     struct tevent_req *subreq;
     struct tevent_req *req;
     struct sss_domain_info *domain;
@@ -1504,10 +1505,21 @@ ifp_users_user_update_groups_list_send(TALLOC_CTX *mem_ctx,
         goto done;
     }
 
-    subreq = cache_req_initgr_by_name_send(state, ctx->rctx->ev, ctx->rctx,
-                                           ctx->rctx->ncache, 0,
-                                           CACHE_REQ_ANY_DOM, domain->name,
-                                           username);
+    data = cache_req_data_name(state, CACHE_REQ_INITGROUPS, username);
+    if (data == NULL) {
+        DEBUG(SSSDBG_CRIT_FAILURE, "Unable to create cache request data!\n");
+        ret = ENOMEM;
+        goto done;
+    }
+
+    /* The caller asked for a refresh, so do not answer from the initgroups
+     * cache. */
+    cache_req_data_set_bypass_cache(data, true);
+
+    subreq = cache_req_send(state, ctx->rctx->ev, ctx->rctx,
+                            ctx->rctx->ncache, 0,
+                            CACHE_REQ_ANY_DOM, domain->name,
+                            data);
     if (subreq == NULL) {
         DEBUG(SSSDBG_CRIT_FAILURE, "Unable to create subrequest!\n");
         ret = ENOMEM;
@@ -1548,7 +1560,8 @@ static void ifp_users_user_update_groups_list_done(struct tevent_req *subreq)
 }
 
 errno_t
-ifp_users_user_update_groups_list_recv(struct tevent_req *req)
+ifp_users_user_update_groups_list_recv(TALLOC_CTX *mem_ctx,
+                                       struct tevent_req *req)
 {
     TEVENT_REQ_RETURN_ON_ERROR(req);
 
