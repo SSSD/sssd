@@ -2,7 +2,6 @@
 
 :requirement: SSSD NSS should support host map
 :casecomponent: sssd
-:subsystemteam: sst_idm_sssd
 :upstream: yes
 :status: approved
 """

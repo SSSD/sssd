@@ -2,7 +2,6 @@
 
 :requirement: ldap_extra_attrs
 :casecomponent: sssd
-:subsystemteam: sst_idm_sssd
 :upstream: yes
 :status: approved
 """
