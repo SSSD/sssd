@@ -29,6 +29,8 @@
  * operation. Neither the caller nor the operation has to deal with any failover
  * mechanics.
  *
+ * ERR_OFFLINE is returned if there are no available servers.
+ *
  * The result of the operation can be received by
  * @sss_failover_transaction_recv.
  */
@@ -62,13 +64,6 @@ sss_failover_transaction_ex_send(TALLOC_CTX *mem_ctx,
                                  bool read_rootdse,
                                  enum sss_failover_transaction_tls force_tls);
 
-errno_t
-sss_failover_transaction_send(TALLOC_CTX *mem_ctx,
-                              struct tevent_context *ev,
-                              struct sss_failover_ctx *fctx,
-                              struct tevent_req *caller_req,
-                              tevent_req_fn connected_callback);
-
 /**
  * @brief Submit a failover transaction.
  *
@@ -81,7 +76,23 @@ sss_failover_transaction_send(TALLOC_CTX *mem_ctx,
  *
  * The callback and data types are checked during compilation.
  */
+errno_t
+sss_failover_transaction_send(TALLOC_CTX *mem_ctx,
+                              struct tevent_context *ev,
+                              struct sss_failover_ctx *fctx,
+                              struct tevent_req *caller_req,
+                              tevent_req_fn connected_callback);
 
+/**
+ * @brief Receive the connection selected for a failover transaction.
+ *
+ * This function must be called from the connected callback passed to
+ * sss_failover_transaction_send(). The connection reference is reparented to
+ * @p mem_ctx.
+ *
+ * This function will always return a valid connection, it will never return
+ * NULL.
+ */
 void *
 _sss_failover_transaction_connected_recv(TALLOC_CTX *mem_ctx,
                                         struct tevent_req *req);
