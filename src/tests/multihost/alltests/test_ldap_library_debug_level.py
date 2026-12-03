@@ -2,7 +2,6 @@
 
 :requirement: IDM-SSSD-REQ : LDAP Provider
 :casecomponent: sssd
-:subsystemteam: sst_idm_sssd
 :upstream: yes
 :status: approved
 """

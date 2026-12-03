@@ -2,7 +2,6 @@
 
 :requirement: SSSD Memory cache Performance
 :casecomponent: sssd
-:subsystemteam: sst_idm_sssd
 :upstream: yes
 :status: approved
 """
