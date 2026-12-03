@@ -2,7 +2,6 @@
 
 :requirement: krb_fast_principal
 :casecomponent: sssd
-:subsystemteam: sst_idm_sssd
 :upstream: yes
 :status: approved
 """
