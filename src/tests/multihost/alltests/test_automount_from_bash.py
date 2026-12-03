@@ -1,7 +1,6 @@
 """ Automation of Auto Mount suite
 :requirement: Ldap Provider - automount
 :casecomponent: sssd
-:subsystemteam: sst_idm_sssd
 :upstream: yes
 :status: approved
 """
