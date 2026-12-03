@@ -88,66 +88,6 @@ def test_identity__lookup_uid_with_id_command(client: Client, provider: GenericP
 
 @pytest.mark.importance("critical")
 @pytest.mark.topology(KnownTopologyGroup.AnyProvider)
-def test_identity__lookup_groupname_with_getent(client: Client, provider: GenericProvider):
-    """
-    :title: Resolve group by name with getent
-    :setup:
-        1. Create the following groups 'group1', 'group2' and 'group3' specifying the GIDs
-        2. Configure SSSD with "ldap_id_mapping = false" and start SSSD
-    :steps:
-        1. Lookup the groups
-        2. Check the results
-    :expectedresults:
-        1. Groups are found
-        2. Results have the correct names and GIDs
-    :customerscenario: False
-    """
-    ids = [("group1", 10001), ("group2", 10002), ("group3", 10003)]
-    for group, id in ids:
-        provider.group(group).add(gid=id)
-
-    client.sssd.domain["ldap_id_mapping"] = "false"
-    client.sssd.start()
-
-    for name, gid in ids:
-        result = client.tools.getent.group(name)
-        assert result is not None, f"Group {name} was not found using getent!"
-        assert result.name == name, f"Groupname {result.name} is incorrect, {name} expected!"
-        assert result.gid == gid, f"Group gid {result.gid} is incorrect, {gid} expected!"
-
-
-@pytest.mark.importance("critical")
-@pytest.mark.topology(KnownTopologyGroup.AnyProvider)
-def test_identity__lookup_group_gid_with_getent(client: Client, provider: GenericProvider):
-    """
-    :title: Resolve group with by gid with getent
-    :setup:
-        1. Create the following groups 'group1', 'group2' and 'group3' specifying the GIDs
-        2. Configure SSSD with "ldap_id_mapping = false" and start SSSD
-    :steps:
-        1. Lookup the groups using their GID with getent
-        2. Check the results
-    :expectedresults:
-        1. Groups are found
-        2. Groups have the correct names and GIDs
-    :customerscenario: False
-    """
-    ids = [("group1", 10001), ("group2", 10002), ("group3", 10003)]
-    for group, id in ids:
-        provider.group(group).add(gid=id)
-
-    client.sssd.domain["ldap_id_mapping"] = "false"
-    client.sssd.start()
-
-    for name, gid in ids:
-        result = client.tools.getent.group(gid)
-        assert result is not None, f"Group with gid {gid} was not found using getent!"
-        assert result.name == name, f"Groupname {result.name} is incorrect, {name} expected!"
-        assert result.gid == gid, f"Group gid {result.gid} is incorrect, {gid} expected!"
-
-
-@pytest.mark.importance("critical")
-@pytest.mark.topology(KnownTopologyGroup.AnyProvider)
 def test_identity__lookup_user_with_getent(client: Client, provider: GenericProvider):
     """
     :title: Resolve user with getent
@@ -183,157 +123,6 @@ def test_identity__lookup_user_with_getent(client: Client, provider: GenericProv
         assert result is not None, f"User with uid {uid} was not found using getent!"
         assert result.name == name, f"Username {result.name} is incorrect, {name} expected!"
         assert result.uid == uid, f"User id {result.uid} is incorrect, {uid} expected!"
-
-
-@pytest.mark.importance("critical")
-@pytest.mark.topology(KnownTopologyGroup.AnyProvider)
-def test_identity__lookup_groups_by_name_and_gid_with_getent(client: Client, provider: GenericProvider):
-    """
-    :title: Resolve groups with getent
-    :setup:
-        1. Create the following groups 'group1', 'group2' and 'group3' specifying the GIDs
-        2. Configure SSSD with "ldap_id_mapping = false" and start SSSD
-    :steps:
-        1. Lookup the groups using their name
-        2. Check the results
-        3. Lookup the groups using their gid
-        4. Check the results
-    :expectedresults:
-        1. Groups are found
-        2. Groups have correct names and gids
-        3. Groups are found
-        4. Groups have correct names and gids
-    :customerscenario: False
-    """
-    groups = [("group1", 10001), ("group2", 10002), ("group3", 10003)]
-    for group, id in groups:
-        provider.group(group).add(gid=id)
-
-    client.sssd.domain["ldap_id_mapping"] = "false"
-    client.sssd.start()
-
-    for group, id in groups:
-        result = client.tools.getent.group(group)
-        assert result is not None, f"Group {group} was not found using getent!"
-        assert result.name == group, f"Groupname {result.name} is incorrect, {group} expected!"
-        assert result.gid == id, f"Group gid {result.gid} is incorrect, {id} expected!"
-
-        result = client.tools.getent.group(id)
-        assert result is not None, f"Group with gid {id} was not found using getent!"
-        assert result.name == group, f"Groupname {result.name} is incorrect, {group} expected!"
-        assert result.gid == id, f"Group gid {result.gid} is incorrect, {id} expected!"
-
-
-@pytest.mark.importance("critical")
-@pytest.mark.topology(KnownTopologyGroup.AnyProvider)
-@pytest.mark.parametrize("sssd_service_user", ("root", "sssd"))
-@pytest.mark.require(
-    lambda client, sssd_service_user: ((sssd_service_user == "root") or client.features["non-privileged"]),
-    "SSSD was built without support for running under non-root",
-)
-def test_identity__lookup_group_membership_by_username_with_id_command(
-    client: Client, provider: GenericProvider, sssd_service_user: str
-):
-    """
-    :title: Check membership of user by group name with "id"
-    :setup:
-        1. Create the following users 'user1', 'user2', 'user3', and 'user4'
-        2. Create 'group1' and add all users to group except for 'user4'
-        3. Configure SSSD with "ldap_id_mapping = false" and start SSSD
-    :steps:
-        1. Lookup users by name
-        2. Check results
-    :expectedresults:
-        1. Users are found
-        2. All users except 'user4' are members of 'group1'
-    :customerscenario: False
-    """
-    users = [("user1", "group1"), ("user2", "group1"), ("user3", "group1")]
-    u1 = provider.user("user1").add()
-    u2 = provider.user("user2").add()
-    u3 = provider.user("user3").add()
-    u4 = provider.user("user4").add()
-
-    provider.group("group1").add().add_members([u1, u2, u3])
-
-    client.sssd.start(service_user=sssd_service_user)
-
-    for name, groups in users:
-        result = client.tools.id(name)
-        assert result is not None, f"User {name} was not found using id!"
-        assert result.memberof(groups), f"User {name} is a member of the wrong groups!"
-
-    result = client.tools.id(u4.name)
-    assert result is not None, "User not found!"
-    assert not result.memberof("group1"), f"User {u4.name} is a member of the wrong groups!"
-
-
-@pytest.mark.importance("critical")
-@pytest.mark.topology(KnownTopologyGroup.AnyProvider)
-def test_identity__lookup_group_membership_by_group_with_id_command(client: Client, provider: GenericProvider):
-    """
-    :title: Check membership of user by gid with "id"
-    :setup:
-        1. Create the following users 'user1', 'user2' and 'user3' specifying the UIDs and GIDs
-        2. Create 'group1' and add all users to group
-        3. Configure SSSD with "ldap_id_mapping = false" and start SSSD
-    :steps:
-        1. Lookup users by name with "id"
-        2. Check results
-    :expectedresults:
-        1. Users are found
-        2. Users are members of the group checked using the GID
-    :customerscenario: False
-    """
-    users = [("user1", 1001), ("user2", 1001), ("user3", 1001)]
-    u1 = provider.user("user1").add(uid=10001, gid=19001)
-    u2 = provider.user("user2").add(uid=10002, gid=19002)
-    u3 = provider.user("user3").add(uid=10003, gid=19003)
-
-    provider.group("group1").add(gid=1001).add_members([u1, u2, u3])
-
-    client.sssd.domain["ldap_id_mapping"] = "false"
-    client.sssd.start()
-
-    for name, gids in users:
-        result = client.tools.id(name)
-        assert result is not None, f"User {name} was not found using id!"
-        assert result.memberof(gids), f"User {name} is member of wrong groups!"
-
-
-@pytest.mark.importance("critical")
-@pytest.mark.topology(KnownTopologyGroup.AnyProvider)
-def test_identity__lookup_initgroups_with_getent(client: Client, provider: GenericProvider):
-    """
-    :title: Check initgroups of user
-    :setup:
-        1. Create the following users 'user1', 'user2' and 'user3' specifying the UIDs and GIDs
-        2. Create the following groups 'group1', 'group2' and 'group3' and add all users to all groups
-        3. Configure SSSD with "ldap_id_mapping = false" and start SSSD
-    :steps:
-        1. Lookup users using initgroups with getent
-        2. Check results
-    :expectedresults:
-        1. Users are found
-        2. Users are in the groups checked by GIDs
-    :customerscenario: False
-    """
-    users = ["user1", "user2", "user3"]
-    u1 = provider.user("user1").add(uid=10001, gid=19001)
-    u2 = provider.user("user2").add(uid=10002, gid=19002)
-    u3 = provider.user("user3").add(uid=10003, gid=19003)
-
-    provider.group("group1").add(gid=10001).add_members([u1, u2, u3])
-    provider.group("group2").add(gid=10002).add_members([u1, u2, u3])
-    provider.group("group3").add(gid=10003).add_members([u1, u2, u3])
-
-    client.sssd.domain["ldap_id_mapping"] = "false"
-    client.sssd.start()
-
-    for name in users:
-        result = client.tools.getent.initgroups(name)
-        assert result.name == name, f"Username {result.name} is incorrect, {name} expected!"
-        assert result.memberof([10001, 10002, 10003]), f"User {name} is member of wrong groups!"
 
 
 @pytest.mark.importance("critical")
@@ -474,53 +263,38 @@ def test_identity__lookup_users_fully_qualified_name_and_case_sensitive_is_false
 
 
 @pytest.mark.importance("critical")
-@pytest.mark.topology(KnownTopologyGroup.AnyAD)
-def test_identity__lookup_id_mapping_of_posix_and_non_posix_user_and_group(
-    client: Client, provider: GenericADProvider
-):
+@pytest.mark.topology(KnownTopologyGroup.AnyProvider)
+def test_identity__lookup_initgroups_with_getent(client: Client, provider: GenericProvider):
     """
-    :title: Check ID mapping of POSIX and non-POSIX users in AD directories when id mapping is false
-    :note: This is a generic provider test, AD is a workaround to create users with no posix attributes
+    :title: Check initgroups of user
     :setup:
-        1. Create user with POSIX attributes
-        2. Create group with POSIX attributes
-        3. Create user with no POSIX attributes
-        4. Create group with no POSIX attributes
-        5. Configure SSSD with "ldap_id_mapping = false" and start SSSD
+        1. Create the following users 'user1', 'user2' and 'user3' specifying the UIDs and GIDs
+        2. Create the following groups 'group1', 'group2' and 'group3' and add all users to all groups
+        3. Configure SSSD with "ldap_id_mapping = false" and start SSSD
     :steps:
-        1. Query POSIX user information
-        2. Query Non-POSIX user information
-        3. Query POSIX group information
-        4. Query Non-POSIX group information
+        1. Lookup users using initgroups with getent
+        2. Check results
     :expectedresults:
-        1. POSIX user found with the correct values
-        2. User is not found
-        3. POSIX group found with the correct values
-        4. Group is not found
+        1. Users are found
+        2. Users are in the groups checked by GIDs
     :customerscenario: False
     """
+    users = ["user1", "user2", "user3"]
+    u1 = provider.user("user1").add(uid=10001, gid=19001)
+    u2 = provider.user("user2").add(uid=10002, gid=19002)
+    u3 = provider.user("user3").add(uid=10003, gid=19003)
 
-    u1 = provider.user("posix_user").add(
-        uid=10001, gid=20001, password="Secret123", gecos="User for tests", shell="/bin/bash"
-    )
-    provider.group("posix_group").add(gid=20001).add_member(u1)
-
-    u2 = provider.user("nonposix_user").add(password="Secret123")
-    provider.group("nonposix_group").add().add_member(u2)
+    provider.group("group1").add(gid=10001).add_members([u1, u2, u3])
+    provider.group("group2").add(gid=10002).add_members([u1, u2, u3])
+    provider.group("group3").add(gid=10003).add_members([u1, u2, u3])
 
     client.sssd.domain["ldap_id_mapping"] = "false"
     client.sssd.start()
 
-    user = client.tools.getent.passwd("posix_user")
-    assert user is not None, "posix-user not found!"
-    assert user.uid == 10001, "gid returned does not matched the one provided!"
-    assert user.gid == 20001, "uid returned does not matched the one provided!"
-    assert client.tools.getent.passwd("nonposix_user") is None, "nonposix-user found!"
-
-    group = client.tools.getent.group("posix_group")
-    assert group is not None, "posix-group not found!"
-    assert group.gid == 20001, "gid is not the correct value!"
-    assert client.tools.getent.group("nonposix_group") is None, "nonposix-group found!"
+    for name in users:
+        result = client.tools.getent.initgroups(name)
+        assert result.name == name, f"Username {result.name} is incorrect, {name} expected!"
+        assert result.memberof([10001, 10002, 10003]), f"User {name} is member of wrong groups!"
 
 
 @pytest.mark.ticket(bz=1695577)
@@ -684,9 +458,47 @@ def test_identity__lookup_when_auto_private_groups_is_set_to_hybrid(client: Clie
     assert client.tools.getent.group(555555) is not None, "auto private group not found!"
 
 
+@pytest.mark.importance("high")
+@pytest.mark.ticket(bz=[1762420, 1883467])
+@pytest.mark.topology(KnownTopologyGroup.AnyAD)
+def test_identity__lookup_user_over_ldaps(client: Client, provider: GenericProvider):
+    """
+    :title: SSSD resolves user identity over encrypted LDAP connection
+    :description:
+        SSSD must resolve user identity over an encrypted LDAP channel (LDAPS on port 636,
+        ``ad_use_ldaps = True``). Port 389 is blocked to confirm that plain LDAP is not used.
+        The domain CA certificate is pre-installed by the topology controller.
+    :setup:
+        1. Create a user on the provider
+        2. Configure SSSD for encrypted LDAP using ssl_tls()
+        3. Block outbound TCP port 389 to force LDAPS on port 636
+    :steps:
+        1. Start SSSD
+        2. Look up the user with getent passwd
+        3. Check SSSD domain log for an ldaps:// connection URI
+    :expectedresults:
+        1. SSSD starts successfully
+        2. User is resolved with the correct name
+        3. Domain log shows an ldaps:// connection URI
+    :customerscenario: True
+    """
+    user = provider.user("ldaps-user").add()
+
+    client.sssd.common.ssl_tls(provider)
+    client.firewall.outbound.drop_port(389)
+    client.sssd.start()
+
+    result = client.tools.getent.passwd(user.name)
+    assert result is not None, f"User '{user.name}' not found via getent passwd"
+    assert result.name == user.name
+
+    log = client.fs.read(client.sssd.logs.domain())
+    assert "ldaps://" in log, "SSSD domain log should show an ldaps:// connection"
+
+
 @pytest.mark.importance("low")
 @pytest.mark.topology(KnownTopology.LDAP)
-def test_identity__lookup_when_backend_restarts(client: Client, ldap: LDAP):
+def test_identity__lookup_user_when_backend_restarts(client: Client, ldap: LDAP):
     """
     :title: Look up user when backend is restarted with previous lookup unfinished
     :description:
@@ -728,9 +540,322 @@ def test_identity__lookup_when_backend_restarts(client: Client, ldap: LDAP):
 
 
 @pytest.mark.importance("high")
+@pytest.mark.topology(KnownTopologyGroup.AnyProvider)
+@pytest.mark.ticket(bz=1287209)
+def test_identity__lookup_short_username_from_qualified_name(client: Client, provider: GenericProvider):
+    """
+    :title: Qualified login reports the short username
+    :setup:
+        1. Create user1
+        2. Require fully qualified names, format them as the login name only, and start SSSD
+    :steps:
+        1. Look up user1 by the qualified name
+        2. Log in with the qualified name and run whoami
+    :expectedresults:
+        1. user1 is found and the reported name is 'user1'
+        2. whoami prints 'user1'
+    :customerscenario: True
+    :requirement: ad_parameters
+    """
+    provider.user("user1").add(password="Secret123")
+
+    qualified = f"user1@{client.sssd.default_domain}"
+    client.sssd.domain["use_fully_qualified_names"] = "true"
+    client.sssd.domain["full_name_format"] = "%1$s"
+    client.sssd.start()
+
+    user = client.tools.getent.passwd(qualified)
+    assert user is not None, f"'{qualified}' was not found!"
+    assert user.name == "user1", f"Expected name 'user1', got '{user.name}'!"
+
+    result = client.host.conn.run(f"su - '{qualified}' -c whoami", raise_on_error=False)
+    assert result.rc == 0, f"Login as '{qualified}' failed!"
+    assert result.stdout.strip() == "user1", f"whoami returned '{result.stdout.strip()}'!"
+
+
+@pytest.mark.importance("critical")
+@pytest.mark.topology(KnownTopologyGroup.AnyAD)
+def test_identity__lookup_id_mapping_of_posix_and_non_posix_user_and_group(
+    client: Client, provider: GenericADProvider
+):
+    """
+    :title: Check ID mapping of POSIX and non-POSIX users in AD directories when id mapping is false
+    :note: This is a generic provider test, AD is a workaround to create users with no posix attributes
+    :setup:
+        1. Create user with POSIX attributes
+        2. Create group with POSIX attributes
+        3. Create user with no POSIX attributes
+        4. Create group with no POSIX attributes
+        5. Configure SSSD with "ldap_id_mapping = false" and start SSSD
+    :steps:
+        1. Query POSIX user information
+        2. Query Non-POSIX user information
+        3. Query POSIX group information
+        4. Query Non-POSIX group information
+    :expectedresults:
+        1. POSIX user found with the correct values
+        2. User is not found
+        3. POSIX group found with the correct values
+        4. Group is not found
+    :customerscenario: False
+    """
+
+    u1 = provider.user("posix_user").add(
+        uid=10001, gid=20001, password="Secret123", gecos="User for tests", shell="/bin/bash"
+    )
+    provider.group("posix_group").add(gid=20001).add_member(u1)
+
+    u2 = provider.user("nonposix_user").add(password="Secret123")
+    provider.group("nonposix_group").add().add_member(u2)
+
+    client.sssd.domain["ldap_id_mapping"] = "false"
+    client.sssd.start()
+
+    user = client.tools.getent.passwd("posix_user")
+    assert user is not None, "posix-user not found!"
+    assert user.uid == 10001, "gid returned does not matched the one provided!"
+    assert user.gid == 20001, "uid returned does not matched the one provided!"
+    assert client.tools.getent.passwd("nonposix_user") is None, "nonposix-user found!"
+
+    group = client.tools.getent.group("posix_group")
+    assert group is not None, "posix-group not found!"
+    assert group.gid == 20001, "gid is not the correct value!"
+    assert client.tools.getent.group("nonposix_group") is None, "nonposix-group found!"
+
+
+@pytest.mark.importance("critical")
+@pytest.mark.topology(KnownTopologyGroup.AnyProvider)
+def test_identity__lookup_groupname_with_getent(client: Client, provider: GenericProvider):
+    """
+    :title: Resolve group by name with getent
+    :setup:
+        1. Create the following groups 'group1', 'group2' and 'group3' specifying the GIDs
+        2. Configure SSSD with "ldap_id_mapping = false" and start SSSD
+    :steps:
+        1. Lookup the groups
+        2. Check the results
+    :expectedresults:
+        1. Groups are found
+        2. Results have the correct names and GIDs
+    :customerscenario: False
+    """
+    ids = [("group1", 10001), ("group2", 10002), ("group3", 10003)]
+    for group, id in ids:
+        provider.group(group).add(gid=id)
+
+    client.sssd.domain["ldap_id_mapping"] = "false"
+    client.sssd.start()
+
+    for name, gid in ids:
+        result = client.tools.getent.group(name)
+        assert result is not None, f"Group {name} was not found using getent!"
+        assert result.name == name, f"Groupname {result.name} is incorrect, {name} expected!"
+        assert result.gid == gid, f"Group gid {result.gid} is incorrect, {gid} expected!"
+
+
+@pytest.mark.importance("critical")
+@pytest.mark.topology(KnownTopologyGroup.AnyProvider)
+def test_identity__lookup_group_gid_with_getent(client: Client, provider: GenericProvider):
+    """
+    :title: Resolve group with by gid with getent
+    :setup:
+        1. Create the following groups 'group1', 'group2' and 'group3' specifying the GIDs
+        2. Configure SSSD with "ldap_id_mapping = false" and start SSSD
+    :steps:
+        1. Lookup the groups using their GID with getent
+        2. Check the results
+    :expectedresults:
+        1. Groups are found
+        2. Groups have the correct names and GIDs
+    :customerscenario: False
+    """
+    ids = [("group1", 10001), ("group2", 10002), ("group3", 10003)]
+    for group, id in ids:
+        provider.group(group).add(gid=id)
+
+    client.sssd.domain["ldap_id_mapping"] = "false"
+    client.sssd.start()
+
+    for name, gid in ids:
+        result = client.tools.getent.group(gid)
+        assert result is not None, f"Group with gid {gid} was not found using getent!"
+        assert result.name == name, f"Groupname {result.name} is incorrect, {name} expected!"
+        assert result.gid == gid, f"Group gid {result.gid} is incorrect, {gid} expected!"
+
+
+@pytest.mark.importance("critical")
+@pytest.mark.topology(KnownTopologyGroup.AnyProvider)
+def test_identity__lookup_groups_by_name_and_gid_with_getent(client: Client, provider: GenericProvider):
+    """
+    :title: Resolve groups with getent
+    :setup:
+        1. Create the following groups 'group1', 'group2' and 'group3' specifying the GIDs
+        2. Configure SSSD with "ldap_id_mapping = false" and start SSSD
+    :steps:
+        1. Lookup the groups using their name
+        2. Check the results
+        3. Lookup the groups using their gid
+        4. Check the results
+    :expectedresults:
+        1. Groups are found
+        2. Groups have correct names and gids
+        3. Groups are found
+        4. Groups have correct names and gids
+    :customerscenario: False
+    """
+    groups = [("group1", 10001), ("group2", 10002), ("group3", 10003)]
+    for group, id in groups:
+        provider.group(group).add(gid=id)
+
+    client.sssd.domain["ldap_id_mapping"] = "false"
+    client.sssd.start()
+
+    for group, id in groups:
+        result = client.tools.getent.group(group)
+        assert result is not None, f"Group {group} was not found using getent!"
+        assert result.name == group, f"Groupname {result.name} is incorrect, {group} expected!"
+        assert result.gid == id, f"Group gid {result.gid} is incorrect, {id} expected!"
+
+        result = client.tools.getent.group(id)
+        assert result is not None, f"Group with gid {id} was not found using getent!"
+        assert result.name == group, f"Groupname {result.name} is incorrect, {group} expected!"
+        assert result.gid == id, f"Group gid {result.gid} is incorrect, {id} expected!"
+
+
+@pytest.mark.importance("critical")
+@pytest.mark.topology(KnownTopologyGroup.AnyProvider)
+@pytest.mark.parametrize("sssd_service_user", ("root", "sssd"))
+@pytest.mark.require(
+    lambda client, sssd_service_user: ((sssd_service_user == "root") or client.features["non-privileged"]),
+    "SSSD was built without support for running under non-root",
+)
+def test_identity__lookup_group_membership_by_username_with_id_command(
+    client: Client, provider: GenericProvider, sssd_service_user: str
+):
+    """
+    :title: Check membership of user by group name with "id"
+    :setup:
+        1. Create the following users 'user1', 'user2', 'user3', and 'user4'
+        2. Create 'group1' and add all users to group except for 'user4'
+        3. Configure SSSD with "ldap_id_mapping = false" and start SSSD
+    :steps:
+        1. Lookup users by name
+        2. Check results
+    :expectedresults:
+        1. Users are found
+        2. All users except 'user4' are members of 'group1'
+    :customerscenario: False
+    """
+    users = [("user1", "group1"), ("user2", "group1"), ("user3", "group1")]
+    u1 = provider.user("user1").add()
+    u2 = provider.user("user2").add()
+    u3 = provider.user("user3").add()
+    u4 = provider.user("user4").add()
+
+    provider.group("group1").add().add_members([u1, u2, u3])
+
+    client.sssd.start(service_user=sssd_service_user)
+
+    for name, groups in users:
+        result = client.tools.id(name)
+        assert result is not None, f"User {name} was not found using id!"
+        assert result.memberof(groups), f"User {name} is a member of the wrong groups!"
+
+    result = client.tools.id(u4.name)
+    assert result is not None, "User not found!"
+    assert not result.memberof("group1"), f"User {u4.name} is a member of the wrong groups!"
+
+
+@pytest.mark.importance("critical")
+@pytest.mark.topology(KnownTopologyGroup.AnyProvider)
+def test_identity__lookup_group_membership_by_group_with_id_command(client: Client, provider: GenericProvider):
+    """
+    :title: Check membership of user by gid with "id"
+    :setup:
+        1. Create the following users 'user1', 'user2' and 'user3' specifying the UIDs and GIDs
+        2. Create 'group1' and add all users to group
+        3. Configure SSSD with "ldap_id_mapping = false" and start SSSD
+    :steps:
+        1. Lookup users by name with "id"
+        2. Check results
+    :expectedresults:
+        1. Users are found
+        2. Users are members of the group checked using the GID
+    :customerscenario: False
+    """
+    users = [("user1", 1001), ("user2", 1001), ("user3", 1001)]
+    u1 = provider.user("user1").add(uid=10001, gid=19001)
+    u2 = provider.user("user2").add(uid=10002, gid=19002)
+    u3 = provider.user("user3").add(uid=10003, gid=19003)
+
+    provider.group("group1").add(gid=1001).add_members([u1, u2, u3])
+
+    client.sssd.domain["ldap_id_mapping"] = "false"
+    client.sssd.start()
+
+    for name, gids in users:
+        result = client.tools.id(name)
+        assert result is not None, f"User {name} was not found using id!"
+        assert result.memberof(gids), f"User {name} is member of wrong groups!"
+
+
+@pytest.mark.importance("high")
+@pytest.mark.topology(KnownTopologyGroup.AnyProvider)
+@pytest.mark.ticket(bz=[1296618, 1361597])
+def test_identity__lookup_group_membership_when_user_is_added_and_removed(client: Client, provider: GenericProvider):
+    """
+    :title: Group membership follows member add and removal
+    :setup:
+        1. Create user1 and group1
+        2. Start SSSD
+    :steps:
+        1. Look up user1 and group1
+        2. Add user1 to group1, clear the cache, and look up both again
+        3. Remove user1 from group1, clear the cache, and look up both again
+    :expectedresults:
+        1. Both are found and user1 is not a member of group1
+        2. user1 is a member of group1
+        3. user1 is not a member of group1
+    :customerscenario: False
+    :requirement: ad_parameters
+    """
+    user1 = provider.user("user1").add()
+    group1 = provider.group("group1").add()
+
+    client.sssd.start()
+
+    user = client.tools.id("user1")
+    group = client.tools.getent.group("group1")
+    assert user is not None, "user1 was not found!"
+    assert not user.memberof("group1"), "user1 is a member of group1 before being added!"
+    assert group is not None, "group1 was not found!"
+    assert "user1" not in group.members, "user1 is listed in group1 before being added!"
+
+    group1.add_member(user1)
+    client.sssd.restart(clean=True)
+
+    user = client.tools.id("user1")
+    group = client.tools.getent.group("group1")
+    assert user is not None, "user1 was not found after being added to group1!"
+    assert user.memberof("group1"), "user1 is not a member of group1 after being added!"
+    assert group is not None, "group1 was not found after user1 was added!"
+    assert "user1" in group.members, "user1 is not listed in group1 after being added!"
+
+    group1.remove_member(user1)
+    client.sssd.restart(clean=True)
+
+    user = client.tools.id("user1")
+    group = client.tools.getent.group("group1")
+    assert user is not None, "user1 was not found after leaving group1!"
+    assert not user.memberof("group1"), "user1 is still a member of group1 after being removed!"
+    assert group is not None, "group1 was not found after user1 was removed!"
+    assert "user1" not in group.members, "user1 is still listed in group1 after being removed!"
+
+
+@pytest.mark.importance("high")
 @pytest.mark.ticket(jira="RHEL-128594", gh=8194)
 @pytest.mark.topology(KnownTopology.LDAP)
-def test_identity__filter_groups_by_name_and_lookup_by_gid(client: Client, ldap: LDAP):
+def test_identity__lookup_filtered_group_by_name_and_gid(client: Client, ldap: LDAP):
     """
     :title: Filtered groups cannot be looked up by GID and do not cause hangs
     :setup:
@@ -765,7 +890,7 @@ def test_identity__filter_groups_by_name_and_lookup_by_gid(client: Client, ldap:
 
 @pytest.mark.importance("critical")
 @pytest.mark.topology(KnownTopologyGroup.AnyAD)
-def test_identity__nested_non_posix_group(client: Client, provider: GenericADProvider):
+def test_identity__lookup_nested_non_posix_group(client: Client, provider: GenericADProvider):
     """
     :title: Lookup indirect group-members of a nested non-POSIX group
     :setup:
@@ -802,7 +927,7 @@ def test_identity__nested_non_posix_group(client: Client, provider: GenericADPro
 
 @pytest.mark.importance("critical")
 @pytest.mark.topology(KnownTopologyGroup.AnyAD)
-def test_identity__nested_non_posix_group_and_user(client: Client, provider: GenericADProvider):
+def test_identity__lookup_nested_non_posix_group_and_user(client: Client, provider: GenericADProvider):
     """
     :title: Lookup indirect group-members of a nested non-POSIX group
     :setup:
@@ -846,41 +971,3 @@ def test_identity__nested_non_posix_group_and_user(client: Client, provider: Gen
 
     res_g = client.tools.getent.group(nested_group.name)
     assert res_g is None, f"Non-POSIX Group '{nested_group.name}' was found with 'getent group'!"
-
-
-@pytest.mark.importance("high")
-@pytest.mark.ticket(bz=[1762420, 1883467])
-@pytest.mark.topology(KnownTopologyGroup.AnyAD)
-def test_identity__user_lookup_over_ldaps(client: Client, provider: GenericProvider):
-    """
-    :title: SSSD resolves user identity over encrypted LDAP connection
-    :description:
-        SSSD must resolve user identity over an encrypted LDAP channel (LDAPS on port 636,
-        ``ad_use_ldaps = True``). Port 389 is blocked to confirm that plain LDAP is not used.
-        The domain CA certificate is pre-installed by the topology controller.
-    :setup:
-        1. Create a user on the provider
-        2. Configure SSSD for encrypted LDAP using ssl_tls()
-        3. Block outbound TCP port 389 to force LDAPS on port 636
-    :steps:
-        1. Start SSSD
-        2. Look up the user with getent passwd
-        3. Check SSSD domain log for an ldaps:// connection URI
-    :expectedresults:
-        1. SSSD starts successfully
-        2. User is resolved with the correct name
-        3. Domain log shows an ldaps:// connection URI
-    :customerscenario: True
-    """
-    user = provider.user("ldaps-user").add()
-
-    client.sssd.common.ssl_tls(provider)
-    client.firewall.outbound.drop_port(389)
-    client.sssd.start()
-
-    result = client.tools.getent.passwd(user.name)
-    assert result is not None, f"User '{user.name}' not found via getent passwd"
-    assert result.name == user.name
-
-    log = client.fs.read(client.sssd.logs.domain())
-    assert "ldaps://" in log, "SSSD domain log should show an ldaps:// connection"
