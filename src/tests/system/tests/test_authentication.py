@@ -1419,3 +1419,40 @@ def test_authentication__pam_sss_domains_skips_non_matching_krb5_domains(
         assert (
             f"krbtgt/{realm}@{realm}" in result.stdout
         ), f"TGT should come from the {domain} realm ({realm}) when authenticating with that realm's password!"
+
+
+@pytest.mark.importance("medium")
+@pytest.mark.topology(KnownTopologyGroup.AnyDC)
+def test_authentication__locked_account_shows_pam_account_locked_message(client: Client, provider: GenericProvider):
+    """
+    :title: The pam_account_locked_message is shown when the KDC reports a locked account
+    :description:
+        The KDC answers a locked or disabled principal with KDC_ERR_CLIENT_REVOKED.
+        The krb5 provider must flag the account as locked, so the PAM responder
+        sends the configured pam_account_locked_message instead of a bare denial.
+    :setup:
+        1. Create user
+        2. Set a lockout policy of 3 failed attempts
+        3. Set 'pam_account_locked_message' in the [pam] section
+        4. Start SSSD
+    :steps:
+        1. Authenticate with a wrong password 3 times
+        2. Authenticate with the correct password over su and capture the output
+    :expectedresults:
+        1. All attempts fail
+        2. Login fails and the output contains the configured message
+    :customerscenario: True
+    """
+    message = "Account locked, please contact help desk."
+    provider.user("user1").add(password="Secret123")
+    provider.password_policy.lockout(duration=3600, attempts=3)
+    client.sssd.pam["pam_account_locked_message"] = message
+    client.sssd.start()
+
+    for i in range(3):
+        assert not client.auth.ssh.password("user1", "wrongpassword"), f"Wrong password attempt {i + 1} should fail"
+
+    # sshd does not relay PAM_TEXT_INFO during password authentication, so su is used to read it.
+    rc, _, stdout, _ = client.auth.su.password_with_output("user1", "Secret123")
+    assert rc != 0, "Correct password should be rejected while the account is locked"
+    assert message in stdout, f"Locked account message not shown to the user, got: {stdout}"
