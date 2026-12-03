@@ -2,7 +2,6 @@
 
 :requirement: IDM-IPA-REQ: ipa subid range
 :casecomponent: sssd
-:subsystemteam: sst_idm_sssd
 :upstream: yes
 :status: approved
 """

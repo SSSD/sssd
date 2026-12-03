@@ -32,7 +32,6 @@ These fields with their respective values should always be part of test files
 
 **:status: approved** The status of all the tests in the module is set to 'approved' in polarion
 
-**:subsystemteam: sst_idm_sssd** A custom field to categorize the test for a specific team. (internal purpose)
 
 Exception
 ^^^^^^^^^
