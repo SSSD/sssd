@@ -141,7 +141,8 @@ ifp_users_user_update_groups_list_send(TALLOC_CTX *mem_ctx,
                                        struct ifp_ctx *ctx);
 
 errno_t
-ifp_users_user_update_groups_list_recv(struct tevent_req *req);
+ifp_users_user_update_groups_list_recv(TALLOC_CTX *mem_ctx,
+                                       struct tevent_req *req);
 
 errno_t
 ifp_users_user_get_name(TALLOC_CTX *mem_ctx,

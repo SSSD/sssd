@@ -163,7 +163,9 @@ ifp_register_sbus_interface(struct sbus_connection *conn,
 
     SBUS_INTERFACE(iface_ifp_users_user,
         org_freedesktop_sssd_infopipe_Users_User,
-        SBUS_METHODS(SBUS_NO_METHODS),
+        SBUS_METHODS(
+            SBUS_ASYNC(METHOD, org_freedesktop_sssd_infopipe_Users_User, UpdateGroupsList, ifp_users_user_update_groups_list_send, ifp_users_user_update_groups_list_recv, ctx)
+        ),
         SBUS_SIGNALS(SBUS_NO_SIGNALS),
         SBUS_PROPERTIES(
             SBUS_SYNC(GETTER, org_freedesktop_sssd_infopipe_Users_User, name, ifp_users_user_get_name, ctx),
