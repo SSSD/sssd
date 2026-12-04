@@ -788,3 +788,58 @@ def test_ldap_krb5__access_provider_krb5_denies_deleted_user_with_k5login(
 
     assert not client.auth.ssh.password("user1", "Secret123"), "user1 login should fail after LDAP deletion!"
     assert client.auth.ssh.password("user2", "Secret123"), "user2 login should still succeed!"
+
+
+@pytest.mark.importance("medium")
+@pytest.mark.authentication
+@pytest.mark.topology(KnownTopology.LDAP_KRB5)
+@pytest.mark.parametrize(
+    "rcache_dir",
+    [
+        pytest.param("/var/lib/sss/rcache", id="dedicated-directory"),
+        pytest.param("__LIBKRB5_DEFAULTS__", id="libkrb5-defaults"),
+    ],
+)
+def test_ldap_krb5__krb5_rcache_dir_is_honored_by_sssd_processes(
+    client: Client, provider: GenericProvider, kdc: KDC, rcache_dir: str
+):
+    """
+    :title: krb5_rcache_dir points SSSD processes at the chosen replay cache directory
+
+    :setup:
+        1. Create user "user1" and its Kerberos principal
+        2. Configure SSSD with LDAP id provider and krb5 auth provider
+        3. Point krb5_rcache_dir at a dedicated directory, and at __LIBKRB5_DEFAULTS__
+        4. Start SSSD
+    :steps:
+        1. Inspect the environment of the SSSD back end
+        2. Authenticate user1 over SSH to check that SSSD stays functional
+    :expectedresults:
+        1. KRB5RCACHEDIR is set to the dedicated directory, and is left unset
+           when SSSD defers to the libkrb5 default
+        2. Authentication succeeds with the replay cache directory relocated,
+           and with SSSD deferring to the libkrb5 default
+    :customerscenario: False
+    """
+    provider.user("user1").add()
+    kdc.principal("user1").add()
+
+    client.sssd.common.krb5_auth(kdc)
+    client.sssd.sssd["krb5_rcache_dir"] = rcache_dir
+    client.sssd.start()
+
+    pid = client.host.conn.run("pidof sssd_be").stdout.strip().split()[0]
+    assert pid, "sssd_be is not running!"
+
+    env = client.host.conn.run(f"tr '\\0' '\\n' < /proc/{pid}/environ").stdout.splitlines()
+
+    if rcache_dir == "__LIBKRB5_DEFAULTS__":
+        assert not any(
+            variable.startswith("KRB5RCACHEDIR=") for variable in env
+        ), "KRB5RCACHEDIR is set even though SSSD should defer to the libkrb5 default!"
+    else:
+        assert f"KRB5RCACHEDIR={rcache_dir}" in env, f"sssd_be does not run with KRB5RCACHEDIR={rcache_dir}!"
+
+    assert client.auth.ssh.password(
+        "user1", "Secret123"
+    ), f"Authentication failed with krb5_rcache_dir set to {rcache_dir}!"
