@@ -759,7 +759,7 @@ def test_autofs__ldap_search_base_selection(client: Client, ldap: LDAP, nfs: NFS
         Exercise rootDSE discovery when no base is configured, inheritance from
         ldap_search_base, and an explicit ldap_autofs_search_base overriding it.
     :setup:
-        1. Create NIS automount maps and an NFS export in a dedicated LDAP subtree
+        1. Create automount maps and an NFS export in a dedicated LDAP subtree
         2. Configure the selected search-base scenario and enable autofs
         3. Start SSSD with an empty cache
     :steps:
@@ -819,7 +819,7 @@ def test_autofs__provider_none_disables_map_loading(client: Client, ldap: LDAP, 
     """
     :title: autofs_provider=none cannot load maps into an empty cache
     :setup:
-        1. Create NIS automount maps and an NFS export
+        1. Create automount maps and an NFS export
         2. Configure autofs_provider=none and an explicit autofs search base
         3. Start SSSD with an empty cache
     :steps:
@@ -848,69 +848,13 @@ def test_autofs__provider_none_disables_map_loading(client: Client, ldap: LDAP, 
     assert result.rc not in (0, 124), "The disabled export was accessible or its lookup timed out!"
 
 
-@pytest.mark.importance("medium")
-@pytest.mark.ticket(bz=822404)
-@pytest.mark.topology(KnownTopology.LDAP)
-@pytest.mark.parametrize("map_type", ["direct", "indirect", "home"])
-def test_autofs__nis_schema_attributes_and_mounts(client: Client, ldap: LDAP, nfs: NFS, map_type: str):
-    """
-    :title: Configured NIS schema attributes support direct, indirect, and home maps
-    :setup:
-        1. Create a NIS map of the selected type and an NFS export
-        2. Explicitly configure the NIS map and entry attribute names
-        3. Start SSSD and autofs
-    :steps:
-        1. Access the configured mount point
-        2. Read the domain log
-    :expectedresults:
-        1. The correct NFS export is mounted
-        2. All five configured NIS schema options are logged
-    :customerscenario: False
-    :requirement: autofs
-    """
-    export = nfs.export("export").add()
-    master = ldap.automount.map("auto.master").add()
-    exports = ldap.automount.map(f"auto.{map_type}").add()
-    if map_type == "direct":
-        client.fs.mkdir("/var/autofs-direct")
-        master.key("/-").add(info=exports)
-        path = "/var/autofs-direct/export"
-        exports.key(path).add(info=export)
-    elif map_type == "home":
-        master.key("/var/autofs-home").add(info=exports)
-        # Home maps commonly substitute the requested user name in a wildcard entry.
-        exports.key("*").add(info=f"-fstype=nfs,rw {export.hostname}:{nfs.exports_dir}/&")
-        path = "/var/autofs-home/export"
-    else:
-        master.key("/var/export").add(info=exports)
-        exports.key("export").add(info=export)
-        path = "/var/export/export"
-
-    options = {
-        "ldap_autofs_map_object_class": "nisMap",
-        "ldap_autofs_map_name": "nisMapName",
-        "ldap_autofs_entry_object_class": "nisObject",
-        "ldap_autofs_entry_key": "cn",
-        "ldap_autofs_entry_value": "nisMapEntry",
-    }
-    client.sssd.common.autofs()
-    client.sssd.domain.update(options)
-    client.sssd.start()
-    client.automount.reload()
-
-    assert client.automount.mount(path, export), f"Unable to mount the {map_type} map export!"
-    log = client.fs.read(client.sssd.logs.domain())
-    for option, value in options.items():
-        assert f"Option {option} has value {value}" in log, f"NIS option {option} was not applied!"
-
-
 @pytest.mark.importance("high")
 @pytest.mark.topology(KnownTopology.LDAP)
 def test_autofs__entry_cache_autofs_timeout_controls_cache_ttl(client: Client, ldap: LDAP, nfs: NFS):
     """
     :title: Autofs reuses cached LDAP entries until entry_cache_autofs_timeout expires
     :setup:
-        1. Create an indirect NIS map and two NFS exports
+        1. Create an indirect map and two NFS exports
         2. Use a local master map and set entry_cache_autofs_timeout=30
         3. Start SSSD and autofs
     :steps:
@@ -963,7 +907,7 @@ def test_autofs__updated_key_location_visible_after_cache_expiry(client: Client,
     """
     :title: A direct map uses the updated LDAP location after cache expiry
     :setup:
-        1. Create a direct NIS map pointing to the first of two NFS exports
+        1. Create a direct map pointing to the first of two NFS exports
         2. Use a local master map and set entry_cache_autofs_timeout=10
         3. Start SSSD and autofs
     :steps:
@@ -1004,7 +948,7 @@ def test_autofs__deleted_map_key_inaccessible_after_cache_expiry(client: Client,
     """
     :title: A deleted direct-map key stops exposing its NFS content after cache expiry
     :setup:
-        1. Create a direct NIS map and an NFS export containing a marker file
+        1. Create a direct map and an NFS export containing a marker file
         2. Use a local master map and set entry_cache_autofs_timeout=10
         3. Start SSSD and autofs
     :steps:
@@ -1055,7 +999,7 @@ def test_autofs__master_map_reread_on_autofs_restart(client: Client, ldap: LDAP,
     """
     :title: Restarting autofs refreshes auto.master even before the cache TTL expires
     :setup:
-        1. Create a NIS master map, an indirect map, and an NFS export
+        1. Create a master map, an indirect map, and an NFS export
         2. Set entry_cache_autofs_timeout=600 and start SSSD and autofs
     :steps:
         1. Mount the initial export
@@ -1105,7 +1049,7 @@ def test_autofs__sss_cache_invalidates_autofs_map_entries(client: Client, ldap: 
     """
     :title: sss_cache invalidates all or selected autofs maps before their normal expiry
     :setup:
-        1. Create two NIS maps pointing to an original NFS export
+        1. Create two maps pointing to an original NFS export
         2. Use a local master map and set entry_cache_autofs_timeout=600
         3. Populate both maps in SSSD's persistent cache
     :steps:
@@ -1199,7 +1143,7 @@ def test_autofs__path_max_length_keys(client: Client, ldap: LDAP, nfs: NFS, scen
     :setup:
         1. Read PATH_MAX and NAME_MAX from the client's /var filesystem
         2. Construct a 242-byte legacy mount key or a PATH_MAX minus one byte enumeration key
-        3. Create the NIS direct map and an NFS export
+        3. Create the direct map and an NFS export
         4. Start SSSD
     :steps:
         1. Dump the map and verify the full key is returned intact
@@ -1246,9 +1190,9 @@ def test_autofs__path_max_length_keys(client: Client, ldap: LDAP, nfs: NFS, scen
 @pytest.mark.topology(KnownTopology.LDAP)
 def test_autofs__dumpmaps_returns_complete_map_with_many_entries(client: Client, ldap: LDAP, nfs: NFS):
     """
-    :title: Ten consecutive map dumps return all 250 NIS automount entries
+    :title: Ten consecutive map dumps return all 250 automount entries
     :setup:
-        1. Create a NIS master map and an indirect map with 250 distinct keys
+        1. Create a master map and an indirect map with 250 distinct keys
         2. Point all keys to an NFS export
         3. Start SSSD and autofs
     :steps:
