@@ -941,6 +941,7 @@ def test_autofs__entry_cache_autofs_timeout_controls_cache_ttl(client: Client, l
     # Reading auto.master invalidates SSSD's autofs maps; a local master avoids
     # that forced refresh so this test measures the configured cache TTL.
     client.fs.write("/etc/auto.master", "/var/export sss:auto.export\n")
+
     client.sssd.common.autofs()
     client.sssd.domain["entry_cache_autofs_timeout"] = "30"
     client.sssd.start()
@@ -1275,6 +1276,7 @@ def test_autofs__dumpmaps_returns_complete_map_with_many_entries(client: Client,
     export = nfs.export("export").add()
     exports = _add_indirect_map(ldap, mountpoint="/var/export")
     expected = {str(exports.key(f"key{i}").add(info=export)) for i in range(250)}
+
     client.sssd.common.autofs()
     client.sssd.start()
     client.automount.reload()
