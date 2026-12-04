@@ -1224,6 +1224,8 @@ static errno_t sss_nss_cmd_getorigbyname_common(struct cli_ctx *cli_ctx,
     static const char *cache_attrs[] = { SYSDB_NAME,
                                          SYSDB_OBJECTCATEGORY,
                                          SYSDB_SID_STR,
+                                         SYSDB_GIDNUM,
+                                         SYSDB_PRIMARY_GROUP_GIDNUM,
                                          SYSDB_DEFAULT_ATTRS,
                                          NULL };
 
