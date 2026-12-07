@@ -79,6 +79,7 @@ sss_failover_ldap_connection_setup_expiration(
 
     /* Expiration is disabled. */
     if (expire_time <= 0) {
+        connection->expire_time = 0;
         return EOK;
     }
 
@@ -91,6 +92,7 @@ sss_failover_ldap_connection_setup_expiration(
               op_timeout + 60);
     }
 
+    connection->expire_time = schedule;
     tv.tv_sec = schedule;
 
     te = tevent_add_timer(ev, connection, tv,
@@ -343,6 +345,29 @@ sss_failover_ldap_connect_recv(TALLOC_CTX *mem_ctx,
     }
 
     return EOK;
+}
+
+bool
+sss_failover_ldap_conn_reusable(struct sss_failover_ctx *fctx,
+                                void *connection,
+                                void *pvt)
+{
+    struct sss_failover_ldap_connection *conn;
+
+    if (connection == NULL) {
+        return false;
+    }
+
+    conn = talloc_get_type_abort(connection,
+                                 struct sss_failover_ldap_connection);
+
+    /* sh->connected is false already when being disconnected */
+    if (conn->sh == NULL || !conn->sh->connected) {
+        return false;
+    }
+
+    /* do not reuse the connection if it is expired */
+    return conn->expire_time == 0 || time(NULL) < conn->expire_time;
 }
 
 void
