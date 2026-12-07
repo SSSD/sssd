@@ -35,6 +35,15 @@ sss_failover_vtable_set_connect(struct sss_failover_ctx *fctx,
 }
 
 void
+sss_failover_vtable_set_conn_reusable(struct sss_failover_ctx *fctx,
+                                      sss_failover_vtable_conn_reusable_t cb,
+                                      void *data)
+{
+    fctx->vtable->conn_reusable.cb = cb;
+    fctx->vtable->conn_reusable.data = data;
+}
+
+void
 sss_failover_vtable_set_kinit(struct sss_failover_ctx *fctx,
                               sss_failover_vtable_kinit_send_t send_fn,
                               sss_failover_vtable_kinit_recv_t recv_fn,

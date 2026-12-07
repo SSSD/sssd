@@ -70,6 +70,10 @@ typedef errno_t
                                       struct tevent_req *req,
                                       void **_connection);
 
+typedef bool
+(*sss_failover_vtable_conn_reusable_t)(struct sss_failover_ctx *fctx,
+                                       void *connection,
+                                       void *pvt);
 
 struct sss_failover_vtable_connect {
     sss_failover_vtable_connect_send_t send;
@@ -77,9 +81,17 @@ struct sss_failover_vtable_connect {
     void *data;
 };
 
+struct sss_failover_vtable_conn_reusable {
+    sss_failover_vtable_conn_reusable_t cb;
+    void *data;
+};
+
 struct sss_failover_vtable {
     struct sss_failover_vtable_kinit kinit;
     struct sss_failover_vtable_connect connect;
+
+    /* Check whether a connection can be reused for a new operation. */
+    struct sss_failover_vtable_conn_reusable conn_reusable;
 };
 
 void
@@ -87,6 +99,11 @@ sss_failover_vtable_set_connect(struct sss_failover_ctx *fctx,
                                 sss_failover_vtable_connect_send_t send_fn,
                                 sss_failover_vtable_connect_recv_t recv_fn,
                                 void *data);
+
+void
+sss_failover_vtable_set_conn_reusable(struct sss_failover_ctx *fctx,
+                                      sss_failover_vtable_conn_reusable_t cb,
+                                      void *data);
 
 void
 sss_failover_vtable_set_kinit(struct sss_failover_ctx *fctx,
