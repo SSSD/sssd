@@ -135,4 +135,6 @@ errno_t sssctl_gpo_remove(struct sss_cmdline *cmdline,
 errno_t sssctl_gpo_purge(struct sss_cmdline *cmdline,
                          struct sss_tool_ctx *tool_ctx);
 
+errno_t sssctl_validate_keytab(struct sss_cmdline *cmdline,
+                               struct sss_tool_ctx *tool_ctx);
 #endif /* _SSSCTL_H_ */

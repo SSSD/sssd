@@ -1885,6 +1885,7 @@ sssctl_SOURCES = \
     src/tools/sssctl/sssctl_user_checks.c \
     src/tools/sssctl/sssctl_access_report.c \
     src/tools/sssctl/sssctl_cert.c \
+    src/tools/sssctl/sssctl_keytab.c \
     $(SSSD_TOOLS_OBJ) \
     $(NULL)
 if BUILD_PASSKEY
