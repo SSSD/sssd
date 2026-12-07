@@ -178,9 +178,9 @@ static bool is_domain_requested(struct pam_data *pd, const char *domain_name)
     return false;
 }
 
-static int extract_authtok_v2(struct sss_auth_token *tok,
-                              size_t data_size, uint8_t *body, size_t blen,
-                              size_t *c)
+static int extract_authtok(struct sss_auth_token *tok,
+                           size_t data_size, uint8_t *body, size_t blen,
+                           size_t *c)
 {
     uint32_t auth_token_type;
     uint32_t auth_token_length;
@@ -313,8 +313,8 @@ static int extract_client_envs(TALLOC_CTX *mem_ctx,
     return EOK;
 }
 
-static int pam_parse_in_data_v2(struct pam_data *pd,
-                                uint8_t *body, size_t blen)
+static int pam_parse_in_data(struct pam_data *pd,
+                             uint8_t *body, size_t blen)
 {
     size_t c;
     uint32_t type;
@@ -410,13 +410,13 @@ static int pam_parse_in_data_v2(struct pam_data *pd,
                         return EPERM;
                     }
                     authtok_set = true;
-                    ret = extract_authtok_v2(pd->authtok,
-                                             size, body, blen, &c);
+                    ret = extract_authtok(pd->authtok,
+                                          size, body, blen, &c);
                     if (ret != EOK) return ret;
                     break;
                 case SSS_PAM_ITEM_NEWAUTHTOK:
-                    ret = extract_authtok_v2(pd->newauthtok,
-                                             size, body, blen, &c);
+                    ret = extract_authtok(pd->newauthtok,
+                                          size, body, blen, &c);
                     if (ret != EOK) return ret;
                     break;
                 case SSS_PAM_ITEM_FLAGS:
@@ -456,117 +456,10 @@ static int pam_parse_in_data_v2(struct pam_data *pd,
 
     } while(c < blen);
 
-    return EOK;
-
-}
-
-static int pam_parse_in_data_v3(struct pam_data *pd,
-                                uint8_t *body, size_t blen)
-{
-    int ret;
-
-    ret = pam_parse_in_data_v2(pd, body, blen);
-    if (ret != EOK) {
-        DEBUG(SSSDBG_CRIT_FAILURE, "pam_parse_in_data_v2 failed.\n");
-        return ret;
-    }
-
     if (pd->cli_pid == 0) {
         DEBUG(SSSDBG_CRIT_FAILURE, "Missing client PID.\n");
         return EINVAL;
     }
-
-    return EOK;
-}
-
-static int extract_authtok_v1(struct sss_auth_token *tok,
-                              uint8_t *body, size_t blen, size_t *c)
-{
-    uint32_t auth_token_type;
-    uint32_t auth_token_length;
-    uint8_t *auth_token_data;
-    int ret = EOK;
-
-    SAFEALIGN_COPY_UINT32_CHECK(&auth_token_type, &body[*c], blen, c);
-    SAFEALIGN_COPY_UINT32_CHECK(&auth_token_length, &body[*c], blen, c);
-
-    if (*c + auth_token_length > blen || SIZE_T_OVERFLOW(*c, auth_token_length)) {
-        return EINVAL;
-    }
-
-    auth_token_data = body+(*c);
-
-    switch (auth_token_type) {
-    case SSS_AUTHTOK_TYPE_EMPTY:
-        sss_authtok_set_empty(tok);
-        break;
-    case SSS_AUTHTOK_TYPE_PASSWORD:
-        ret = sss_authtok_set_password(tok, (const char *)auth_token_data,
-                                       auth_token_length);
-        break;
-    default:
-        return EINVAL;
-    }
-
-    *c += auth_token_length;
-
-    return ret;
-}
-
-static int pam_parse_in_data(struct pam_data *pd,
-                             uint8_t *body, size_t blen)
-{
-    size_t start;
-    size_t end;
-    size_t last;
-    int ret;
-
-    /* A valid v1 request holds five NUL-terminated strings (user, service,
-     * tty, ruser, rhost) followed by two auth tokens. Each string needs at
-     * least its terminator and each auth token needs a type+length header,
-     * so anything smaller is malformed.
-     */
-    if (blen < (5 + 2*2*sizeof(uint32_t))) {
-        DEBUG(SSSDBG_CRIT_FAILURE, "Received data is invalid.\n");
-        return EINVAL;
-    }
-
-    last = blen - 1;
-    end = 0;
-
-    /* user name */
-    for (start = end; end < last; end++) if (body[end] == '\0') break;
-    if (end >= blen || body[end++] != '\0') return EINVAL;
-    pd->logon_name = (char *) &body[start];
-
-    for (start = end; end < last; end++) if (body[end] == '\0') break;
-    if (end >= blen || body[end++] != '\0') return EINVAL;
-    pd->service = (char *) &body[start];
-
-    for (start = end; end < last; end++) if (body[end] == '\0') break;
-    if (end >= blen || body[end++] != '\0') return EINVAL;
-    pd->tty = (char *) &body[start];
-
-    for (start = end; end < last; end++) if (body[end] == '\0') break;
-    if (end >= blen || body[end++] != '\0') return EINVAL;
-    pd->ruser = (char *) &body[start];
-
-    for (start = end; end < last; end++) if (body[end] == '\0') break;
-    if (end >= blen || body[end++] != '\0') return EINVAL;
-    pd->rhost = (char *) &body[start];
-
-    ret = extract_authtok_v1(pd->authtok, body, blen, &end);
-    if (ret) {
-        DEBUG(SSSDBG_CRIT_FAILURE, "Invalid auth token\n");
-        return ret;
-    }
-    ret = extract_authtok_v1(pd->newauthtok, body, blen, &end);
-    if (ret) {
-        DEBUG(SSSDBG_CRIT_FAILURE, "Invalid new auth token\n");
-        return ret;
-    }
-
-    DEBUG_PAM_DATA(SSSDBG_CONF_SETTINGS, pd);
 
     return EOK;
 }
@@ -1873,21 +1766,14 @@ static errno_t pam_forwarder_parse_data(struct cli_ctx *cctx, struct pam_data *p
         }
     }
 
-    switch (prctx->cli_protocol_version->version) {
-        case 1:
-            ret = pam_parse_in_data(pd, body, blen);
-            break;
-        case 2:
-            ret = pam_parse_in_data_v2(pd, body, blen);
-            break;
-        case 3:
-            ret = pam_parse_in_data_v3(pd, body, blen);
-            break;
-        default:
-            DEBUG(SSSDBG_CRIT_FAILURE, "Illegal protocol version [%d].\n",
-                      prctx->cli_protocol_version->version);
-            ret = EINVAL;
+    if (prctx->cli_protocol_version->version != 3) {
+        DEBUG(SSSDBG_CRIT_FAILURE, "Illegal protocol version [%d].\n",
+              prctx->cli_protocol_version->version);
+        ret = EINVAL;
+        goto done;
     }
+
+    ret = pam_parse_in_data(pd, body, blen);
     if (ret != EOK) {
         goto done;
     }
@@ -3178,8 +3064,6 @@ struct cli_protocol_version *register_cli_protocol_version(void)
 {
     static struct cli_protocol_version pam_cli_protocol_version[] = {
         {3, "2009-09-14", "make cli_pid mandatory"},
-        {2, "2009-05-12", "new format <type><size><data>"},
-        {1, "2008-09-05", "initial version, \\0 terminated strings"},
         {0, NULL, NULL}
     };
 
