@@ -197,4 +197,14 @@ sss_failover_set_connection(struct sss_failover_ctx *fctx, void *connection);
 void *
 sss_failover_get_connection(TALLOC_CTX *mem_ctx, struct sss_failover_ctx *fctx);
 
+/**
+ * @brief Return true if a connection can be reused for a new operation.
+ *
+ * @param fctx
+ * @param connection
+ */
+bool
+sss_failover_connection_reusable(struct sss_failover_ctx *fctx,
+                                 void *connection);
+
 #endif /* _FAILOVER_H_ */

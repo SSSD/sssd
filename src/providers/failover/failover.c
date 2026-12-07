@@ -290,3 +290,19 @@ sss_failover_get_connection(TALLOC_CTX *mem_ctx, struct sss_failover_ctx *fctx)
 
     return conn;
 }
+
+bool
+sss_failover_connection_reusable(struct sss_failover_ctx *fctx,
+                                 void *connection)
+{
+    if (connection == NULL) {
+        return false;
+    }
+
+    if (fctx->vtable->conn_reusable.cb == NULL) {
+        return true;
+    }
+
+    return fctx->vtable->conn_reusable.cb(fctx, connection,
+                                          fctx->vtable->conn_reusable.data);
+}
