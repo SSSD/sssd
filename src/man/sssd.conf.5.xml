@@ -4882,6 +4882,45 @@ ldap_user_extra_attrs = phone:telephoneNumber
         </para>
     </refsect1>
 
+    <refsect1 id='environment-variables'>
+        <title>ENVIRONMENT VARIABLES</title>
+        <variablelist>
+            <varlistentry>
+                <term>SSS_NSS_USE_MEMCACHE</term>
+                <listitem>
+                    <para>
+                        If set to <quote>NO</quote>, client applications will
+                        not use the fast in-memory cache. This environment
+                        variable is checked by the NSS client library, not by
+                        the SSSD service itself. Related
+                        <quote>[nss]</quote> options such as
+                        <option>memcache_timeout</option> and
+                        <option>memcache_size_*</option> are documented in this
+                        manual page; see also
+                        <citerefentry>
+                            <refentrytitle>sssd</refentrytitle>
+                            <manvolnum>8</manvolnum>
+                        </citerefentry>.
+                    </para>
+                </listitem>
+            </varlistentry>
+            <varlistentry condition="enable_lockfree_support">
+                <term>SSS_LOCKFREE</term>
+                <listitem>
+                    <para>
+                        If set to <quote>NO</quote>, requests from multiple
+                        threads of a single application will be serialized.
+                        See also
+                        <citerefentry>
+                            <refentrytitle>sssd</refentrytitle>
+                            <manvolnum>8</manvolnum>
+                        </citerefentry>.
+                    </para>
+                </listitem>
+            </varlistentry>
+        </variablelist>
+    </refsect1>
+
     <refsect1 id='example'>
         <title>EXAMPLES</title>
         <para>
