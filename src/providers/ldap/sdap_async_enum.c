@@ -57,17 +57,13 @@ struct sdap_dom_enum_ex_state {
     struct sdap_domain *sdom;
 
     struct sss_failover_ldap_connection *conn;
-    struct sss_failover_ldap_connection *group_conn;
-    struct sss_failover_ldap_connection *svc_conn;
 
     bool purge;
 };
 
 static void sdap_dom_enum_ex_get_users(struct tevent_req *subreq);
 static void sdap_dom_enum_ex_users_done(struct tevent_req *subreq);
-static void sdap_dom_enum_ex_get_groups(struct tevent_req *subreq);
 static void sdap_dom_enum_ex_groups_done(struct tevent_req *subreq);
-static void sdap_dom_enum_ex_get_svcs(struct tevent_req *subreq);
 static void sdap_dom_enum_ex_svcs_done(struct tevent_req *subreq);
 
 struct tevent_req *
@@ -153,36 +149,9 @@ static void sdap_dom_enum_ex_users_done(struct tevent_req *subreq)
         return;
     }
 
-    ret = sss_failover_transaction_send(state, state->ev, state->ctx->fctx, req,
-                                        sdap_dom_enum_ex_get_groups);
-    if (ret != EOK) {
-        tevent_req_error(req, ret);
-        return;
-    }
-
-    /* Continues to sdap_dom_enum_ex_get_groups */
-}
-
-static void sdap_dom_enum_ex_get_groups(struct tevent_req *subreq)
-{
-    struct tevent_req *req = tevent_req_callback_data(subreq,
-                                                      struct tevent_req);
-    struct sdap_dom_enum_ex_state *state = tevent_req_data(req,
-                                                struct sdap_dom_enum_ex_state);
-
-    state->group_conn = sss_failover_transaction_connected_recv(state, subreq,
-                                        struct sss_failover_ldap_connection);
-    talloc_zfree(subreq);
-
-    if (state->group_conn == NULL) {
-        DEBUG(SSSDBG_CRIT_FAILURE, "Bug: No connection?\n");
-        tevent_req_error(req, EINVAL);
-        return;
-    }
-
     subreq = enum_groups_send(state, state->ev, state->ctx,
                               state->sdom,
-                              state->group_conn, state->purge);
+                              state->conn, state->purge);
     if (subreq == NULL) {
         tevent_req_error(req, ENOMEM);
         return;
@@ -208,34 +177,8 @@ static void sdap_dom_enum_ex_groups_done(struct tevent_req *subreq)
         return;
     }
 
-    ret = sss_failover_transaction_send(state, state->ev, state->ctx->fctx, req,
-                                        sdap_dom_enum_ex_get_svcs);
-
-    if (ret != EOK) {
-        tevent_req_error(req, ret);
-        return;
-    }
-}
-
-static void sdap_dom_enum_ex_get_svcs(struct tevent_req *subreq)
-{
-    struct tevent_req *req = tevent_req_callback_data(subreq,
-                                                      struct tevent_req);
-    struct sdap_dom_enum_ex_state *state = tevent_req_data(req,
-                                                struct sdap_dom_enum_ex_state);
-
-    state->svc_conn = sss_failover_transaction_connected_recv(state, subreq,
-                                           struct sss_failover_ldap_connection);
-    talloc_zfree(subreq);
-
-    if (state->svc_conn == NULL) {
-        DEBUG(SSSDBG_CRIT_FAILURE, "Bug: No connection?\n");
-        tevent_req_error(req, EINVAL);
-        return;
-    }
-
     subreq = enum_services_send(state, state->ev, state->ctx,
-                                state->svc_conn, state->purge);
+                                state->conn, state->purge);
     if (!subreq) {
         tevent_req_error(req, ENOMEM);
         return;
