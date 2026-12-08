@@ -1014,12 +1014,6 @@ static void sdap_autofs_get_map_connect_done(struct tevent_req *subreq)
                                      struct sss_failover_ldap_connection);
     talloc_zfree(subreq);
 
-    if (state->conn == NULL) {
-        DEBUG(SSSDBG_CRIT_FAILURE, "Bug: No connection?\n");
-        tevent_req_error(req, EINVAL);
-        return;
-    }
-
     ret = sss_filter_sanitize(state, state->mapname, &safe_mapname);
     if (ret != EOK) {
         tevent_req_error(req, ret);
@@ -1169,12 +1163,6 @@ static void sdap_autofs_get_entry_connect_done(struct tevent_req *subreq)
     state->conn = sss_failover_transaction_connected_recv(state, subreq,
                                         struct sss_failover_ldap_connection);
     talloc_zfree(subreq);
-
-    if (state->conn == NULL) {
-        DEBUG(SSSDBG_CRIT_FAILURE, "Bug: No connection?\n");
-        tevent_req_error(req, EINVAL);
-        return;
-    }
 
     DEBUG(SSSDBG_TRACE_FUNC, "LDAP connection successful\n");
 

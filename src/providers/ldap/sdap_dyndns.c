@@ -634,12 +634,6 @@ sdap_dyndns_get_addrs_done(struct tevent_req *subreq)
                                         struct sss_failover_ldap_connection);
     talloc_zfree(subreq);
 
-    if (state->conn == NULL) {
-        DEBUG(SSSDBG_CRIT_FAILURE, "Bug: No connection?\n");
-        tevent_req_error(req, EINVAL);
-        return;
-    }
-
     ret = sdap_dyndns_add_ldap_conn(state, state->conn->sh);
     if (ret != EOK) {
         DEBUG(SSSDBG_OP_FAILURE, "Can't get addresses from LDAP connection\n");

@@ -138,12 +138,6 @@ sdap_ip_host_get_connect_done(struct tevent_req *subreq)
                                         struct sss_failover_ldap_connection);
     talloc_zfree(subreq);
 
-    if (state->conn == NULL) {
-        DEBUG(SSSDBG_CRIT_FAILURE, "Bug: No connection?\n");
-        tevent_req_error(req, EINVAL);
-        return;
-    }
-
     subreq = sdap_get_iphost_send(state, state->ev,
                                   state->domain, state->sysdb,
                                   state->id_ctx->opts,

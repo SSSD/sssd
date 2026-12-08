@@ -113,12 +113,6 @@ sdap_autofs_enumerate_connect_done(struct tevent_req *subreq)
                                         struct sss_failover_ldap_connection);
     talloc_zfree(subreq);
 
-    if (state->conn == NULL) {
-        DEBUG(SSSDBG_CRIT_FAILURE, "Bug: No connection?\n");
-        tevent_req_error(req, EINVAL);
-        return;
-    }
-
     subreq = sdap_autofs_setautomntent_send(state, state->ev,
                                             state->ctx->be->domain,
                                             state->ctx->be->domain->sysdb,

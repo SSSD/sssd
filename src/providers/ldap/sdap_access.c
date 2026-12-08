@@ -973,12 +973,6 @@ static void sdap_access_filter_connect_done(struct tevent_req *subreq)
                                         struct sss_failover_ldap_connection);
     talloc_zfree(subreq);
 
-    if (state->conn == NULL) {
-        DEBUG(SSSDBG_CRIT_FAILURE, "Bug: No connection?\n");
-        tevent_req_error(req, EINVAL);
-        return;
-    }
-
     /* Connection to LDAP succeeded
      * Send filter request
      */
@@ -1494,12 +1488,6 @@ static void sdap_access_ppolicy_connect_done(struct tevent_req *subreq)
     state->conn = sss_failover_transaction_connected_recv(state, subreq,
                                         struct sss_failover_ldap_connection);
     talloc_zfree(subreq);
-
-    if (state->conn == NULL) {
-        DEBUG(SSSDBG_CRIT_FAILURE, "Bug: No connection?\n");
-        tevent_req_error(req, EINVAL);
-        return;
-    }
 
     ppolicy_dn = dp_opt_get_string(state->opts->basic,
                                    SDAP_PWDLOCKOUT_DN);
