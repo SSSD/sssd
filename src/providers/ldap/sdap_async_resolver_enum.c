@@ -28,7 +28,6 @@
 
 static void sdap_dom_resolver_enum_get_iphost(struct tevent_req *subreq);
 static void sdap_dom_resolver_enum_iphost_done(struct tevent_req *subreq);
-static void sdap_dom_resolver_enum_get_ipnetwork(struct tevent_req *subreq);
 static void sdap_dom_resolver_enum_ipnetwork_done(struct tevent_req *subreq);
 
 struct sdap_dom_resolver_enum_state {
@@ -37,8 +36,7 @@ struct sdap_dom_resolver_enum_state {
     struct sdap_id_ctx *id_ctx;
     struct sdap_domain *sdom;
 
-    struct sss_failover_ldap_connection *iphost_conn;
-    struct sss_failover_ldap_connection *ipnetwork_conn;
+    struct sss_failover_ldap_connection *conn;
 
     bool purge;
 };
@@ -92,11 +90,11 @@ static void sdap_dom_resolver_enum_get_iphost(struct tevent_req *subreq)
 
     state = tevent_req_data(req, struct sdap_dom_resolver_enum_state);
 
-    state->iphost_conn = sss_failover_transaction_connected_recv(state, subreq,
-                                             struct sss_failover_ldap_connection);
+    state->conn = sss_failover_transaction_connected_recv(state, subreq,
+                                       struct sss_failover_ldap_connection);
     talloc_zfree(subreq);
 
-    if (state->iphost_conn == NULL) {
+    if (state->conn == NULL) {
         DEBUG(SSSDBG_CRIT_FAILURE, "Bug: No connection?\n");
         tevent_req_error(req, EINVAL);
         return;
@@ -104,7 +102,7 @@ static void sdap_dom_resolver_enum_get_iphost(struct tevent_req *subreq)
 
     subreq = enum_iphosts_send(state, state->ev,
                                state->id_ctx,
-                               state->iphost_conn,
+                               state->conn,
                                state->purge);
     if (subreq == NULL) {
         tevent_req_error(req, ENOMEM);
@@ -132,37 +130,9 @@ static void sdap_dom_resolver_enum_iphost_done(struct tevent_req *subreq)
         return;
     }
 
-    ret = sss_failover_transaction_send(state, state->ev, state->id_ctx->fctx, req,
-                                        sdap_dom_resolver_enum_get_ipnetwork);
-    if (ret != EOK) {
-        tevent_req_error(req, ret);
-        return;
-    }
-
-    /* Continues to sdap_dom_resolver_enum_get_ipnetwork */
-}
-
-static void sdap_dom_resolver_enum_get_ipnetwork(struct tevent_req *subreq)
-{
-    struct tevent_req *req = tevent_req_callback_data(subreq,
-                                                      struct tevent_req);
-    struct sdap_dom_resolver_enum_state *state;
-
-    state = tevent_req_data(req, struct sdap_dom_resolver_enum_state);
-
-    state->ipnetwork_conn = sss_failover_transaction_connected_recv(state, subreq,
-                                                   struct sss_failover_ldap_connection);
-    talloc_zfree(subreq);
-
-    if (state->ipnetwork_conn == NULL) {
-        DEBUG(SSSDBG_CRIT_FAILURE, "Bug: No connection?\n");
-        tevent_req_error(req, EINVAL);
-        return;
-    }
-
     subreq = enum_ipnetworks_send(state, state->ev,
                                   state->id_ctx,
-                                  state->ipnetwork_conn,
+                                  state->conn,
                                   state->purge);
     if (subreq == NULL) {
         tevent_req_error(req, ENOMEM);
