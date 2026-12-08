@@ -48,14 +48,20 @@ class TestCacheTesting():
         :title: IDM-SSSD-TC: ldap_provider: cache_performance: Expire user entries in cache and verify the updates
         :id: 4a2d7d2a-74cc-4d14-ae4b-d2693f3c5181
         :steps:
-          1. Invalidate the existing cache
-          2. Execute the ldbsearch command and check for dataExpireTimestamp in the cache db output
-          3. Execute the ldbsearch command and check for dataExpireTimestamp in the timestamps db output
+          1. Execute getent to populate the user in cache
+          2. Invalidate the existing cache
+          3. Execute the ldbsearch command and check for dataExpireTimestamp in the cache db output
+          4. Execute the ldbsearch command and check for dataExpireTimestamp in the timestamps db output
         :expectedresults:
-          1. Cache sucessfully get invalidated.
-          2. dataExpireTimestamp should be present in cache db output.
-          3. dataExpireTimestamp should be present in timestamps db output.
+          1. User details should be successfully fetched.
+          2. Cache sucessfully get invalidated.
+          3. dataExpireTimestamp should be present in cache db output.
+          4. dataExpireTimestamp should be present in timestamps db output.
         """
+        # Earlier tests that used to populate the cache are marked converted and
+        # deselected by Signoff filters, so this case must seed the entry itself.
+        client = sssdTools(multihost.client[0])
+        client.get_getent_passwd('foo1')
         invalidate_cache = "sss_cache -E"
         cmd = multihost.client[0].run_command(invalidate_cache, raiseonerr=False)
         ldb_cmd1 = f"ldbsearch -H /var/lib/sss/db/cache_{ds_instance_name}.ldb \
@@ -79,15 +85,20 @@ class TestCacheTesting():
             verify the cache updates
         :id: 05e1a77b-bb9d-422b-ba4e-3b34f0752f65
         :steps:
-          1. Execute getent to fetch user details.
-          2. Execute the ldbsearch command and check for dataExpireTimestamp in the cache db output
-          3. Execute the ldbsearch command and check for dataExpireTimestamp in the timestamps db output
+          1. Execute getent to populate the user, then expire the cache entry
+          2. Execute getent again to refresh the expired user entry
+          3. Execute the ldbsearch command and check for dataExpireTimestamp in the cache db output
+          4. Execute the ldbsearch command and check for dataExpireTimestamp in the timestamps db output
         :expectedresults:
-          1. User details should be successfully fetched.
-          2. dataExpireTimestamp should be present in cache db output.
-          3. dataExpireTimestamp should not be present in timestamps db output.
+          1. User is cached and then marked expired.
+          2. User details should be successfully fetched.
+          3. dataExpireTimestamp should be present in cache db output.
+          4. dataExpireTimestamp should not be present in timestamps db output.
         """
         client = sssdTools(multihost.client[0])
+        client.get_getent_passwd('foo1')
+        invalidate_cache = "sss_cache -E"
+        multihost.client[0].run_command(invalidate_cache, raiseonerr=False)
         client.get_getent_passwd('foo1')
         ldb_cmd = f"ldbsearch -H /var/lib/sss/db/cache_{ds_instance_name}.ldb \
                     -b 'name=foo1@{ds_instance_name},cn=users,cn={ds_instance_name},cn=sysdb' > /tmp/file_ldb"
@@ -108,16 +119,20 @@ class TestCacheTesting():
         :title: IDM-SSSD-TC: ldap_provider: cache_performance: Expire entries in cache and run user auth
         :id: 70befce4-fde6-4cbd-bf7e-625e19c4dbb7
         :steps:
-          1. Invalidate the existing cache
-          2. Authenticate the user foo1 from the client
-          3. Execute the ldbsearch command and check for dataExpireTimestamp in the cache db output
-          4. Execute the ldbsearch command and check for dataExpireTimestamp in the timestamps db output
+          1. Execute getent to populate the user in cache
+          2. Invalidate the existing cache
+          3. Authenticate the user foo1 from the client
+          4. Execute the ldbsearch command and check for dataExpireTimestamp in the cache db output
+          5. Execute the ldbsearch command and check for dataExpireTimestamp in the timestamps db output
         :expectedresults:
-          1. Cache sucessfully get invalidated.
-          2. User foo1 should be able to successfully login
-          3. dataExpireTimestamp should be present in cache db output.
-          4. dataExpireTimestamp should not be present in timestamps db output.
+          1. User details should be successfully fetched.
+          2. Cache sucessfully get invalidated.
+          3. User foo1 should be able to successfully login
+          4. dataExpireTimestamp should be present in cache db output.
+          5. dataExpireTimestamp should not be present in timestamps db output.
         """
+        client = sssdTools(multihost.client[0])
+        client.get_getent_passwd('foo1')
         invalidate_cache = "sss_cache -E"
         cmd = multihost.client[0].run_command(invalidate_cache, raiseonerr=False)
         ssh = check_login_client_bool(multihost, 'foo1', 'Secret123')
