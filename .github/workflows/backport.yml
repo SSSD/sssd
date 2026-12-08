@@ -22,3 +22,14 @@ jobs:
         with:
           user: sssd-bot
           token: ${{ secrets.BOT_TOKEN }}
+          include_labels: |
+            Tests
+            passkey
+            passwordless-gdm
+            Trivial
+            idp
+            KCM
+            man-page
+            Performance
+          set_labels: |
+            no-backport
