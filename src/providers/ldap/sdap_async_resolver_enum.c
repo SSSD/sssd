@@ -94,12 +94,6 @@ static void sdap_dom_resolver_enum_get_iphost(struct tevent_req *subreq)
                                        struct sss_failover_ldap_connection);
     talloc_zfree(subreq);
 
-    if (state->conn == NULL) {
-        DEBUG(SSSDBG_CRIT_FAILURE, "Bug: No connection?\n");
-        tevent_req_error(req, EINVAL);
-        return;
-    }
-
     subreq = enum_iphosts_send(state, state->ev,
                                state->id_ctx,
                                state->conn,

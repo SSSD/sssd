@@ -478,12 +478,6 @@ static void users_get_connect_done(struct tevent_req *subreq)
                                         struct sss_failover_ldap_connection);
     talloc_zfree(subreq);
 
-    if (state->conn == NULL) {
-        DEBUG(SSSDBG_CRIT_FAILURE, "Bug: No connection?\n");
-        tevent_req_error(req, EINVAL);
-        return;
-    }
-
     users_get_search(req);
 }
 
@@ -855,12 +849,6 @@ static void groups_get_connect_done(struct tevent_req *subreq)
                                         struct sss_failover_ldap_connection);
     talloc_zfree(subreq);
 
-    if (state->conn == NULL) {
-        DEBUG(SSSDBG_CRIT_FAILURE, "Bug: No connection?\n");
-        tevent_req_error(req, EINVAL);
-        return;
-    }
-
     groups_get_search(req);
 }
 
@@ -1152,12 +1140,6 @@ static void groups_by_user_connect_done(struct tevent_req *subreq)
     state->conn = sss_failover_transaction_connected_recv(state, subreq,
                                         struct sss_failover_ldap_connection);
     talloc_zfree(subreq);
-
-    if (state->conn == NULL) {
-        DEBUG(SSSDBG_CRIT_FAILURE, "Bug: No connection?\n");
-        tevent_req_error(req, EINVAL);
-        return;
-    }
 
     subreq = sdap_get_initgr_send(state,
                                   state->ev,
