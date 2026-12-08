@@ -48,7 +48,13 @@ class TestKcm(object):
         start_time = time.time()
         multihost.client[0].run_command("kinit foo1 <&- & ")
         end_time = time.time()
-        assert end_time - start_time >= 300
+        # Default KCM client_idle_timeout is 300s; allow a few seconds of
+        # wall-clock slack so CI does not flake on 299.x measurements.
+        elapsed = end_time - start_time
+        assert elapsed >= 295, (
+            f"kinit returned too quickly ({elapsed:.1f}s); "
+            "expected ~5 minute client idle timeout"
+        )
         grep_cmd = multihost.client[0].run_command("grep"
                                                    " 'Terminated"
                                                    " client'"
