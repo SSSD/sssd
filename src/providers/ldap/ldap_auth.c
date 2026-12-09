@@ -1083,6 +1083,7 @@ static void sdap_pam_auth_handler_done(struct tevent_req *subreq)
         break;
     case ERR_SERVER_FAILURE:
     case ERR_NO_MORE_SERVERS:
+    case ERR_OFFLINE:
         state->pd->pam_status = PAM_AUTHINFO_UNAVAIL;
         be_mark_offline(state->be_ctx);
         break;
