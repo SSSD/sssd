@@ -181,6 +181,7 @@ def test_oidc_child__get_device_code_jwt(client: Client, keycloak: Keycloak, key
         '"attributes": {"oauth2.device.authorization.grant.enabled": "true", '
         f'"jwt.credential.certificate": "{cert_b64}"}}}}\' '
     )
+    keycloak.idp_client("my_jwt_client").add_client_scope("kc-admin-api")
 
     out = client.host.conn.run(
         oidc_child_path
@@ -247,6 +248,7 @@ def test_oidc_child__get_device_code_mtls(client: Client, keycloak: Keycloak, ke
         '"attributes": {"oauth2.device.authorization.grant.enabled": "true", '
         f'"x509.subjectdn": "{subject_dn}"}}}}\' '
     )
+    keycloak.idp_client("my_mtls_client").add_client_scope("kc-admin-api")
 
     out = client.host.conn.run(
         oidc_child_path
