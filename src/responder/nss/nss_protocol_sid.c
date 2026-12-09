@@ -343,6 +343,7 @@ fill_orig_initgr_names(TALLOC_CTX *mem_ctx,
     const char *grp_name;
     const char *username;
     char *fq_name;
+    char *fq_primary_group_name = NULL;
     size_t i;
     errno_t ret;
     gid_t gid;
@@ -365,9 +366,10 @@ fill_orig_initgr_names(TALLOC_CTX *mem_ctx,
         return ret;
     }
 
-    if (initgr_res->count <= 1) {
+    if (initgr_res->count == 0) {
+        DEBUG(SSSDBG_OP_FAILURE, "User [%s] not find in cache.\n", username);
         talloc_free(initgr_res);
-        return EOK;
+        return ENOENT;
     }
 
     /* Figure out if the orginal primary group is hidden because of auto
@@ -395,6 +397,12 @@ fill_orig_initgr_names(TALLOC_CTX *mem_ctx,
         }
     }
 
+    if (initgr_res->count == 1 && primary_group_name == NULL) {
+        /* No secondary groups and no orignal primary group. */
+        talloc_free(initgr_res);
+        return EOK;
+    }
+
     *array_size += initgr_res->count - 1 + (primary_group_name == NULL ? 0 : 1);
     keys = talloc_realloc(mem_ctx, *_keys, struct sized_string, *array_size);
     if (keys == NULL) {
@@ -413,6 +421,23 @@ fill_orig_initgr_names(TALLOC_CTX *mem_ctx,
     *_vals = vals;
 
     to_sized_string(&key, SSS_NSS_ATTR_NAME_GROUP_MEMBERSHIP);
+
+    if (primary_group_name != NULL) {
+        ret = sss_output_fqname(mem_ctx, domain, primary_group_name,
+                                nss_ctx->rctx->override_space,
+                                &fq_primary_group_name);
+        if (ret != EOK) {
+            DEBUG(SSSDBG_MINOR_FAILURE,
+                  "sss_output_fqname() failed for group [%s], skipping.\n",
+                  primary_group_name);
+        } else {
+            keys[*found] = key;
+            *sum += keys[*found].len;
+            to_sized_string(&vals[*found], fq_primary_group_name);
+            *sum += vals[*found].len;
+            (*found)++;
+        }
+    }
 
     /* First message is the user, skip it. */
     for (i = 1; i < initgr_res->count; i++) {
@@ -438,27 +463,19 @@ fill_orig_initgr_names(TALLOC_CTX *mem_ctx,
             continue;
         }
 
+        if (fq_primary_group_name != NULL
+                && strcmp(fq_primary_group_name, fq_name) == 0) {
+            DEBUG(SSSDBG_TRACE_FUNC,
+                  "[%s] already stored as original primary group, skipping.\n",
+                  fq_name);
+            continue;
+        }
+
         keys[*found] = key;
         *sum += keys[*found].len;
         to_sized_string(&vals[*found], fq_name);
         *sum += vals[*found].len;
         (*found)++;
-    }
-
-    if (primary_group_name != NULL) {
-        ret = sss_output_fqname(mem_ctx, domain, primary_group_name,
-                                nss_ctx->rctx->override_space, &fq_name);
-        if (ret != EOK) {
-            DEBUG(SSSDBG_MINOR_FAILURE,
-                  "sss_output_fqname() failed for group [%s], skipping.\n",
-                  primary_group_name);
-        } else {
-            keys[*found] = key;
-            *sum += keys[*found].len;
-            to_sized_string(&vals[*found], fq_name);
-            *sum += vals[*found].len;
-            (*found)++;
-        }
     }
 
     talloc_free(initgr_res);
