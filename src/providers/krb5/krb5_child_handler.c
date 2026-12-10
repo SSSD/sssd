@@ -258,7 +258,7 @@ static void krb5_child_terminate(pid_t pid)
 {
     int ret;
 
-    if (pid == 0) {
+    if (pid <= 0) {
         return;
     }
 
