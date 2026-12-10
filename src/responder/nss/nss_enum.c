@@ -123,6 +123,7 @@ static void sss_nss_setent_internal_done(struct tevent_req *subreq)
     struct cache_req_result **result;
     struct sss_nss_setent_internal_state *state;
     struct setent_req_list **notify_list;
+    struct sss_nss_enum_ctx *stale_enum_ctx = NULL;
     struct tevent_req *req;
     errno_t ret;
     errno_t tret;
@@ -183,6 +184,13 @@ done:
      */
     notify_list = &state->enum_ctx->notify_list;
 
+    /* A netgroup context is allocated per request and lives in the
+     * nss_ctx->netgrent hash table. If it was not made ready (ENOENT or error)
+     * no expiration timer was armed, so it would leak; drop it after notify. */
+    if (ret != EOK && state->type == CACHE_REQ_NETGROUP_BY_NAME) {
+        stale_enum_ctx = state->enum_ctx;
+    }
+
     if (ret == EOK) {
         tevent_req_done(req);
         setent_notify_done(notify_list);
@@ -190,6 +198,10 @@ done:
         tevent_req_error(req, ret);
         setent_notify(notify_list, ret);
     }
+
+    /* Freeing the context removes it from the netgrent hash table. This must
+     * happen after setent_notify() has drained notify_list. */
+    talloc_free(stale_enum_ctx);
 }
 
 static errno_t
