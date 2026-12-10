@@ -227,4 +227,5 @@ sss_nss_protocol_fill_netent(struct sss_nss_ctx *nss_ctx,
                          struct sss_packet *packet,
                          struct cache_req_result *result);
 
+gid_t get_orig_gid(struct sss_domain_info *domain, struct ldb_message *user);
 #endif /* _NSS_PROTOCOL_H_ */
