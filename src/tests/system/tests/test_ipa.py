@@ -848,6 +848,48 @@ def test_ipa__hbac_permitted_users_can_login(client: Client, ipa: IPA):
 
 @pytest.mark.importance("high")
 @pytest.mark.topology(KnownTopology.IPA)
+def test_ipa__hbac_rule_is_applied_until_ipa_hbac_refresh_interval(client: Client, ipa: IPA):
+    """
+    :title: User removed from HBAC rule can login until `ipa_hbac_refresh` elapses
+    :setup:
+        1. Add a user1
+        2. Disable the allow_all HBAC rule
+        3. Create an HBAC rule granting the user sshd access
+        4. Set `ipa_hbac_refresh` to 30 seconds and restart SSSD
+    :steps:
+        1. Authenticate as the user1
+        2. Remove the user1 from the HBAC rule and authenticate again
+        3. Wait for `ipa_hbac_refresh` and authenticate again
+    :expectedresults:
+        1. Authentication succeeds
+        2. Authentication still succeeds from the cached rules
+        3. Authentication fails
+    :customerscenario: False
+    """
+    ipa.user("user1").add()
+    ipa.hbac("allow_all").disable()
+    ssh_access_rule = ipa.hbac("ssh_access").create(users="user1", hosts=client.hostnameutils.name, services="sshd")
+
+    client.sssd.domain["ipa_hbac_refresh"] = "30"
+    client.sssd.restart()
+
+    assert client.auth.ssh.password("user1", "Secret123"), "user1 should have access!"
+
+    ssh_access_rule.remove_members(users=["user1"])
+    assert client.auth.ssh.password("user1", "Secret123"), "user1 should still have access before refresh!"
+
+    # sleep(30) only matches the refresh interval, so a loaded host can still be inside it.
+    # One more login covers a short miss: a cache hit does not move last_update,
+    # and the time spent on the first attempt is what crosses the window.
+    time.sleep(30)
+    success = client.auth.ssh.password("user1", "Secret123")
+    if success:
+        success = client.auth.ssh.password("user1", "Secret123")
+    assert not success, "user1 should be denied after refresh!"
+
+
+@pytest.mark.importance("high")
+@pytest.mark.topology(KnownTopology.IPA)
 def test_ipa__hbac_permitted_group_users_can_login(client: Client, ipa: IPA):
     """
     :title: Validate HBAC rule-based access control using user groups
@@ -896,6 +938,51 @@ def test_ipa__hbac_permitted_group_users_can_login(client: Client, ipa: IPA):
     time.sleep(10)
     assert not client.auth.ssh.password("user1", "Secret123"), "user1 should be denied after group removal!"
     assert client.auth.ssh.password("user2", "Secret123"), "user2 should still have access!"
+
+
+@pytest.mark.importance("medium")
+@pytest.mark.topology(KnownTopology.IPA)
+def test_ipa__hbac_supplementary_group_allows_login_with_auto_private_groups(client: Client, ipa: IPA):
+    """
+    :title: Validate supplementary group HBAC when auto private groups are enabled
+    :description:
+        The allow rule is on a supplementary group. The directory gid differs from the uid,
+        so a matching gid shows that auto_private_groups is in effect.
+    :setup:
+        1. Create user1 with a directory gid that differs from the uid, and user2
+        2. Add user1 to group1
+        3. Disable the default HBAC rule and allow SSH for group1
+        4. Set auto_private_groups to true and restart SSSD
+    :steps:
+        1. Look up user1
+        2. Log in over SSH as user1 and user2
+    :expectedresults:
+        1. user1 gid equals uid
+        2. user1 can log in and user2 cannot
+    :customerscenario: False
+    """
+    user1 = ipa.user("user1").add(uid=222222, gid=333333)
+    ipa.user("user2").add()
+    group1 = ipa.group("group1").add()
+    group1.add_member(user1)
+
+    ipa.hbac("allow_all").disable()
+    ipa.hbac("allow_group_ssh").create(
+        groups="group1",
+        hosts=client.hostnameutils.name,
+        services="sshd",
+    )
+
+    client.sssd.domain["auto_private_groups"] = "true"
+    client.sssd.restart()
+
+    user = client.tools.getent.passwd("user1")
+    assert user is not None, "user1 was not found!"
+    assert user.uid == 222222, "user1 uid is not 222222!"
+    assert user.uid == user.gid, "user1 gid does not equal uid!"
+
+    assert client.auth.ssh.password("user1", "Secret123"), "user1 SSH should succeed!"
+    assert not client.auth.ssh.password("user2", "Secret123"), "user2 SSH should fail!"
 
 
 @pytest.mark.importance("high")
