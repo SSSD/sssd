@@ -351,6 +351,11 @@ int sdap_gssapi_init(TALLOC_CTX *mem_ctx,
         goto done;
     }
 
+    krb5_service_set_upper_case_realm(service,
+                                      dp_opt_get_bool(
+                                          opts,
+                                          SDAP_FORCE_UPPER_CASE_REALM));
+
     sdap_service->kinit_service_name = talloc_strdup(sdap_service,
                                                      service->name);
     if (sdap_service->kinit_service_name == NULL) {

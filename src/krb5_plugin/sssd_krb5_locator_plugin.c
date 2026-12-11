@@ -306,11 +306,31 @@ done:
     return ret;
 }
 
+static char *get_uc_realm(const char *realm)
+{
+    char *result = NULL;
+    char *tmp;
+
+    result = strdup(realm);
+    if (result == NULL) {
+        return NULL;
+    }
+
+    for (tmp = result; *tmp != '\0'; ++tmp) {
+        *tmp = toupper((unsigned char) *tmp);
+    }
+
+    return result;
+}
+
 static int get_krb5info(const char *realm, struct sssd_ctx *ctx,
                         enum locate_service_type svc)
 {
     int ret;
     char *krb5info_name = NULL;
+    char *uc_realm = NULL;
+    const char *realms[3] = {realm, NULL, NULL};
+    int i;
     size_t len;
     uint8_t buf[BUFSIZE + 1];
     int fd = -1;
@@ -343,27 +363,44 @@ static int get_krb5info(const char *realm, struct sssd_ctx *ctx,
     }
 
 
+    uc_realm = get_uc_realm(realm);
+    if (uc_realm == NULL) {
+        PLUGIN_DEBUG("get_uc_realm() failed.\n");
+        ret = ENOMEM;
+        goto done;
+    }
+    if (strcmp(realm, uc_realm) != 0) {
+        realms[1] = uc_realm;
+    }
+
     len = strlen(realm) + strlen(name_tmpl);
 
     krb5info_name = calloc(1, len + 1);
     if (krb5info_name == NULL) {
         PLUGIN_DEBUG("calloc failed.\n");
-        return ENOMEM;
-    }
-
-    ret = snprintf(krb5info_name, len, name_tmpl, realm);
-    if (ret < 0) {
-        PLUGIN_DEBUG("snprintf failed.\n");
-        ret = EINVAL;
+        ret = ENOMEM;
         goto done;
     }
-    krb5info_name[len] = '\0';
 
-    fd = open(krb5info_name, O_RDONLY);
-    if (fd == -1) {
+    for (i = 0; realms[i] != NULL; ++i) {
+        ret = snprintf(krb5info_name, len, name_tmpl, realms[i]);
+        if (ret < 0) {
+            PLUGIN_DEBUG("snprintf failed.\n");
+            ret = EINVAL;
+            goto done;
+        }
+        krb5info_name[len] = '\0';
+
+        fd = open(krb5info_name, O_RDONLY);
+        if (fd != -1) {
+            break;
+        }
         ret = errno;
         PLUGIN_DEBUG("open failed [%s][%d][%s].\n",
                      krb5info_name, ret, strerror(ret));
+    }
+
+    if (fd == -1) {
         goto done;
     }
 
@@ -408,6 +445,7 @@ static int get_krb5info(const char *realm, struct sssd_ctx *ctx,
     ret = 0;
 done:
     free(krb5info_name);
+    free(uc_realm);
     return ret;
 }
 
