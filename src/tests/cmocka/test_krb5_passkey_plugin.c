@@ -396,6 +396,108 @@ void test_sss_passkey_message_decode__reply(void **state)
     sss_passkey_message_free(message);
 }
 
+#define CHECK_REPLY_CHALLENGE "passkey {\"phase\":1,\"state\":\"issued-state\",\"data\":{\"domain\":\"domain\",\"credential_id_list\":[\"a\"],\"user_verification\":1,\"cryptographic_challenge\":\"crypto-challenge\"}}"
+#define CHECK_REPLY(state, crypto) "passkey {\"phase\":2,\"state\":\"" state "\",\"data\":{\"credential_id\":\"a\",\"cryptographic_challenge\":\"" crypto "\",\"authenticator_data\":\"auth-data\",\"assertion_signature\":\"assertion-sig\"}}"
+
+static void check_reply(const char *reply_str,
+                        krb5_error_code expected_ret,
+                        const char *expected_state)
+{
+    struct sss_passkey_message *challenge;
+    struct sss_passkey_message *reply;
+    krb5_error_code ret;
+
+    challenge = sss_passkey_message_decode(CHECK_REPLY_CHALLENGE);
+    assert_non_null(challenge);
+
+    reply = sss_passkey_message_decode(reply_str);
+    assert_non_null(reply);
+
+    ret = sss_passkey_message_check_reply(challenge, reply);
+    assert_int_equal(ret, expected_ret);
+    assert_non_null(reply->state);
+    assert_string_equal(reply->state, expected_state);
+
+    sss_passkey_message_free(challenge);
+    sss_passkey_message_free(reply);
+}
+
+void test_sss_passkey_message_check_reply__issued_state(void **state)
+{
+    check_reply(CHECK_REPLY("issued-state", "crypto-challenge"),
+                0, "issued-state");
+}
+
+void test_sss_passkey_message_check_reply__legacy_state(void **state)
+{
+    check_reply(CHECK_REPLY(SSSD_PASSKEY_REPLY_STATE, "crypto-challenge"),
+                0, "issued-state");
+}
+
+void test_sss_passkey_message_check_reply__invalid_state(void **state)
+{
+    check_reply(CHECK_REPLY("other-state", "crypto-challenge"),
+                EINVAL, "other-state");
+}
+
+void test_sss_passkey_message_check_reply__invalid_challenge(void **state)
+{
+    check_reply(CHECK_REPLY("issued-state", "other-challenge"),
+                EINVAL, "issued-state");
+    check_reply(CHECK_REPLY(SSSD_PASSKEY_REPLY_STATE, "other-challenge"),
+                EINVAL, SSSD_PASSKEY_REPLY_STATE);
+}
+
+void test_sss_passkey_message_check_reply__invalid_input(void **state)
+{
+    struct sss_passkey_message *challenge;
+    struct sss_passkey_message *reply;
+    krb5_error_code ret;
+
+    challenge = sss_passkey_message_decode(CHECK_REPLY_CHALLENGE);
+    assert_non_null(challenge);
+
+    reply = sss_passkey_message_decode(CHECK_REPLY("issued-state",
+                                                   "crypto-challenge"));
+    assert_non_null(reply);
+
+    ret = sss_passkey_message_check_reply(NULL, reply);
+    assert_int_equal(ret, EINVAL);
+
+    ret = sss_passkey_message_check_reply(challenge, NULL);
+    assert_int_equal(ret, EINVAL);
+
+    ret = sss_passkey_message_check_reply(reply, challenge);
+    assert_int_equal(ret, EINVAL);
+
+    sss_passkey_message_free(challenge);
+    sss_passkey_message_free(reply);
+}
+
+void test_sss_passkey_message_check_reply__legacy_server(void **state)
+{
+    struct sss_passkey_message *challenge;
+    struct sss_passkey_message *reply;
+    krb5_error_code ret;
+
+    /* Older FreeIPA servers issue the legacy constant as the state. */
+    challenge = sss_passkey_message_decode(
+        "passkey {\"phase\":1,\"state\":\"" SSSD_PASSKEY_REPLY_STATE "\",\"data\":{\"domain\":\"domain\",\"credential_id_list\":[\"a\"],\"user_verification\":1,\"cryptographic_challenge\":\"crypto-challenge\"}}");
+    assert_non_null(challenge);
+
+    reply = sss_passkey_message_decode(CHECK_REPLY(SSSD_PASSKEY_REPLY_STATE,
+                                                   "crypto-challenge"));
+    assert_non_null(reply);
+
+    ret = sss_passkey_message_check_reply(challenge, reply);
+    assert_int_equal(ret, 0);
+    assert_non_null(reply->state);
+    assert_string_equal(reply->state, SSSD_PASSKEY_REPLY_STATE);
+
+    sss_passkey_message_free(challenge);
+    sss_passkey_message_free(reply);
+}
+
 void test_sss_passkey_config_init__invalid(void **state)
 {
     struct sss_passkey_config *passkeycfg;
@@ -462,6 +564,12 @@ int main(int argc, const char *argv[])
         cmocka_unit_test(test_sss_passkey_message_decode__init),
         cmocka_unit_test(test_sss_passkey_message_decode__challenge),
         cmocka_unit_test(test_sss_passkey_message_decode__reply),
+        cmocka_unit_test(test_sss_passkey_message_check_reply__issued_state),
+        cmocka_unit_test(test_sss_passkey_message_check_reply__legacy_state),
+        cmocka_unit_test(test_sss_passkey_message_check_reply__invalid_state),
+        cmocka_unit_test(test_sss_passkey_message_check_reply__invalid_challenge),
+        cmocka_unit_test(test_sss_passkey_message_check_reply__invalid_input),
+        cmocka_unit_test(test_sss_passkey_message_check_reply__legacy_server),
         cmocka_unit_test(test_sss_passkey_config_init__invalid),
         cmocka_unit_test(test_sss_passkey_config_init__ok),
     };
