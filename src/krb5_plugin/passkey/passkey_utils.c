@@ -597,6 +597,43 @@ sss_passkey_message_encode_padata_array(const struct sss_passkey_message *data)
 }
 
 krb5_error_code
+sss_passkey_message_check_reply(const struct sss_passkey_message *challenge,
+                                struct sss_passkey_message *reply)
+{
+    char *state;
+
+    if (challenge == NULL || reply == NULL
+        || challenge->phase != SSS_PASSKEY_PHASE_CHALLENGE
+        || reply->phase != SSS_PASSKEY_PHASE_REPLY
+        || challenge->state == NULL || reply->state == NULL
+        || strcmp(reply->data.reply->cryptographic_challenge,
+                  challenge->data.challenge->cryptographic_challenge) != 0) {
+        return EINVAL;
+    }
+
+    if (strcmp(reply->state, challenge->state) == 0) {
+        return 0;
+    }
+
+    /* Older clients do not return the state they received with the challenge
+     * but always reply with SSSD_PASSKEY_REPLY_STATE. Accept it and use the
+     * state that was issued with the challenge instead. */
+    if (strcmp(reply->state, SSSD_PASSKEY_REPLY_STATE) != 0) {
+        return EINVAL;
+    }
+
+    state = strdup(challenge->state);
+    if (state == NULL) {
+        return ENOMEM;
+    }
+
+    free(reply->state);
+    reply->state = state;
+
+    return 0;
+}
+
+krb5_error_code
 sss_passkey_concat_credentials(char **creds,
                                char **_creds_str)
 {

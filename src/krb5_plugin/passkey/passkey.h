@@ -103,6 +103,12 @@ sss_passkey_message_decode_padata(krb5_pa_data *padata);
 krb5_pa_data **
 sss_passkey_message_encode_padata_array(const struct sss_passkey_message *data);
 
+/* Check that reply answers challenge. If the reply carries the legacy
+ * SSSD_PASSKEY_REPLY_STATE, its state is replaced with the challenge state. */
+krb5_error_code
+sss_passkey_message_check_reply(const struct sss_passkey_message *challenge,
+                                struct sss_passkey_message *reply);
+
 krb5_error_code
 sss_passkey_concat_credentials(char **creds,
                                char **_creds_str);
