@@ -2,15 +2,43 @@ name: Build
 on:
   push:
   pull_request:
-    # do not run if only system tests were edited inside a pull request
-    paths-ignore:
-    - 'src/tests/system/**'
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  files-changed:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      build_needed: ${{ steps.filter.outputs.build_needed }}
+    steps:
+    - uses: actions/checkout@v7
+    - uses: dorny/paths-filter@v4
+      id: filter
+      with:
+        # Pushes are diffed against the previous commit on the same branch,
+        # pull requests against their base branch via the GitHub API.
+        base: ${{ github.ref }}
+        # 'every' + negated patterns: a file counts only when it lies in
+        # none of the excluded trees, so build_needed is true whenever
+        # anything outside the test suites changed (CI files included).
+        predicate-quantifier: 'every'
+        filters: |
+          build_needed:
+            - '!src/tests/system/**'
+            - '!src/tests/multihost/**'
+
   make-distcheck:
-    if: github.event_name == 'push' || !contains(github.event.pull_request.labels.*.name, 'Accepted')
+    needs: files-changed
+    # Job-level if reports 'skipped' to branch protection as success, so
+    # test-suite-only changes do not block merging on required checks.
+    # Tag pushes always build: a tag cannot be diffed against itself.
+    if: >
+      (github.event_name == 'push' && github.ref_type == 'tag') ||
+      (needs.files-changed.outputs.build_needed == 'true' &&
+       (github.event_name == 'push' || !contains(github.event.pull_request.labels.*.name, 'Accepted')))
     runs-on: ubuntu-latest
     container: quay.io/sssd/ci-client-devel:latest
     permissions:
@@ -70,7 +98,11 @@ jobs:
         if-no-files-found: ignore
 
   freebsd:
-    if: github.event_name == 'push' || !contains(github.event.pull_request.labels.*.name, 'Accepted')
+    needs: files-changed
+    if: >
+      (github.event_name == 'push' && github.ref_type == 'tag') ||
+      (needs.files-changed.outputs.build_needed == 'true' &&
+       (github.event_name == 'push' || !contains(github.event.pull_request.labels.*.name, 'Accepted')))
     runs-on: ubuntu-latest
     steps:
       - name: Repository checkout

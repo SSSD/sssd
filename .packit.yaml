@@ -44,10 +44,14 @@ jobs:
     packages:
       - upstream
     targets: *copr_targets
+    # Skip for accepted PRs and for PRs carrying the ci-skip-testing-farm
+    # label (auto-set for multihost-tests/manual-pages-only changes, see
+    # .github/workflows/auto-label.yml).
     require: &require
       label:
         absent:
           - Accepted
+          - ci-skip-testing-farm
     sync_test_job_statuses_with_builds: False
 
   # Run TMT tests after COPR builds complete, always on a Fedora-latest
