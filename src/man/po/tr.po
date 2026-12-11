@@ -8,8 +8,8 @@ msgstr ""
 "Project-Id-Version: sssd-docs 2.12.0\n"
 "Report-Msgid-Bugs-To: sssd-devel@redhat.com\n"
 "POT-Creation-Date: 2026-01-14 15:00+0000\n"
-"PO-Revision-Date: 2026-10-06 11:51+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
+"PO-Revision-Date: 2026-12-11 08:31+0000\n"
+"Last-Translator: Ahmet Recep CAN <ahmetrecepcan@gmail.com>\n"
 "Language-Team: Turkish <https://translate.fedoraproject.org/projects/sssd/"
 "sssd-manpage-master/tr/>\n"
 "Language: tr\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.10\n"
+"X-Generator: Weblate 2026.12.1\n"
 
 #. type: Content of: <reference><title>
 #: sssd.conf.5.xml:8 sssd-ldap.5.xml:5 pam_sss.8.xml:5 pam_sss_gss.8.xml:5
@@ -29,13 +29,14 @@ msgstr ""
 #: sss_ssh_knownhosts.1.xml:5 idmap_sss.8.xml:5 sssctl.8.xml:5
 #: sssd-session-recording.5.xml:5 sssd-kcm.8.xml:5 sssd-systemtap.5.xml:5
 #: sssd-ldap-attributes.5.xml:5 sssd_krb5_localauth_plugin.8.xml:5
+#, fuzzy
 msgid "SSSD Manual pages"
-msgstr ""
+msgstr "SSSD Kılavuzları"
 
 #. type: Content of: <reference><refentry><refnamediv><refname>
 #: sssd.conf.5.xml:13 sssd.conf.5.xml:19
 msgid "sssd.conf"
-msgstr ""
+msgstr "sssd.conf"
 
 #. type: Content of: <reference><refentry><refmeta><manvolnum>
 #: sssd.conf.5.xml:14 sssd-ldap.5.xml:11 sssd-simple.5.xml:11
@@ -44,7 +45,7 @@ msgstr ""
 #: sss_rpcidmapd.5.xml:27 sssd-session-recording.5.xml:11
 #: sssd-systemtap.5.xml:11 sssd-ldap-attributes.5.xml:11
 msgid "5"
-msgstr ""
+msgstr "5"
 
 #. type: Content of: <reference><refentry><refmeta><refmiscinfo>
 #: sssd.conf.5.xml:15 sssd-ldap.5.xml:12 sssd-simple.5.xml:12
@@ -53,17 +54,17 @@ msgstr ""
 #: sss_rpcidmapd.5.xml:28 sssd-session-recording.5.xml:12 sssd-kcm.8.xml:12
 #: sssd-systemtap.5.xml:12 sssd-ldap-attributes.5.xml:12
 msgid "File Formats and Conventions"
-msgstr ""
+msgstr "Dosya Biçimleri ve Standartlar"
 
 #. type: Content of: <reference><refentry><refnamediv><refpurpose>
 #: sssd.conf.5.xml:20
 msgid "the configuration file for SSSD"
-msgstr ""
+msgstr "SSSD yapılandırma dosyası"
 
 #. type: Content of: <reference><refentry><refsect1><title>
 #: sssd.conf.5.xml:24
 msgid "FILE FORMAT"
-msgstr ""
+msgstr "DOSYA BİÇİMİ"
 
 #. type: Content of: <reference><refentry><refsect1><para><programlisting>
 #: sssd.conf.5.xml:32
@@ -74,15 +75,24 @@ msgid ""
 "<replaceable>key2</replaceable> = <replaceable>value2,value3</replaceable>\n"
 "            "
 msgstr ""
+"<replaceable>[section]</replaceable>\n"
+"<replaceable>key</replaceable> = <replaceable>value</replaceable>\n"
+"<replaceable>key2</replaceable> = <replaceable>value2,value3</replaceable>\n"
+"            "
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd.conf.5.xml:27
+#, fuzzy
 msgid ""
 "The file has an ini-style syntax and consists of sections and parameters. A "
 "section begins with the name of the section in square brackets and continues "
 "until the next section begins. An example of section with single and "
 "multi-valued parameters: <placeholder type=\"programlisting\" id=\"0\"/>"
 msgstr ""
+"Dosya, INI tarzı bir sözdizimine sahiptir ve bölümler ve parametrelerden "
+"oluşur. Bir bölüm, köşeli parantez içinde bölüm adıyla başlar ve bir sonraki "
+"bölüm başlayana kadar devam eder. Tek ve çok değerli parametrelere sahip bir "
+"bölüm örneği: <placeholder type=\"programlisting\" id=\"0\"/>"
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd.conf.5.xml:39
