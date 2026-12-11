@@ -20,6 +20,7 @@ import time
 import pytest
 from sssd_test_framework.roles.client import Client
 from sssd_test_framework.roles.generic import GenericProvider
+from sssd_test_framework.roles.kdc import KDC
 from sssd_test_framework.roles.ldap import LDAP
 from sssd_test_framework.topology import KnownTopology, KnownTopologyGroup
 
@@ -349,3 +350,146 @@ def test_logging__sssd_processes_send_logs_to_journald_with_distinct_identifiers
         ), f"No journald entries found with SYSLOG_IDENTIFIER={identifier}!"
         pattern = re.compile(r'"SYSLOG_IDENTIFIER"\s*:\s*"' + re.escape(identifier) + r'"')
         assert pattern.search(result.stdout), f"SYSLOG_IDENTIFIER={identifier!r} not found in JSON journal output!"
+
+
+# TODO: Add minimal sssd version required for the test to run
+@pytest.mark.integration
+@pytest.mark.importance("low")
+@pytest.mark.ticket(bz=2372533)
+@pytest.mark.topology(KnownTopology.Client)
+def test_logging__logrotate_policy_signals_sssd_via_systemd(client: Client):
+    """
+    :title: Logrotate policy signals SSSD services through systemd
+    :description:
+        SSSD built with systemd support must ask systemd to deliver SIGHUP to the
+        monitor and to the KCM responder instead of using the PID file and pkill.
+    :setup:
+        1. Read the installed logrotate policy
+    :steps:
+        1. Check that the policy selects the systemd path
+        2. Check that the postrotate script uses systemctl to signal SSSD services
+    :expectedresults:
+        1. The policy contains SYSTEMD="yes"
+        2. The postrotate script signals sssd.service and sssd-kcm.service with systemctl kill
+    :customerscenario: False
+    """
+    policy = client.fs.read("/etc/logrotate.d/sssd")
+
+    assert 'SYSTEMD="yes"' in policy, "Logrotate policy does not select the systemd path!"
+    assert (
+        "systemctl kill --signal=HUP --kill-whom=main sssd.service sssd-kcm.service" in policy
+    ), "Logrotate policy does not signal SSSD services with 'systemctl kill'!"
+
+
+# TODO: Add minimal sssd version required for the test to run
+@pytest.mark.integration
+@pytest.mark.importance("medium")
+@pytest.mark.ticket(bz=2372533)
+@pytest.mark.topology(KnownTopology.Client)
+def test_logging__logrotate_reopens_logs_and_sssd_keeps_running(client: Client):
+    """
+    :title: Log rotation reopens SSSD logs and SSSD keeps running
+    :setup:
+        1. Create local user "user1"
+        2. Configure SSSD for local system authentication
+        3. Clear logs and start SSSD
+    :steps:
+        1. Force log rotation using the installed SSSD logrotate policy
+        2. Check the rotated monitor log for the SIGHUP message
+        3. Check that SSSD created fresh log files
+        4. Authenticate as "user1" over SSH
+        5. Check that SSSD is running and the fresh logs received new messages
+    :expectedresults:
+        1. Log rotation succeeds
+        2. The monitor received SIGHUP
+        3. Fresh log files are created
+        4. Authentication is successful
+        5. SSSD is running and new messages are written to the fresh log files
+    :customerscenario: False
+    """
+    if not client.fs.exists("/usr/bin/logrotate"):
+        pytest.skip("logrotate is not available, skipping test")
+
+    client.local.user("user1").add(password="Secret123")
+    client.sssd.common.local()
+    client.sssd.domain["fallback_homedir"] = "/home/%%u"
+    client.sssd.clear(logs=True)
+    client.sssd.start()
+
+    rotation = client.host.conn.run("logrotate -f /etc/logrotate.d/sssd")
+    assert rotation.rc == 0, f"Forced log rotation failed: {rotation.stderr}"
+
+    rotated = client.fs.read(f"{client.sssd.logs.monitor}.1")
+    assert "Received SIGHUP. Rotating logfiles." in rotated, "Monitor did not receive SIGHUP!"
+
+    for log in (client.sssd.logs.monitor, client.sssd.logs.nss, client.sssd.logs.pam, client.sssd.logs.domain()):
+        for _ in range(10):
+            if client.host.conn.run(f"test -f {log}", raise_on_error=False).rc == 0:
+                break
+            time.sleep(1)
+        else:
+            pytest.fail(f"Fresh log file '{log}' was not created after log rotation!")
+
+    assert client.sssd.svc.is_active("sssd"), "SSSD is not running after log rotation!"
+    assert client.auth.ssh.password("user1", "Secret123"), "User failed to login after log rotation!"
+    assert "user1" in client.fs.read(client.sssd.logs.pam), "No new messages in the fresh PAM log!"
+
+
+# TODO: Add minimal sssd version required for the test to run
+@pytest.mark.integration
+@pytest.mark.importance("medium")
+@pytest.mark.ticket(bz=2372533)
+@pytest.mark.topology(KnownTopology.Client)
+def test_logging__logrotate_signals_kcm_and_reopens_its_log(client: Client, kdc: KDC):
+    """
+    :title: Log rotation signals the KCM responder and its log is reopened
+    :setup:
+        1. Add Kerberos principal "user1" and local user "user1"
+        2. Configure SSSD with the KCM responder
+        3. Clear logs, start SSSD and acquire a Kerberos ticket as "user1"
+    :steps:
+        1. Force log rotation using the installed SSSD logrotate policy
+        2. Check the rotated KCM log for the SIGHUP message
+        3. Check that the KCM responder created a fresh log file
+        4. Acquire a new Kerberos ticket as "user1"
+    :expectedresults:
+        1. Log rotation succeeds
+        2. The KCM responder received SIGHUP
+        3. A fresh KCM log file is created
+        4. The KCM responder is running and the ticket is acquired
+    :customerscenario: False
+    """
+    if not client.fs.exists("/usr/bin/logrotate"):
+        pytest.skip("logrotate is not available, skipping test")
+
+    kdc.principal("user1").add(password="Secret123")
+    client.local.user("user1").add(password="Secret123")
+    client.sssd.common.kcm(kdc)
+    client.sssd.clear(logs=True)
+    client.sssd.start()
+
+    with client.ssh("user1", "Secret123") as ssh:
+        with client.auth.kerberos(ssh) as krb:
+            assert krb.kinit("user1", password="Secret123").rc == 0, "kinit failed!"
+
+    assert client.sssd.svc.is_active("sssd-kcm.service"), "KCM responder is not running!"
+
+    rotation = client.host.conn.run("logrotate -f /etc/logrotate.d/sssd")
+    assert rotation.rc == 0, f"Forced log rotation failed: {rotation.stderr}"
+
+    kcm_log = client.sssd.logs.kcm
+    rotated = client.fs.read(f"{kcm_log}.1")
+    assert "Received SIGHUP. Rotating logfiles." in rotated, "KCM responder did not receive SIGHUP!"
+
+    for _ in range(10):
+        if client.host.conn.run(f"test -f {kcm_log}", raise_on_error=False).rc == 0:
+            break
+        time.sleep(1)
+    else:
+        pytest.fail(f"Fresh log file '{kcm_log}' was not created after log rotation!")
+
+    assert client.sssd.svc.is_active("sssd-kcm.service"), "KCM responder is not running after log rotation!"
+
+    with client.ssh("user1", "Secret123") as ssh:
+        with client.auth.kerberos(ssh) as krb:
+            assert krb.kinit("user1", password="Secret123").rc == 0, "kinit failed after log rotation!"
