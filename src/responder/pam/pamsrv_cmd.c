@@ -2697,7 +2697,8 @@ static void pam_check_user_search_next(struct tevent_req *req)
                                                     SYSDB_UIDNUM, 0);
             if (!uid) {
                 DEBUG(SSSDBG_CRIT_FAILURE, "A user with no UID?\n");
-                talloc_zfree(preq->cctx);
+                /* Freeing cctx also frees preq. */
+                talloc_free(preq->cctx);
                 return;
             }
 
@@ -2749,7 +2750,8 @@ static void pam_check_user_search_next(struct tevent_req *req)
                                preq->pd->logon_name);
     if (data == NULL) {
         DEBUG(SSSDBG_CRIT_FAILURE, "Out of memory\n");
-        talloc_zfree(preq->cctx);
+        /* Freeing cctx also frees preq. */
+        talloc_free(preq->cctx);
         return;
     }
     cache_req_data_set_bypass_cache(data, true);
@@ -2767,7 +2769,8 @@ static void pam_check_user_search_next(struct tevent_req *req)
     if (!dpreq) {
         DEBUG(SSSDBG_CRIT_FAILURE,
               "Out of memory sending data provider request\n");
-        talloc_zfree(preq->cctx);
+        /* Freeing cctx also frees preq. */
+        talloc_free(preq->cctx);
         return;
     }
 
@@ -2787,7 +2790,8 @@ static void pam_check_user_search_lookup(struct tevent_req *req)
     if (ret != EOK && ret != ENOENT) {
         DEBUG(SSSDBG_CRIT_FAILURE,
               "Fatal error, killing connection!\n");
-        talloc_zfree(preq->cctx);
+        /* Freeing cctx also frees preq. */
+        talloc_free(preq->cctx);
         return;
     }
 
