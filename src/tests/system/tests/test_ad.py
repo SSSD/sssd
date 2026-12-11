@@ -9,12 +9,36 @@ from __future__ import annotations
 import time
 
 import pytest
+from pytest_mh import mh_fixture
 from sssd_test_framework.roles.ad import AD
 from sssd_test_framework.roles.client import Client
 from sssd_test_framework.roles.generic import GenericADProvider
 from sssd_test_framework.topology import KnownTopology, KnownTopologyGroup
 
 SMARTCARD_PIN = "123456"
+
+MANAGED_PASSWORD_CHECKER = r"""
+# Parse an MSDS-MANAGEDPASSWORD_BLOB (ldapsearch LDIF on stdin) and report
+# whether its header is sane. The password itself is never written anywhere:
+# it is random UTF-16 data that often contains surrogate code units, so it
+# cannot be turned into text a user or PAM could type.
+import base64
+import struct
+import sys
+
+encoded = ""
+for line in sys.stdin.read().splitlines():
+    if line.startswith("msDS-ManagedPassword::"):
+        encoded = line.split("::", 1)[1].strip()
+if not encoded:
+    sys.exit("msDS-ManagedPassword was not returned")
+
+blob = base64.b64decode(encoded)
+version, _reserved, length, current_offset, _previous_offset = struct.unpack_from("<HHIHH", blob, 0)
+if version != 1 or current_offset < 16 or length > len(blob) or current_offset >= length:
+    sys.exit(f"unexpected blob header: version={version} length={length} offset={current_offset}")
+print(f"blob-ok version={version} length={length} password-offset={current_offset}")
+"""
 
 
 def configure_ad_tls(client: Client, ad: AD) -> None:
@@ -144,6 +168,86 @@ def _teardown_range_retrieval(ad: AD) -> None:
         $newLimits += "MaxValRange=1500"
         Set-ADObject -Identity $policyDN -Replace @{{lDAPAdminLimits = $newLimits}}
     """)
+
+
+@mh_fixture()
+def managed_service_account(ad: AD, account_type: str):
+    """
+    Create a group (``gmsa``) or delegated (``dmsa``) managed service account
+    and remove it on teardown.
+
+    Both account types get their password from the KDS root key, which has to
+    exist in the domain. Delegated managed service accounts are only available
+    on Windows Server 2025, so the test is skipped on older domain controllers.
+
+    Yields the account's sAMAccountName, which ends with a dollar sign, and its
+    distinguished name. Group membership needs the distinguished name, the
+    framework treats a bare name as a cross-domain member.
+    """
+    if account_type == "dmsa":
+        skip_unless_windows_server_2025(ad)
+
+    name = f"{account_type}1"
+    dn = f"CN={name},CN=Managed Service Accounts,{ad.naming_context}"
+    delegated = "-CreateDelegatedServiceAccount" if account_type == "dmsa" else ""
+
+    # Backdating the effective time makes a newly added KDS root key usable
+    # right away instead of after the 10 hour replication safety window.
+    ad.host.conn.run(f"""
+        Import-Module ActiveDirectory
+        if (-not (Get-KdsRootKey)) {{
+            Add-KdsRootKey -EffectiveTime ((Get-Date).AddHours(-10)) | Out-Null
+        }}
+        New-ADServiceAccount -Name '{name}' -DNSHostName '{name}.{ad.domain}' {delegated}
+    """)
+
+    if account_type == "dmsa":
+        # A new dMSA is readable only by SYSTEM, Account Operators, Domain
+        # Admins and itself, so the client machine account cannot see it at
+        # all. Grant Authenticated Users (S-1-5-11) read, which is what a gMSA
+        # gets by default. The managed password stays protected by the
+        # msDS-ManagedPassword deny ACE.
+        ad.host.conn.run(f"""
+            $account = New-Object System.DirectoryServices.DirectoryEntry('LDAP://{dn}')
+            $sid = New-Object System.Security.Principal.SecurityIdentifier('S-1-5-11')
+            $rule = New-Object System.DirectoryServices.ActiveDirectoryAccessRule($sid, 'GenericRead', 'Allow')
+            $account.ObjectSecurity.AddAccessRule($rule)
+            $account.CommitChanges()
+        """)
+
+    yield f"{name}$", dn
+
+    ad.host.conn.run(f"Remove-ADServiceAccount -Identity '{name}' -Confirm:$false")
+
+
+@mh_fixture()
+def managed_password_reader(ad: AD, client: Client, managed_service_account):
+    """
+    Allow the client's computer account to retrieve the managed password of
+    the service account created by :func:`managed_service_account`, and make
+    sure the client can run ``ldapsearch``.
+
+    This is what an administrator has to do before a host can use a gMSA or a
+    dMSA; without it the ``msDS-ManagedPassword`` attribute is not returned to
+    the client at all.
+    """
+    name = managed_service_account[0].removesuffix("$")
+    # The topology controller renames the client to <short>.<ad.domain> before
+    # joining the domain, so that is the DNSHostName of its computer account.
+    joined = f"{client.host.hostname.split('.')[0]}.{ad.domain}"
+
+    ad.host.conn.run(f"""
+        Import-Module ActiveDirectory
+        $computer = Get-ADComputer -Filter "DNSHostName -eq '{joined}'"
+        if (-not $computer) {{
+            throw "No computer account for {joined}, is the client joined?"
+        }}
+        Set-ADServiceAccount -Identity '{name}' -PrincipalsAllowedToRetrieveManagedPassword $computer
+    """)
+
+    client.host.conn.run("command -v ldapsearch || dnf install -y openldap-clients")
+
+    yield
 
 
 @pytest.mark.topology(KnownTopologyGroup.AnyAD)
@@ -556,3 +660,148 @@ def test_ad__range_retrieval_lookup_users_that_exceed_max_range(client: Client, 
         assert len(result.members) == number_of_users, "Some users are missing in the group!"
     finally:
         _teardown_range_retrieval(ad)
+
+
+@pytest.mark.topology(KnownTopology.AD)
+@pytest.mark.ticket(jira="IDM-6826")
+@pytest.mark.importance("high")
+@pytest.mark.parametrize("account_type", ["gmsa", "dmsa"])
+def test_ad__managed_service_account_is_resolved_through_nss(
+    client: Client, ad: AD, managed_service_account: tuple[str, str]
+):
+    """
+    :title: Managed service account is resolved through NSS
+    :description:
+        Windows Server 2025 adds delegated managed service accounts (dMSA),
+        which evolved from group managed service accounts (gMSA). Both are
+        security principals derived from the user object class, so SSSD has to
+        resolve them and their group memberships. The gMSA case is run as well
+        to catch a regression of the already working account type.
+    :setup:
+        1. Create a gMSA or a dMSA account
+        2. Create a group and add the service account as its member
+        3. Enable ID mapping and start SSSD
+    :steps:
+        1. Lookup the service account with getent passwd
+        2. Lookup the group with getent group
+    :expectedresults:
+        1. The service account is resolved
+        2. The group is resolved and the service account is one of its members
+    :customerscenario: False
+    """
+    account, account_dn = managed_service_account
+
+    # Service accounts have no POSIX attributes, their ids come from the SID.
+    client.sssd.domain["ldap_id_mapping"] = "true"
+
+    group = ad.group("msa-group").add()
+    group.add_member(account_dn)
+
+    client.sssd.start()
+
+    domain = client.sssd.default_domain
+    result = client.tools.getent.passwd(f"{account}@{domain}")
+    assert result is not None, f"Service account {account} is not resolvable!"
+    assert result.name == account, f"Service account name {result.name} does not match {account}!"
+
+    members = client.tools.getent.group(f"{group.name}@{domain}")
+    assert members is not None, f"Group {group.name} is not resolvable!"
+    assert account in members.members, f"Service account {account} is not a member of {group.name}!"
+
+
+@pytest.mark.topology(KnownTopology.AD)
+@pytest.mark.ticket(jira="IDM-6826")
+@pytest.mark.importance("high")
+@pytest.mark.parametrize("account_type", ["gmsa", "dmsa"])
+def test_ad__managed_service_account_pam_access(client: Client, ad: AD, managed_service_account: tuple[str, str]):
+    """
+    :title: Managed service account is usable by the PAM stack
+    :description:
+        A gMSA or dMSA has no password an administrator could hand out: the
+        password is generated by Active Directory and only principals listed
+        in msDS-GroupMSAMembership may read it as a binary blob, and the
+        random UTF-16 data usually contains surrogate code units, so it cannot
+        even be represented as text that PAM or kinit would accept. The PAM
+        stack must still handle the account: the account phase succeeds and
+        password authentication is refused cleanly.
+    :setup:
+        1. Create a gMSA or a dMSA account
+        2. Enable ID mapping and start SSSD
+    :steps:
+        1. Run the PAM account phase for the service account
+        2. Run the PAM auth phase with a made up password
+    :expectedresults:
+        1. The account phase succeeds
+        2. Authentication is refused
+    :customerscenario: False
+    """
+    account, _ = managed_service_account
+
+    client.sssd.domain["ldap_id_mapping"] = "true"
+    # GPO access control would deny the account phase for the unmapped
+    # system-auth service regardless of the account, the test is about the
+    # account itself.
+    client.sssd.domain["ad_gpo_access_control"] = "disabled"
+    client.sssd.start()
+
+    name = f"{account}@{client.sssd.default_domain}"
+
+    # sssctl user-checks always exits zero, the PAM verdict is in the output.
+    acct = client.sssctl.user_checks(name, action="acct")
+    assert "pam_acct_mgmt: Success" in acct.stderr, f"PAM account phase failed for {account}!"
+
+    auth = client.sssctl.user_checks(name, action="auth", auth_input="Secret123")
+    assert (
+        f"pam_authenticate for user [{name}]: Authentication failure" in auth.stderr
+    ), f"PAM authentication succeeded for {account} with a made up password!"
+
+
+@pytest.mark.topology(KnownTopology.AD)
+@pytest.mark.ticket(jira="IDM-6826")
+@pytest.mark.importance("medium")
+@pytest.mark.parametrize("account_type", ["gmsa"])
+def test_ad__managed_service_account_password_retrieval(
+    client: Client, ad: AD, managed_service_account: tuple[str, str], managed_password_reader: None
+):
+    """
+    :title: Host allowed by a group managed service account can read its managed password
+    :description:
+        The msDS-ManagedPassword blob is the only way a host can ever obtain
+        credentials of a managed service account, so a host listed in
+        msDS-GroupMSAMembership must be able to read it with its machine
+        credentials and the blob must be a well formed
+        MSDS-MANAGEDPASSWORD_BLOB.
+
+        Only the gMSA case is covered: on the Windows Server 2025 domain
+        controller used here the KDS refuses to hand out the password of a
+        dMSA to any caller (event 3090, error 8995), even with identical
+        msDS-GroupMSAMembership and functional level.
+    :setup:
+        1. Create a gMSA account
+        2. Allow the client's computer account to retrieve the managed password
+    :steps:
+        1. Get machine credentials as the computer account
+        2. Read msDS-ManagedPassword over LDAP with GSSAPI
+    :expectedresults:
+        1. The computer account can authenticate with its keytab
+        2. The attribute is returned and its blob header is well formed
+    :customerscenario: False
+    """
+    account, account_dn = managed_service_account
+
+    # The KDC does not issue a TGT for the host/ service principal kinit -k
+    # would pick, authenticate as the computer account explicitly.
+    principal = f"{client.host.hostname.split('.')[0].upper()}$@{ad.realm}"
+    machine = client.host.conn.run(f"kinit -k -t /etc/krb5.keytab '{principal}'", raise_on_error=False)
+    assert machine.rc == 0, f"Machine credentials for {principal} are not usable: {machine.stderr}"
+
+    client.fs.write("/opt/managed-password.py", MANAGED_PASSWORD_CHECKER)
+    result = client.host.conn.run(
+        f"ldapsearch -Y GSSAPI -N -o ldif-wrap=no -H ldap://{ad.server} "
+        f"-b '{account_dn}' -s base 'msDS-ManagedPassword' | python3 /opt/managed-password.py",
+        raise_on_error=False,
+    )
+    assert (
+        result.rc == 0
+    ), f"Managed password of {account} is not readable by the client computer account: {result.stderr}"
+    assert "blob-ok" in result.stdout, f"Managed password blob of {account} is malformed: {result.stderr}"
