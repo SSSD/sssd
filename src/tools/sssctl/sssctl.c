@@ -354,6 +354,8 @@ int main(int argc, const char **argv)
         SSS_TOOL_DELIMITER("Passkey related tools:"),
         SSS_TOOL_COMMAND_FLAGS("passkey-register", "Perform passkey registration", sssctl_passkey_register, SSS_TOOL_FLAG_SKIP_CMD_INIT|SSS_TOOL_FLAG_SKIP_ROOT_CHECK),
 #endif
+        SSS_TOOL_DELIMITER("Kerberos related tools:"),
+        SSS_TOOL_COMMAND_FLAGS("validate-keytab", "Validate Kerberos keytab", sssctl_validate_keytab, SSS_TOOL_FLAG_SKIP_CMD_INIT|SSS_TOOL_FLAG_SKIP_ROOT_CHECK),
         SSS_TOOL_LAST
     };
 
