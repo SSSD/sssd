@@ -86,9 +86,12 @@ sudoers: files sss
             <citerefentry>
                 <refentrytitle>sssd.conf</refentrytitle>
                 <manvolnum>5</manvolnum>
-            </citerefentry>. To speed up the LDAP lookups, you can also set
-            search base for sudo rules using
-            <emphasis>ldap_sudo_search_base</emphasis> option.
+            </citerefentry>. It is strongly recommended to also set the
+            search base for sudo rules using the
+            <emphasis>ldap_sudo_search_base</emphasis> option. Besides
+            speeding up the LDAP lookups, this restricts the set of LDAP
+            entries that SSSD accepts as sudo rules. See the
+            <quote>SECURITY CONSIDERATIONS</quote> section below.
         </para>
         <para>
             The following example shows how to configure SSSD to download sudo
@@ -120,6 +123,47 @@ ldap_sudo_search_base = ou=sudoers,dc=example,dc=com
             If any other search base is defined in sssd.conf, this value will be
             used instead. The compat tree (ou=sudoers,$SUFFIX) is no longer
             required for IPA sudo functionality.
+        </para>
+    </refsect1>
+
+    <refsect1 id='security'>
+        <title>SECURITY CONSIDERATIONS</title>
+        <para>
+            SSSD treats every entry with the sudo rule object class
+            (<emphasis>sudoRole</emphasis> by default) found under
+            <emphasis>ldap_sudo_search_base</emphasis> as a valid sudo rule
+            and applies it on the client. SSSD does not, and cannot, verify
+            who created or modified the rule. Anyone who is able to create or
+            modify such an entry anywhere under the configured search base
+            can therefore grant themselves or others root privileges on the
+            client machines.
+        </para>
+        <para>
+            The search base must point only to a container where write access
+            (creating, modifying, moving or renaming entries) is limited to
+            the administrators who are trusted to manage sudo rules. In
+            particular, do not set <emphasis>ldap_sudo_search_base</emphasis>
+            to the base DN of the directory (e.g. dc=example,dc=com) or to any
+            other subtree where regular users, self-service tools, delegated
+            administrators or other services are allowed to create entries
+            or to add object classes to existing entries.
+        </para>
+        <para>
+            Note that with the LDAP and AD providers, if
+            <emphasis>ldap_sudo_search_base</emphasis> is not set, it defaults
+            to the value of <emphasis>ldap_search_base</emphasis>, which in
+            turn defaults to the base DN discovered from the server's RootDSE.
+            In that case SSSD searches the whole directory tree for sudo
+            rules. Administrators are therefore encouraged to always set
+            <emphasis>ldap_sudo_search_base</emphasis> explicitly to a
+            dedicated container, such as ou=sudoers,dc=example,dc=com, and to
+            review the access control on that container.
+        </para>
+        <para>
+            With the IPA provider, the default search base is the IPA native
+            sudo tree (cn=sudo,$SUFFIX), whose content is protected by the IPA
+            access control. Overriding it with a broader search base weakens
+            this protection.
         </para>
     </refsect1>
 
@@ -225,7 +269,8 @@ ldap_sudo_search_base = ou=sudoers,dc=example,dc=com
         <para>
             2. <emphasis>Set ldap_sudo_search_base</emphasis>. Set the search
             base to the container that holds the sudo rules to limit the scope
-            of the lookup.
+            of the lookup. This is also important for security, see the
+            <quote>SECURITY CONSIDERATIONS</quote> section.
         </para>
         <para>
             3. <emphasis>Set full and smart refresh interval</emphasis>. If your
