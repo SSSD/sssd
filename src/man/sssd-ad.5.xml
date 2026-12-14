@@ -88,7 +88,7 @@
             disable ID mapping and instead rely on POSIX attributes defined in
             Active Directory, you should set
             <programlisting>
-ldap_id_mapping = False
+ldap_id_mapping = false
             </programlisting>
             If POSIX attributes should be used, it is recommended for
             performance reasons that the attributes are also replicated
@@ -493,7 +493,7 @@ DOM:dom1:(memberOf:1.2.840.113556.1.4.1941:=cn=nestedgroup,ou=groups,dc=example,
                         <para>
                             Normally when no applicable GPOs are found the
                             users are allowed access. When this option is set
-                            to True users will be allowed access only when
+                            to true users will be allowed access only when
                             explicitly allowed by a GPO rule. Otherwise users
                             will be denied access. This can be used to harden
                             security but be careful when using this option
@@ -503,7 +503,7 @@ DOM:dom1:(memberOf:1.2.840.113556.1.4.1941:=cn=nestedgroup,ou=groups,dc=example,
                         </para>
 
                         <para>
-                            Default: False
+                            Default: false
                         </para>
 
                         <para>
@@ -519,7 +519,7 @@ DOM:dom1:(memberOf:1.2.840.113556.1.4.1941:=cn=nestedgroup,ou=groups,dc=example,
                         <colspec colname='c3' align='center'/>
                         <thead>
                         <row><entry namest='c1' nameend='c3' align='center'>
-                            ad_gpo_implicit_deny = False (default)</entry></row>
+                            ad_gpo_implicit_deny = false (default)</entry></row>
                         <row><entry>allow-rules</entry><entry>deny-rules</entry>
                             <entry>results</entry></row>
                         </thead>
@@ -545,7 +545,7 @@ DOM:dom1:(memberOf:1.2.840.113556.1.4.1941:=cn=nestedgroup,ou=groups,dc=example,
                         <colspec colname='c3' align='center'/>
                         <thead>
                         <row><entry namest='c1' nameend='c3' align='center'>
-                            ad_gpo_implicit_deny = True</entry></row>
+                            ad_gpo_implicit_deny = true</entry></row>
                         <row><entry>allow-rules</entry><entry>deny-rules</entry>
                             <entry>results</entry></row>
                         </thead>
@@ -579,7 +579,7 @@ DOM:dom1:(memberOf:1.2.840.113556.1.4.1941:=cn=nestedgroup,ou=groups,dc=example,
                             are not readable for SSSD.
                         </para>
                         <para>
-                            Default: False
+                            Default: false
                         </para>
                     </listitem>
                 </varlistentry>
@@ -1148,7 +1148,7 @@ ad_gpo_map_deny = +my_pam_service
                         <para>
                             By default SSSD uses the plain LDAP port 389 and the
                             Global Catalog port 3268. If this option is set to
-                            True SSSD will use the LDAPS port 636 and Global
+                            true, SSSD will use the LDAPS port 636 and Global
                             Catalog port 3269 with LDAPS protection. Since AD
                             does not allow to have multiple encryption layers on
                             a single connection and we still want to use
@@ -1157,7 +1157,7 @@ ad_gpo_map_deny = +my_pam_service
                             for those connections.
                         </para>
                         <para>
-                            Default: False
+                            Default: false
                         </para>
                     </listitem>
                 </varlistentry>
@@ -1276,7 +1276,7 @@ ad_gpo_map_deny = +my_pam_service
                             Those updates are always sent separately.
                         </para>
                         <para>
-                            Default: True
+                            Default: true
                         </para>
                     </listitem>
                 </varlistentry>
@@ -1289,7 +1289,7 @@ ad_gpo_map_deny = +my_pam_service
                             TCP for communicating with the DNS server.
                         </para>
                         <para>
-                            Default: False (let nsupdate choose the protocol)
+                            Default: false (let nsupdate choose the protocol)
                         </para>
                     </listitem>
                 </varlistentry>
@@ -1357,7 +1357,7 @@ ad_gpo_map_deny = +my_pam_service
                             is enabled.
                         </para>
                         <para>
-                            Default: None (let nsupdate choose the server)
+                            Default: none (let nsupdate choose the server)
                         </para>
                     </listitem>
                 </varlistentry>
@@ -1387,7 +1387,7 @@ ad_gpo_map_deny = +my_pam_service
                             using  DoT.
                         </para>
                         <para>
-                            Default: None (use global certificate store)
+                            Default: none (use global certificate store)
                         </para>
                     </listitem>
                 </varlistentry>
@@ -1407,7 +1407,7 @@ ad_gpo_map_deny = +my_pam_service
                             both set to achieve mutual TLS authentication.
                         </para>
                         <para>
-                            Default: None (Do not use TLS authentication)
+                            Default: none (Do not use TLS authentication)
                         </para>
                     </listitem>
                 </varlistentry>
@@ -1422,7 +1422,7 @@ ad_gpo_map_deny = +my_pam_service
                             be in PEM format.
                         </para>
                         <para>
-                            Default: None (Do not use TLS authentication)
+                            Default: none (Do not use TLS authentication)
                         </para>
                     </listitem>
                 </varlistentry>
