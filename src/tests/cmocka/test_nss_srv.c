@@ -36,6 +36,7 @@
 #include "util/util_sss_idmap.h"
 #include "util/crypto/sss_crypto.h"
 #include "util/sss_endian.h"
+#include "util/sss_ptr_hash.h"
 #include "db/sysdb.h"
 #include "db/sysdb_iphosts.h"
 #include "db/sysdb_ipnetworks.h"
@@ -6138,6 +6139,284 @@ static int sss_nss_network_test_teardown(void **state)
 }
 
 
+#define TEST_NETGROUP "testnetgroup"
+
+struct test_setent_client {
+    struct cli_ctx *cctx;
+    struct tevent_req *req;
+    errno_t error;
+    bool done;
+};
+
+static void test_setent_client_done(struct tevent_req *req)
+{
+    struct test_setent_client *client;
+
+    client = tevent_req_callback_data(req, struct test_setent_client);
+    client->error = sss_nss_setent_recv(req);
+    client->done = true;
+    client->req = NULL;
+    talloc_free(req);
+}
+
+static void test_setent_timeout(struct tevent_context *ev,
+                                struct tevent_timer *te,
+                                struct timeval tv,
+                                void *pvt)
+{
+    test_ev_done(sss_nss_test_ctx->tctx, ETIMEDOUT);
+}
+
+/* Use the client context as the memory parent, same as the responder does. */
+static struct test_setent_client *
+test_setent_client_send(enum cache_req_type type)
+{
+    struct test_setent_client *client;
+    const char *name;
+
+    client = talloc_zero(sss_nss_test_ctx, struct test_setent_client);
+    assert_non_null(client);
+
+    client->cctx = mock_cctx(sss_nss_test_ctx, sss_nss_test_ctx->rctx);
+    assert_non_null(client->cctx);
+
+    if (type == CACHE_REQ_NETGROUP_BY_NAME) {
+        name = talloc_strdup(client->cctx, TEST_NETGROUP);
+        assert_non_null(name);
+
+        client->req = sss_nss_setnetgrent_send(client->cctx,
+                                               sss_nss_test_ctx->tctx->ev,
+                                               client->cctx, type,
+                                               sss_nss_test_ctx->nctx->netgrent,
+                                               name);
+    } else {
+        client->req = sss_nss_setent_send(client->cctx,
+                                          sss_nss_test_ctx->tctx->ev,
+                                          client->cctx, type,
+                                          sss_nss_test_ctx->nctx->pwent);
+    }
+    assert_non_null(client->req);
+    tevent_req_set_callback(client->req, test_setent_client_done, client);
+
+    return client;
+}
+
+static void test_setent_client_disconnect(struct test_setent_client *client)
+{
+    assert_false(client->done);
+    talloc_zfree(client->cctx);
+    client->req = NULL;
+}
+
+static struct sss_nss_enum_ctx *test_setnetgrent_lookup(void)
+{
+    return sss_ptr_hash_lookup(sss_nss_test_ctx->nctx->netgrent, TEST_NETGROUP,
+                               struct sss_nss_enum_ctx);
+}
+
+static bool test_setnetgrent_is_ready(void)
+{
+    struct sss_nss_enum_ctx *enum_ctx;
+
+    enum_ctx = test_setnetgrent_lookup();
+
+    return enum_ctx != NULL && enum_ctx->is_ready;
+}
+
+/* Wait for the client or, if it is NULL, until the netgroup is ready. Fail
+ * instead of blocking forever if the request never finishes. */
+static void test_setent_wait(struct test_setent_client *client)
+{
+    struct sss_test_ctx *tctx = sss_nss_test_ctx->tctx;
+    struct tevent_timer *te;
+
+    te = tevent_add_timer(tctx->ev, sss_nss_test_ctx,
+                          tevent_timeval_current_ofs(5, 0),
+                          test_setent_timeout, NULL);
+    assert_non_null(te);
+
+    while (client != NULL ? !client->done : !test_setnetgrent_is_ready()) {
+        tevent_loop_once(tctx->ev);
+
+        /* The timer is freed by tevent when it fires. */
+        assert_false(tctx->done);
+    }
+
+    talloc_free(te);
+}
+
+static int test_setnetgrent_acct_cb(void *pvt)
+{
+    struct sysdb_attrs *attrs;
+    errno_t ret;
+
+    attrs = sysdb_new_attrs(sss_nss_test_ctx);
+    assert_non_null(attrs);
+
+    ret = sysdb_attrs_add_string(attrs, SYSDB_NETGROUP_TRIPLE,
+                                 "(testhost,testuser,testdomain)");
+    assert_int_equal(ret, EOK);
+
+    ret = sysdb_add_netgroup(sss_nss_test_ctx->tctx->dom, TEST_NETGROUP, NULL,
+                             attrs, NULL, 300, 0);
+    assert_int_equal(ret, EOK);
+
+    talloc_free(attrs);
+    return EOK;
+}
+
+/* The client that started the lookup disconnects, others wait for the result.
+ * mock_account_recv() is set only once so a second DP request would fail. */
+static void test_sss_nss_setnetgrent_first_gone(void **state)
+{
+    struct test_setent_client *first;
+    struct test_setent_client *second;
+    struct test_setent_client *third;
+    struct sss_nss_enum_ctx *enum_ctx;
+
+    mock_parse_inp(TEST_NETGROUP, NULL, EOK);
+    mock_account_recv(test_setnetgrent_acct_cb, NULL);
+
+    first = test_setent_client_send(CACHE_REQ_NETGROUP_BY_NAME);
+    second = test_setent_client_send(CACHE_REQ_NETGROUP_BY_NAME);
+    test_setent_client_disconnect(first);
+
+    third = test_setent_client_send(CACHE_REQ_NETGROUP_BY_NAME);
+
+    test_setent_wait(third);
+
+    assert_false(first->done);
+    assert_true(second->done);
+    assert_int_equal(second->error, EOK);
+    assert_int_equal(third->error, EOK);
+
+    enum_ctx = test_setnetgrent_lookup();
+    assert_non_null(enum_ctx);
+    assert_true(enum_ctx->is_ready);
+    assert_null(enum_ctx->ongoing);
+    assert_null(enum_ctx->notify_list);
+    assert_int_equal(enum_ctx->netgroup_count, 1);
+}
+
+/* The only client disconnects, the next one is served from the result. */
+static void test_sss_nss_setnetgrent_only_gone(void **state)
+{
+    struct test_setent_client *client;
+    struct sss_nss_enum_ctx *enum_ctx;
+
+    mock_parse_inp(TEST_NETGROUP, NULL, EOK);
+    mock_account_recv(test_setnetgrent_acct_cb, NULL);
+
+    client = test_setent_client_send(CACHE_REQ_NETGROUP_BY_NAME);
+    test_setent_client_disconnect(client);
+
+    test_setent_wait(NULL);
+
+    enum_ctx = test_setnetgrent_lookup();
+    assert_non_null(enum_ctx);
+    assert_null(enum_ctx->ongoing);
+
+    client = test_setent_client_send(CACHE_REQ_NETGROUP_BY_NAME);
+    test_setent_wait(client);
+    assert_int_equal(client->error, EOK);
+    assert_int_equal(enum_ctx->netgroup_count, 1);
+}
+
+/* A waiting client disconnects, the one that started the lookup does not. */
+static void test_sss_nss_setnetgrent_waiting_gone(void **state)
+{
+    struct test_setent_client *first;
+    struct test_setent_client *second;
+
+    mock_parse_inp(TEST_NETGROUP, NULL, EOK);
+    mock_account_recv(test_setnetgrent_acct_cb, NULL);
+
+    first = test_setent_client_send(CACHE_REQ_NETGROUP_BY_NAME);
+    second = test_setent_client_send(CACHE_REQ_NETGROUP_BY_NAME);
+    test_setent_client_disconnect(second);
+
+    test_setent_wait(first);
+    assert_int_equal(first->error, EOK);
+    assert_false(second->done);
+}
+
+/* The netgroup does not exist, its context must be removed from the table. */
+static void test_sss_nss_setnetgrent_first_gone_neg(void **state)
+{
+    struct test_setent_client *first;
+    struct test_setent_client *second;
+
+    mock_parse_inp(TEST_NETGROUP, NULL, EOK);
+    mock_account_recv_simple();
+
+    first = test_setent_client_send(CACHE_REQ_NETGROUP_BY_NAME);
+    second = test_setent_client_send(CACHE_REQ_NETGROUP_BY_NAME);
+    test_setent_client_disconnect(first);
+
+    test_setent_wait(second);
+    assert_int_equal(second->error, ENOENT);
+    assert_null(test_setnetgrent_lookup());
+}
+
+static void test_sss_nss_setpwent_first_gone(void **state)
+{
+    struct test_setent_client *first;
+    struct test_setent_client *second;
+    struct sss_nss_enum_ctx *enum_ctx;
+    errno_t ret;
+
+    sss_nss_test_ctx->tctx->dom->enumerate = true;
+    enum_ctx = sss_nss_test_ctx->nctx->pwent;
+
+    ret = store_user(sss_nss_test_ctx, sss_nss_test_ctx->tctx->dom,
+                     &getpwnam_usr, NULL, 0);
+    assert_int_equal(ret, EOK);
+
+    mock_account_recv_simple();
+
+    first = test_setent_client_send(CACHE_REQ_ENUM_USERS);
+    second = test_setent_client_send(CACHE_REQ_ENUM_USERS);
+    test_setent_client_disconnect(first);
+
+    test_setent_wait(second);
+    assert_int_equal(second->error, EOK);
+    assert_true(enum_ctx->is_ready);
+    assert_non_null(enum_ctx->result);
+    assert_null(enum_ctx->ongoing);
+    assert_null(enum_ctx->notify_list);
+
+    ret = delete_user(sss_nss_test_ctx, sss_nss_test_ctx->tctx->dom,
+                      &getpwnam_usr);
+    assert_int_equal(ret, EOK);
+}
+
+static int sss_nss_setent_test_setup(void **state)
+{
+    struct sss_nss_ctx *nctx;
+
+    sss_nss_test_setup(state);
+    nctx = sss_nss_test_ctx->nctx;
+    nctx->enum_cache_timeout = 120;
+
+    nctx->netgrent = sss_ptr_hash_create(nctx, NULL, NULL);
+    assert_non_null(nctx->netgrent);
+
+    nctx->pwent = talloc_zero(nctx, struct sss_nss_enum_ctx);
+    assert_non_null(nctx->pwent);
+
+    return 0;
+}
+
+static int sss_nss_setent_test_teardown(void **state)
+{
+    errno_t ret;
+
+    ret = sysdb_delete_netgroup(sss_nss_test_ctx->tctx->dom, TEST_NETGROUP);
+    assert_true(ret == EOK || ret == ENOENT);
+
+    return sss_nss_test_teardown(state);
+}
+
 int main(int argc, const char *argv[])
 {
     int rv;
@@ -6343,6 +6622,21 @@ int main(int argc, const char *argv[])
         cmocka_unit_test_setup_teardown(test_sss_nss_getnetbyaddr,
                                         sss_nss_network_test_setup,
                                         sss_nss_network_test_teardown),
+        cmocka_unit_test_setup_teardown(test_sss_nss_setnetgrent_first_gone,
+                                        sss_nss_setent_test_setup,
+                                        sss_nss_setent_test_teardown),
+        cmocka_unit_test_setup_teardown(test_sss_nss_setnetgrent_only_gone,
+                                        sss_nss_setent_test_setup,
+                                        sss_nss_setent_test_teardown),
+        cmocka_unit_test_setup_teardown(test_sss_nss_setnetgrent_waiting_gone,
+                                        sss_nss_setent_test_setup,
+                                        sss_nss_setent_test_teardown),
+        cmocka_unit_test_setup_teardown(test_sss_nss_setnetgrent_first_gone_neg,
+                                        sss_nss_setent_test_setup,
+                                        sss_nss_setent_test_teardown),
+        cmocka_unit_test_setup_teardown(test_sss_nss_setpwent_first_gone,
+                                        sss_nss_setent_test_setup,
+                                        sss_nss_setent_test_teardown),
     };
 
     /* Set debug level to invalid value so we can decide if -d 0 was used. */

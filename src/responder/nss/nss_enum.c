@@ -29,7 +29,9 @@ typedef errno_t (*sss_nss_setent_set_timeout_fn)(struct tevent_context *ev,
                                                  struct sss_nss_ctx *nss_ctx,
                                                  struct sss_nss_enum_ctx *enum_ctx);
 
-struct sss_nss_setent_internal_state {
+/* The cache request is shared by all clients waiting for the object, so this
+ * is allocated on enum_ctx and not on the client that started it. */
+struct sss_nss_setent_fetch_ctx {
     struct tevent_context *ev;
     struct sss_nss_ctx *nss_ctx;
     struct sss_nss_enum_ctx *enum_ctx;
@@ -37,9 +39,54 @@ struct sss_nss_setent_internal_state {
     enum cache_req_type type;
 };
 
-static void sss_nss_setent_internal_done(struct tevent_req *subreq);
+static void sss_nss_setent_fetch_done(struct tevent_req *subreq);
 
-/* Cache request data is stealed on internal state. */
+/* Cache request data is stolen on fetch context. */
+static errno_t
+sss_nss_setent_fetch(struct tevent_context *ev,
+                     struct sss_nss_ctx *nss_ctx,
+                     struct cache_req_data *data,
+                     enum cache_req_type type,
+                     struct sss_nss_enum_ctx *enum_ctx,
+                     sss_nss_setent_set_timeout_fn timeout_handler)
+{
+    struct sss_nss_setent_fetch_ctx *fetch_ctx;
+    struct tevent_req *subreq;
+
+    fetch_ctx = talloc_zero(enum_ctx, struct sss_nss_setent_fetch_ctx);
+    if (fetch_ctx == NULL) {
+        return ENOMEM;
+    }
+
+    talloc_steal(fetch_ctx, data);
+
+    fetch_ctx->ev = ev;
+    fetch_ctx->nss_ctx = nss_ctx;
+    fetch_ctx->enum_ctx = enum_ctx;
+    fetch_ctx->type = type;
+    fetch_ctx->timeout_handler = timeout_handler;
+
+    subreq = cache_req_send(fetch_ctx, ev, nss_ctx->rctx,
+                            nss_ctx->rctx->ncache,
+                            nss_ctx->cache_refresh_percent,
+                            CACHE_REQ_POSIX_DOM, NULL, data);
+    if (subreq == NULL) {
+        DEBUG(SSSDBG_CRIT_FAILURE, "Unable to send cache request!\n");
+        talloc_free(fetch_ctx);
+        return ENOMEM;
+    }
+
+    tevent_req_set_callback(subreq, sss_nss_setent_fetch_done, fetch_ctx);
+    enum_ctx->ongoing = subreq;
+
+    return EOK;
+}
+
+struct sss_nss_setent_internal_state {
+    struct sss_nss_enum_ctx *enum_ctx;
+};
+
+/* Cache request data is stolen on internal state. */
 static struct tevent_req *
 sss_nss_setent_internal_send(TALLOC_CTX *mem_ctx,
                          struct tevent_context *ev,
@@ -50,7 +97,7 @@ sss_nss_setent_internal_send(TALLOC_CTX *mem_ctx,
                          sss_nss_setent_set_timeout_fn timeout_handler)
 {
     struct sss_nss_setent_internal_state *state;
-    struct tevent_req *subreq;
+    struct sss_nss_ctx *nss_ctx;
     struct tevent_req *req;
     errno_t ret;
 
@@ -62,11 +109,7 @@ sss_nss_setent_internal_send(TALLOC_CTX *mem_ctx,
 
     talloc_steal(state, data);
 
-    state->ev = ev;
-    state->nss_ctx = talloc_get_type(cli_ctx->rctx->pvt_ctx, struct sss_nss_ctx);
     state->enum_ctx = enum_ctx;
-    state->type = type;
-    state->timeout_handler = timeout_handler;
 
     if (state->enum_ctx->is_ready) {
         /* Object is already constructed, just return here. */
@@ -75,34 +118,25 @@ sss_nss_setent_internal_send(TALLOC_CTX *mem_ctx,
         goto done;
     }
 
-    if (state->enum_ctx->ongoing != NULL) {
-        /* Object is being constructed. Register ourselves for
-         * notification when it is finished. */
-        ret = setent_add_ref(state, &state->enum_ctx->notify_list, req);
+    if (state->enum_ctx->ongoing == NULL) {
+        /* Create new object. */
+        nss_ctx = talloc_get_type(cli_ctx->rctx->pvt_ctx, struct sss_nss_ctx);
+        ret = sss_nss_setent_fetch(ev, nss_ctx, data, type, enum_ctx,
+                                   timeout_handler);
         if (ret != EOK) {
-            DEBUG(SSSDBG_CRIT_FAILURE,
-                  "Unable to register setent reference [%d]: %s!\n",
-                  ret, sss_strerror(ret));
             goto done;
         }
-
-        ret = EAGAIN;
-        goto done;
     }
 
-    /* Create new object. */
-    state->enum_ctx->is_ready = false;
-    subreq = cache_req_send(req, ev, cli_ctx->rctx, cli_ctx->rctx->ncache,
-                            state->nss_ctx->cache_refresh_percent,
-                            CACHE_REQ_POSIX_DOM, NULL, data);
-    if (subreq == NULL) {
-        DEBUG(SSSDBG_CRIT_FAILURE, "Unable to send cache request!\n");
-        ret = ENOMEM;
+    /* Object is being constructed. Register ourselves for
+     * notification when it is finished. */
+    ret = setent_add_ref(state, &state->enum_ctx->notify_list, req);
+    if (ret != EOK) {
+        DEBUG(SSSDBG_CRIT_FAILURE,
+              "Unable to register setent reference [%d]: %s!\n",
+              ret, sss_strerror(ret));
         goto done;
     }
-
-    tevent_req_set_callback(subreq, sss_nss_setent_internal_done, req);
-    state->enum_ctx->ongoing = subreq;
 
     ret = EAGAIN;
 
@@ -118,36 +152,37 @@ done:
     return req;
 }
 
-static void sss_nss_setent_internal_done(struct tevent_req *subreq)
+static void sss_nss_setent_fetch_done(struct tevent_req *subreq)
 {
     struct cache_req_result **result;
-    struct sss_nss_setent_internal_state *state;
-    struct setent_req_list **notify_list;
-    struct sss_nss_enum_ctx *stale_enum_ctx = NULL;
-    struct tevent_req *req;
+    struct sss_nss_setent_fetch_ctx *fetch_ctx;
+    struct sss_nss_enum_ctx *enum_ctx;
+    enum cache_req_type type;
     errno_t ret;
     errno_t tret;
 
-    req = tevent_req_callback_data(subreq, struct tevent_req);
-    state = tevent_req_data(req, struct sss_nss_setent_internal_state);
+    fetch_ctx = tevent_req_callback_data(subreq,
+                                         struct sss_nss_setent_fetch_ctx);
+    enum_ctx = fetch_ctx->enum_ctx;
+    type = fetch_ctx->type;
 
     /* This is the ongoing request and it is finished. Remove it. */
-    state->enum_ctx->ongoing = NULL;
+    enum_ctx->ongoing = NULL;
 
-    ret = cache_req_recv(state, subreq, &result);
+    ret = cache_req_recv(fetch_ctx, subreq, &result);
     talloc_zfree(subreq);
 
     switch (ret) {
     case EOK:
-        talloc_zfree(state->enum_ctx->result);
-        state->enum_ctx->result = talloc_steal(state->enum_ctx, result);
+        talloc_zfree(enum_ctx->result);
+        enum_ctx->result = talloc_steal(enum_ctx, result);
 
-        if (state->type == CACHE_REQ_NETGROUP_BY_NAME) {
+        if (type == CACHE_REQ_NETGROUP_BY_NAME) {
             /* We need to expand the netgroup into triples and members. */
-            ret = sysdb_netgr_to_entries(state->enum_ctx,
+            ret = sysdb_netgr_to_entries(enum_ctx,
                                          result[0]->ldb_result,
-                                         &state->enum_ctx->netgroup,
-                                         &state->enum_ctx->netgroup_count);
+                                         &enum_ctx->netgroup,
+                                         &enum_ctx->netgroup_count);
             if (ret != EOK) {
                 goto done;
             }
@@ -155,8 +190,8 @@ static void sss_nss_setent_internal_done(struct tevent_req *subreq)
         break;
     case ENOENT:
         /* Reset the result but build it again next time setent is called. */
-        talloc_zfree(state->enum_ctx->result);
-        talloc_zfree(state->enum_ctx->netgroup);
+        talloc_zfree(enum_ctx->result);
+        talloc_zfree(enum_ctx->netgroup);
         goto done;
     default:
         /* In case of an error, we do not touch the enumeration context. */
@@ -164,44 +199,31 @@ static void sss_nss_setent_internal_done(struct tevent_req *subreq)
     }
 
     /* Expire the result object after its timeout is reached. */
-    tret = state->timeout_handler(state->ev, state->nss_ctx, state->enum_ctx);
+    tret = fetch_ctx->timeout_handler(fetch_ctx->ev, fetch_ctx->nss_ctx,
+                                      enum_ctx);
     if (tret != EOK) {
         ret = ENOMEM;
         goto done;
     }
 
     /* The object is ready now. */
-    state->enum_ctx->is_ready = true;
+    enum_ctx->is_ready = true;
 
     ret = EOK;
 
 done:
-    /* We want to finish the requests in correct order, this was the
-     * first request, notify_list contain the subsequent request.
-     *
-     * Because callback invoked from tevent_req_done will free state,
-     * we must remember notify_list explicitly to avoid segfault.
-     */
-    notify_list = &state->enum_ctx->notify_list;
+    talloc_free(fetch_ctx);
+
+    /* The list is empty if all clients have disconnected in the meantime. */
+    setent_notify(&enum_ctx->notify_list, ret);
 
     /* A netgroup context is allocated per request and lives in the
      * nss_ctx->netgrent hash table. If it was not made ready (ENOENT or error)
-     * no expiration timer was armed, so it would leak; drop it after notify. */
-    if (ret != EOK && state->type == CACHE_REQ_NETGROUP_BY_NAME) {
-        stale_enum_ctx = state->enum_ctx;
+     * no expiration timer was armed, so it would leak; drop it after notify.
+     * Freeing the context removes it from the netgrent hash table. */
+    if (ret != EOK && type == CACHE_REQ_NETGROUP_BY_NAME) {
+        talloc_free(enum_ctx);
     }
-
-    if (ret == EOK) {
-        tevent_req_done(req);
-        setent_notify_done(notify_list);
-    } else {
-        tevent_req_error(req, ret);
-        setent_notify(notify_list, ret);
-    }
-
-    /* Freeing the context removes it from the netgrent hash table. This must
-     * happen after setent_notify() has drained notify_list. */
-    talloc_free(stale_enum_ctx);
 }
 
 static errno_t
