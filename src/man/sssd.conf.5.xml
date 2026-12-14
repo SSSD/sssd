@@ -4653,7 +4653,7 @@ ldap_user_extra_attrs = phone:telephoneNumber
                             <listitem>
                                 <para>LDAP:(userCertificate;binary={cert!bin})
                                 for LDAP based providers like
-                                <quote>ldap</quote>, <quote>AD</quote> or
+                                <quote>ldap</quote>, <quote>ad</quote> or
                                 <quote>ipa</quote>.</para>
                             </listitem>
                             <listitem>
