@@ -643,7 +643,16 @@ def test_sudo__ldap_sudo_search_base_not_set_emits_warning(client: Client, ldap:
     client.sssd.common.sudo()
     client.sssd.start()
 
-    log = client.fs.read(client.sssd.logs.domain())
+    # The warning is emitted by the LDAP backend once the LDAP connection is established
+    # (sdap_set_config_options_with_rootdse), which can happen seconds after SSSD is
+    # started, so the log is read up to three times, 10 seconds apart.
+    for attempt in range(3):
+        if attempt:
+            time.sleep(10)
+        log = client.fs.read(client.sssd.logs.domain())
+        if "`ldap_sudo_search_base` is not set" in log:
+            break
+
     assert (
         "`ldap_sudo_search_base` is not set" in log
     ), "Domain log must contain security warning when ldap_sudo_search_base is not set!"
@@ -651,9 +660,13 @@ def test_sudo__ldap_sudo_search_base_not_set_emits_warning(client: Client, ldap:
         "SSSD will search the entire directory tree" in log
     ), "Domain log must contain directory tree warning when ldap_sudo_search_base is not set!"
 
-    assert client.journald.is_match(
-        r"`ldap_sudo_search_base` is not set.*SSSD will search the entire directory tree",
+    # Avoid journald.is_match(): journalctl exits 0 on "-- No entries --", which is_match treats as a hit.
+    journal = client.journald.journalctl(
+        grep=r"`ldap_sudo_search_base` is not set.*SSSD will search the entire directory tree",
         unit="sssd",
+    )
+    assert (
+        "`ldap_sudo_search_base` is not set" in journal.stdout
     ), "Journal must contain alert when ldap_sudo_search_base is not set!"
 
 
