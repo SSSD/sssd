@@ -12,6 +12,48 @@ from sssd_test_framework.roles.keycloak import Keycloak
 from sssd_test_framework.topology import KnownTopology
 
 
+@pytest.mark.topology(KnownTopology.Keycloak)
+@pytest.mark.builtwith(client="idp-provider")
+def test_idp__fqn_by_default(client: Client, keycloak: Keycloak):
+    """
+    :title: Require fully qualified user and group names by default
+    :setup:
+        1. Create user and group
+        2. Leave 'use_fully_qualified_names' unset and start SSSD
+    :steps:
+        1. Lookup user and group by short name
+        2. Lookup user and group by fully qualified name
+        3. Lookup cached user and group by short name
+    :expectedresults:
+        1. User and group are not found
+        2. User and group are found with fully qualified names
+        3. User and group are not found
+    :customerscenario: False
+    """
+    user = keycloak.user("user1").add(password="Secret123")
+    group = keycloak.group("group1").add()
+
+    client.sssd.domain.pop("use_fully_qualified_names", None)
+    client.sssd.start(check_config=False)
+
+    assert client.tools.getent.passwd(user.name) is None, "User should not be found by short name!"
+    assert client.tools.getent.group(group.name) is None, "Group should not be found by short name!"
+
+    user_fqn = f"{user.name}@{client.sssd.default_domain}"
+    group_fqn = f"{group.name}@{client.sssd.default_domain}"
+
+    user_out = client.tools.getent.passwd(user_fqn)
+    assert user_out is not None, f"User {user_fqn} was not found using getent!"
+    assert user_out.name == user_fqn, f"Username {user_out.name} is incorrect, {user_fqn} expected!"
+
+    group_out = client.tools.getent.group(group_fqn)
+    assert group_out is not None, f"Group {group_fqn} was not found using getent!"
+    assert group_out.name == group_fqn, f"Groupname {group_out.name} is incorrect, {group_fqn} expected!"
+
+    assert client.tools.getent.passwd(user.name) is None, "Cached user should not be found by short name!"
+    assert client.tools.getent.group(group.name) is None, "Cached group should not be found by short name!"
+
+
 @pytest.mark.parametrize("use_fully_qualified_names", ["true", "false"])
 @pytest.mark.topology(KnownTopology.Keycloak)
 @pytest.mark.builtwith(client="idp-provider")

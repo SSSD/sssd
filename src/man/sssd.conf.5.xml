@@ -3237,7 +3237,17 @@ pam_json_services = gdm-switchable-auth
                         <para>
                             Default: FALSE (TRUE for trusted
                             domain/sub-domains or if default_domain_suffix
-                            is used)
+                            is used<phrase condition="with_idp_provider"> or if
+                            id_provider = idp</phrase>)
+                        </para>
+                        <para condition="with_idp_provider">
+                            For details about fully qualified names with
+                            the IdP provider, see the
+                            <quote>FULLY QUALIFIED NAMES</quote> section of
+                            <citerefentry>
+                                <refentrytitle>sssd-idp</refentrytitle>
+                                <manvolnum>5</manvolnum>
+                            </citerefentry>.
                         </para>
                     </listitem>
                 </varlistentry>
