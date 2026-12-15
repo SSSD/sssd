@@ -1115,7 +1115,7 @@ json_unpack_oauth2_code(TALLOC_CTX *mem_ctx, char *json_auth_msg,
             json_object_foreach(json_mech, key, jobj){
                 if (strcmp(key, "code") == 0) {
                     oauth2_code = json_string_value(jobj);
-                    ret = EOK;
+                    ret = (oauth2_code == NULL) ? EINVAL : EOK;
                     goto done;
                 }
             }
