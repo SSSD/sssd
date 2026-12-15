@@ -1331,6 +1331,13 @@ static errno_t confdb_init_domain_fqn(struct confdb_ctx *cdb,
         fqnames_default = true;
     }
 
+    if (strcasecmp(domain->provider, "idp") == 0) {
+        DEBUG(SSSDBG_CONF_SETTINGS,
+              "IdP provider configured. Changing default for "
+              "use_fully_qualified_names to True.\n");
+        fqnames_default = true;
+    }
+
     ret = get_entry_as_bool(res->msgs[0], &domain->fqnames,
                             CONFDB_DOMAIN_FQ, fqnames_default);
     if (ret != EOK) {
@@ -1347,6 +1354,13 @@ static errno_t confdb_init_domain_fqn(struct confdb_ctx *cdb,
               "while use_fully_qualified_names was set to false).\n");
         ret = ERR_INVALID_CONFIG;
         goto done;
+    }
+
+    if (strcasecmp(domain->provider, "idp") == 0 && !domain->fqnames) {
+        DEBUG(SSSDBG_IMPORTANT_INFO,
+              "Domain [%s]: use_fully_qualified_names is disabled for the IdP "
+              "provider. Name conflicts with local users or groups may allow "
+              "privilege escalation. See sssd-idp(5).\n", domain->name);
     }
 
     ret = EOK;
