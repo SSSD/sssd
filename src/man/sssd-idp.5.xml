@@ -50,6 +50,59 @@
         </para>
     </refsect1>
 
+    <refsect1 id='fully-qualified-names'>
+        <title>FULLY QUALIFIED NAMES</title>
+        <para>
+            The IdP provider sets
+            <quote>use_fully_qualified_names</quote> to true by default.
+            Identity providers may allow regular users to create groups
+            whose names conflict with local system groups. Fully qualified
+            names keep IdP groups distinct from local groups.
+        </para>
+        <para>
+            For example, Entra ID allows regular users to create security
+            groups by default. A user could create a group named
+            <quote>wheel</quote> or <quote>libvirt</quote>, names used by
+            local system groups that may grant root access through
+            <command>sudo</command> or polkit rules. With fully qualified
+            names enabled, SSSD reports these groups as
+            <quote>wheel@entra_id</quote> or
+            <quote>libvirt@entra_id</quote> for an SSSD domain named
+            <quote>entra_id</quote>, keeping them distinct from the local
+            groups.
+        </para>
+        <para>
+            Before setting
+            <quote>use_fully_qualified_names = false</quote>,
+            administrators must verify that no IdP group names conflict
+            with local system group names and that regular users cannot
+            create groups themselves. Conflicting names may result in
+            undefined behavior. Disabling fully qualified names when
+            conflicting groups exist, or users can create such groups,
+            is a misconfiguration of SSSD.
+        </para>
+        <para>
+            For Entra ID, this includes verifying that the authorization
+            policy property
+            <quote>defaultUserRolePermissions.allowedToCreateSecurityGroups</quote>
+            is set to <quote>false</quote>. This property controls the
+            default user role; administrators must also verify that regular
+            users have no additional roles or permissions allowing them to
+            create groups. SSSD does not check this policy automatically.
+        </para>
+        <para>
+            When setting <quote>use_fully_qualified_names = false</quote>,
+            administrators should add local user names to
+            <quote>filter_users</quote> and local group names to
+            <quote>filter_groups</quote>. See
+            <citerefentry>
+                <refentrytitle>sssd.conf</refentrytitle>
+                <manvolnum>5</manvolnum>
+            </citerefentry> for details. These options filter name-based
+            lookups only.
+        </para>
+    </refsect1>
+
     <refsect1 id='configuration-options'>
         <title>CONFIGURATION OPTIONS</title>
         <para>Refer to the section <quote>DOMAIN SECTIONS</quote> of the
