@@ -7,13 +7,14 @@
 # Oğuz Ersen <oguzersen@protonmail.com>, 2021.
 # Kemal Oktay Aktoğan <oktay@e.email>, 2022, 2023, 2026.
 # Oğuz Ersen <oguz@ersen.moe>, 2024, 2025, 2026.
+# Ahmet Recep CAN <ahmetrecepcan@gmail.com>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: sssd-devel@lists.fedorahosted.org\n"
 "POT-Creation-Date: 2026-10-29 07:31+0000\n"
-"PO-Revision-Date: 2026-11-03 18:40+0000\n"
-"Last-Translator: Oğuz Ersen <oguz@ersen.moe>\n"
+"PO-Revision-Date: 2026-11-30 02:18+0000\n"
+"Last-Translator: Ahmet Recep CAN <ahmetrecepcan@gmail.com>\n"
 "Language-Team: Turkish <https://translate.fedoraproject.org/projects/sssd/"
 "sssd-master/tr/>\n"
 "Language: tr\n"
@@ -21,7 +22,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n>1);\n"
-"X-Generator: Weblate 2026.11\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #: src/config/SSSDConfig/sssdoptions.py:16
 #: src/config/SSSDConfig/sssdoptions.py:17
@@ -185,7 +186,7 @@ msgstr "Negatif önbellek zaman aşımı uzunluğu (saniye)"
 #: src/config/SSSDConfig/sssdoptions.py:57
 #, fuzzy
 msgid "UIDs or UID ranges that SSSD should explicitly ignore"
-msgstr "SSSD'nin açıkça yok sayması gereken kullanıcılar"
+msgstr "SSSD'nin açıkça yoksayması gereken UID'ler veya UID aralıkları"
 
 #: src/config/SSSDConfig/sssdoptions.py:58
 #, fuzzy
@@ -1671,28 +1672,25 @@ msgid "The object class of an subid entry in LDAP."
 msgstr "LDAP'daki bir ana bilgisayar girdisinin nesne sınıfı."
 
 #: src/config/SSSDConfig/sssdoptions.py:459
-#, fuzzy
 msgid "Subordinate user ID count attribute"
-msgstr "Sudo kuralı kullanıcı(user) özniteliği"
+msgstr "Alt kullanıcı kimliği sayısı özniteliği"
 
 #: src/config/SSSDConfig/sssdoptions.py:460
-#, fuzzy
 msgid "Subordinate group ID count attribute"
-msgstr "Sudo kuralı seçenek(option) özniteliği"
+msgstr "Alt grup kimliği sayısı özniteliği"
 
 #: src/config/SSSDConfig/sssdoptions.py:461
-#, fuzzy
 msgid "User ID range start value attribute"
-msgstr "Kullanıcı adı özniteliği"
+msgstr "Kullanıcı kimliği aralığı başlangıç değeri özniteliği"
 
 #: src/config/SSSDConfig/sssdoptions.py:462
-#, fuzzy
 msgid "Group ID range start value attribute"
-msgstr "Grup UUID özniteliği"
+msgstr "Grup kimliği aralığı başlangıç değeri özniteliği"
 
 #: src/config/SSSDConfig/sssdoptions.py:463
+#, fuzzy
 msgid "Owner of an entry"
-msgstr ""
+msgstr "Girdi sahibi"
 
 #: src/config/SSSDConfig/sssdoptions.py:465
 msgid "Base DN for group lookups"
@@ -2185,7 +2183,7 @@ msgstr "PAC bayraklarını denetleyin"
 
 #: src/providers/krb5/krb5_child.c:4277
 msgid "Set environment variable (KEY=VALUE)"
-msgstr ""
+msgstr "Ortam değişkeni ayarla (KEY=VALUE)"
 
 #: src/providers/data_provider_be.c:786
 msgid "Domain of the information provider (mandatory)"
@@ -2304,14 +2302,14 @@ msgid "Password change failed. "
 msgstr "Parola değişikliği başarısız oldu. "
 
 #: src/sss_client/pam_sss.c:2028
-#, fuzzy, c-format
+#, c-format
 msgid "Authenticate at \"%1$s\"."
-msgstr "%1$s'de kimlik doğrulaması yapın ve ENTER'a basın."
+msgstr "%1$s'de kimlik doğrulaması yapın."
 
 #: src/sss_client/pam_sss.c:2031
-#, fuzzy, c-format
+#, c-format
 msgid "Authenticate with PIN \"%1$s\" at \"%2$s\"."
-msgstr "%2$s'de %1$s PIN'i ile kimlik doğrulaması yapın ve ENTER'a basın."
+msgstr "PIN ile %2$s'de %1$s kimlik doğrulaması yapın."
 
 #: src/sss_client/pam_sss.c:2470
 msgid "Please (re)insert (different) Smartcard"
@@ -2327,7 +2325,7 @@ msgstr "Yeni parolayı tekrar giriniz: "
 
 #: src/sss_client/pam_sss.c:2890
 msgid "Press ENTER to continue."
-msgstr ""
+msgstr "Devam etmek için ENTER'a basınız."
 
 #: src/sss_client/pam_sss.c:2913 src/sss_client/pam_sss.c:2916
 msgid "First Factor: "
@@ -3015,9 +3013,8 @@ msgid "Run with high debug level to see details.\n"
 msgstr "Ayrıntıları görmek için yüksek hata ayıklama düzeyinde çalıştırın.\n"
 
 #: src/tools/sssctl/sssctl_config.c:142
-#, fuzzy
 msgid "Failed to run validators\n"
-msgstr "Doğrulayıcılar çalıştırılamadı"
+msgstr "Doğrulayıcılar çalıştırılamadı.\n"
 
 #: src/tools/sssctl/sssctl_config.c:146
 #, c-format
