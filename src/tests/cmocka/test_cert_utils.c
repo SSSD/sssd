@@ -357,6 +357,73 @@ void test_sss_cert_derb64_to_ldap_filter(void **state)
     talloc_free(filter);
 }
 
+/* Self-signed certificate with a 2048-bit RSA key and a 72-bit public
+ * exponent (0x800000000000000001), larger than OPENSSL_RSA_MAX_PUBEXP_BITS.
+ * Generated with:
+ *   openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 \
+ *       -pkeyopt rsa_keygen_pubexp:0x800000000000000001 -out k.pem
+ *   openssl req -new -x509 -key k.pem -days 36500 -outform DER \
+ *       -subj "/O=SSSD/CN=Large RSA exponent test" -out c.der
+ */
+#define TEST_CERT_LARGE_RSA_EXPONENT \
+    "MIIDKzCCAhOgAwIBAgIUdAhSCL1GQhFTPDzJ8hGZk/vzhr8wDQYJKoZIhvcNAQELBQAw" \
+    "MTENMAsGA1UECgwEU1NTRDEgMB4GA1UEAwwXTGFyZ2UgUlNBIGV4cG9uZW50IHRlc3Qw" \
+    "IBcNMjYxMjE2MTUwNzA5WhgPMjEyNjExMjIxNTA3MDlaMDExDTALBgNVBAoMBFNTU0Qx" \
+    "IDAeBgNVBAMMF0xhcmdlIFJTQSBleHBvbmVudCB0ZXN0MIIBKTANBgkqhkiG9w0BAQEF" \
+    "AAOCARYAMIIBEQKCAQEA1SNcVswJ/uEqUOcJrYDDOp+MJiscH9ZGsmTenxxG62HZNrxl" \
+    "VensiMg6qETrjYYaf+5v0ZZApuNAD+Fgs03aQlzqNARUKpA35lL25OwPE4n4x1CJ0HAY" \
+    "r2n7ZIGO3bPy5PxQcLrphE3nerddoO4MPW1uxur51iyRT1zYnO4MBWUgCxxJVGI2a0/G" \
+    "ZdVF1Crphj09O+gW8/2dGycI7WLuHF9YuQXcBaqprgC6oeJwuiNC5sOyfoHEE6AoFjms" \
+    "qK3GqrC5Y8tmCJ3bGG45sNFShUSDz1SDox0Alhq0i+JDzQZ++UikO1gke4csGhsJ0VPF" \
+    "hake4cRNMaBpTGjbpgMfaQIKAIAAAAAAAAAAAaMyMDAwHQYDVR0OBBYEFCkEPDDALyIV" \
+    "KuGwjG00UdbigJS4MA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggEBACkj" \
+    "HotljELswrdW5oYNRXKxSOPSTFXyEIiRmvXDYKgPh4E0OwGbTpuIXvdYSIG7DBtyufA9" \
+    "oAebDgWoVBR+dTTayYfw2JMzL8VMcYKZ7gx0B5OM7OzN1se802BztI3XNBIVxQD8XkNC" \
+    "zI8S+SsCC35nuyRtfjnp+05gScttaT8Uc6YXKjCDyOnYl+ePOTTuZ+0soy7y/CxKMKY5" \
+    "gGzfsI77yvMOSJHMbp5Cbs3TK/Cn/OvnQ/yom6uVLMkPaXbelVVwVSJQS/aG6qefJome" \
+    "swmXsqj8W1vP0Di1oAEDbr9EmHxSnEXy0MX3+mAHqEVIXRXcT55Va00hgMeo1DEoZwo="
+
+/* Generated from the same key with:
+ *   openssl pkey -in k.pem -pubout | ssh-keygen -i -m PKCS8 -f /dev/stdin
+ */
+#define TEST_CERT_LARGE_RSA_EXPONENT_SSH_KEY \
+    "AAAAB3NzaC1yc2EAAAAKAIAAAAAAAAAAAQAAAQEA1SNcVswJ/uEqUOcJrYDDOp+MJisc" \
+    "H9ZGsmTenxxG62HZNrxlVensiMg6qETrjYYaf+5v0ZZApuNAD+Fgs03aQlzqNARUKpA3" \
+    "5lL25OwPE4n4x1CJ0HAYr2n7ZIGO3bPy5PxQcLrphE3nerddoO4MPW1uxur51iyRT1zY" \
+    "nO4MBWUgCxxJVGI2a0/GZdVF1Crphj09O+gW8/2dGycI7WLuHF9YuQXcBaqprgC6oeJw" \
+    "uiNC5sOyfoHEE6AoFjmsqK3GqrC5Y8tmCJ3bGG45sNFShUSDz1SDox0Alhq0i+JDzQZ+" \
+    "+UikO1gke4csGhsJ0VPFhake4cRNMaBpTGjbpgMfaQ=="
+
+void test_get_ssh_key_from_cert_large_rsa_exponent(void **state)
+{
+    int ret;
+    struct test_state *ts = talloc_get_type_abort(*state, struct test_state);
+    uint8_t *der;
+    size_t der_size;
+    uint8_t *key;
+    size_t key_size;
+    uint8_t *exp_key;
+    size_t exp_key_size;
+
+    assert_non_null(ts);
+
+    der = sss_base64_decode(ts, TEST_CERT_LARGE_RSA_EXPONENT, &der_size);
+    assert_non_null(der);
+
+    ret = get_ssh_key_from_cert(ts, der, der_size, &key, &key_size);
+    assert_int_equal(ret, EOK);
+
+    exp_key = sss_base64_decode(ts, TEST_CERT_LARGE_RSA_EXPONENT_SSH_KEY,
+                                &exp_key_size);
+    assert_non_null(exp_key);
+    assert_int_equal(key_size, exp_key_size);
+    assert_memory_equal(key, exp_key, exp_key_size);
+
+    talloc_free(der);
+    talloc_free(key);
+    talloc_free(exp_key);
+}
+
 void test_pss_cert_to_ssh_key_done(struct tevent_req *req)
 {
     int ret;
@@ -899,6 +966,8 @@ int main(int argc, const char *argv[])
         cmocka_unit_test_setup_teardown(test_bin_to_ldap_filter_value,
                                         setup, teardown),
         cmocka_unit_test_setup_teardown(test_sss_cert_derb64_to_ldap_filter,
+                                        setup, teardown),
+        cmocka_unit_test_setup_teardown(test_get_ssh_key_from_cert_large_rsa_exponent,
                                         setup, teardown),
 #ifdef HAVE_TEST_CA
         cmocka_unit_test_setup_teardown(test_cert_to_ssh_key_send,
