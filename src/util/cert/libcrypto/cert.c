@@ -456,23 +456,38 @@ static errno_t rsa_pub_key_to_ssh(TALLOC_CTX *mem_ctx, EVP_PKEY *cert_pub_key,
     BIGNUM *n = NULL;
     BIGNUM *e = NULL;
     int modulus_len;
-    unsigned char modulus[OPENSSL_RSA_MAX_MODULUS_BITS/8];
     int exponent_len;
-    unsigned char exponent[OPENSSL_RSA_MAX_PUBEXP_BITS/8];
+    bool exponent_pad;
 
     ret = sss_rsa_get_key(cert_pub_key, &n, &e);
     if (ret != EOK) {
         goto done;
     }
 
-    modulus_len = BN_bn2bin(n, modulus);
-    exponent_len = BN_bn2bin(e, exponent);
+    if (BN_is_zero(n) || BN_is_negative(n)
+            || BN_is_zero(e) || BN_is_negative(e)) {
+        DEBUG(SSSDBG_OP_FAILURE, "Invalid RSA public key parameters.\n");
+        ret = EINVAL;
+        goto done;
+    }
+
+    if (BN_num_bits(n) > OPENSSL_RSA_MAX_MODULUS_BITS) {
+        DEBUG(SSSDBG_OP_FAILURE, "RSA modulus too large [%d] bits.\n",
+              BN_num_bits(n));
+        ret = EINVAL;
+        goto done;
+    }
+
+    modulus_len = BN_num_bytes(n);
+    exponent_len = BN_num_bytes(e);
+    /* A leading 00 is needed if the most significant bit is set */
+    exponent_pad = (BN_num_bits(e) % 8 == 0);
 
     size = SSH_RSA_HEADER_LEN + 3 * sizeof(uint32_t)
                 + modulus_len
                 + exponent_len
                 + 1; /* see comment about missing 00 below */
-    if (exponent[0] & 0x80)
+    if (exponent_pad)
       size++;
 
     buf = talloc_size(mem_ctx, size);
@@ -486,13 +501,18 @@ static errno_t rsa_pub_key_to_ssh(TALLOC_CTX *mem_ctx, EVP_PKEY *cert_pub_key,
 
     SAFEALIGN_SET_UINT32(buf, htobe32(SSH_RSA_HEADER_LEN), &c);
     safealign_memcpy(&buf[c], SSH_RSA_HEADER, SSH_RSA_HEADER_LEN, &c);
-    if (exponent[0] & 0x80){
+    if (exponent_pad) {
       SAFEALIGN_SET_UINT32(&buf[c], htobe32(exponent_len+1), &c);
       SAFEALIGN_SETMEM_VALUE(&buf[c], '\0', unsigned char, &c);
     } else {
       SAFEALIGN_SET_UINT32(&buf[c], htobe32(exponent_len), &c);
     }
-    safealign_memcpy(&buf[c], exponent, exponent_len, &c);
+    if (BN_bn2bin(e, &buf[c]) != exponent_len) {
+        DEBUG(SSSDBG_OP_FAILURE, "BN_bn2bin failed for exponent.\n");
+        ret = EINVAL;
+        goto done;
+    }
+    c += exponent_len;
 
     /* Adding missing 00 which AFAIK is added to make sure
      * the bigint is handled as positive number */
@@ -500,7 +520,12 @@ static errno_t rsa_pub_key_to_ssh(TALLOC_CTX *mem_ctx, EVP_PKEY *cert_pub_key,
      */
     SAFEALIGN_SET_UINT32(&buf[c], htobe32(modulus_len + 1), &c);
     SAFEALIGN_SETMEM_VALUE(&buf[c], '\0', unsigned char, &c);
-    safealign_memcpy(&buf[c], modulus, modulus_len, &c);
+    if (BN_bn2bin(n, &buf[c]) != modulus_len) {
+        DEBUG(SSSDBG_OP_FAILURE, "BN_bn2bin failed for modulus.\n");
+        ret = EINVAL;
+        goto done;
+    }
+    c += modulus_len;
 
     *key_blob = buf;
     *key_size = size;
