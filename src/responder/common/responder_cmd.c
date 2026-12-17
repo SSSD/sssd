@@ -123,24 +123,31 @@ int sss_cmd_get_version(struct cli_ctx *cctx)
         cli_protocol_version = register_cli_protocol_version();
     }
 
-    if (cli_protocol_version != NULL) {
-        pctx->cli_protocol_version = &cli_protocol_version[0];
+    if (cli_protocol_version == NULL) {
+        DEBUG(SSSDBG_OP_FAILURE, "Responder did not define any protocol\n");
+        return EINVAL;
+    }
 
-        sss_packet_get_body(pctx->creq->in, &req_body, &req_blen);
-        if (req_blen == sizeof(uint32_t)) {
-            memcpy(&client_version, req_body, sizeof(uint32_t));
-            DEBUG(SSSDBG_FUNC_DATA,
-                  "Received client version [%d].\n", client_version);
+    sss_packet_get_body(pctx->creq->in, &req_body, &req_blen);
+    if (req_blen != sizeof(uint32_t)) {
+        DEBUG(SSSDBG_OP_FAILURE, "Invalid protocol version message\n");
+        return EINVAL;
+    }
 
-            i=0;
-            while(cli_protocol_version[i].version>0) {
-                if (cli_protocol_version[i].version == client_version) {
-                    pctx->cli_protocol_version = &cli_protocol_version[i];
-                    break;
-                }
-                i++;
-            }
+    memcpy(&client_version, req_body, sizeof(uint32_t));
+    DEBUG(SSSDBG_FUNC_DATA, "Received client version [%d].\n", client_version);
+
+    for (i = 0; cli_protocol_version[i].version != 0; i++) {
+        if (cli_protocol_version[i].version == client_version) {
+            pctx->cli_protocol_version = &cli_protocol_version[i];
+            break;
         }
+    }
+
+    if (pctx->cli_protocol_version == NULL) {
+        DEBUG(SSSDBG_OP_FAILURE, "Invalid protocol version submitted: %d\n",
+              client_version);
+        return EINVAL;
     }
 
     /* create response packet */
@@ -152,8 +159,7 @@ int sss_cmd_get_version(struct cli_ctx *cctx)
     }
     sss_packet_get_body(pctx->creq->out, &body, &blen);
 
-    protocol_version = (pctx->cli_protocol_version != NULL)
-                       ? pctx->cli_protocol_version->version : 0;
+    protocol_version = pctx->cli_protocol_version->version;
 
     SAFEALIGN_COPY_UINT32(body, &protocol_version, NULL);
     DEBUG(SSSDBG_FUNC_DATA, "Offered version [%d].\n", protocol_version);
