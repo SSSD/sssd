@@ -605,11 +605,11 @@ ifp_user_get_groups_recv(TALLOC_CTX *mem_ctx,
 
 struct cli_protocol_version *register_cli_protocol_version(void)
 {
-    static struct cli_protocol_version ssh_cli_protocol_version[] = {
+    static struct cli_protocol_version ifp_cli_protocol_version[] = {
         {0, NULL, NULL}
     };
 
-    return ssh_cli_protocol_version;
+    return ifp_cli_protocol_version;
 }
 
 errno_t
