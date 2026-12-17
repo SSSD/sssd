@@ -61,6 +61,8 @@ struct spwd {
 #include "providers/ldap/sdap_async.h"
 #include "providers/ldap/sdap_async_private.h"
 #include "providers/ldap/ldap_auth.h"
+#include "providers/failover/failover_transaction.h"
+#include "providers/failover/ldap/failover_ldap.h"
 
 
 #define LDAP_PWEXPIRE_WARNING_TIME 0
@@ -423,6 +425,106 @@ shadow_fail:
         return ret;
 }
 
+/* auth operation executed by auth and chpass handlers */
+struct auth_state {
+    struct tevent_context *ev;
+    struct sdap_auth_ctx *ctx;
+    struct sss_failover_ctx *fctx;
+    struct sss_failover_ldap_connection *conn;
+    bool use_tls;
+    bool skip_conn_auth;
+    struct sss_auth_token *authtok;
+    const char *username;
+    char *dn;
+    enum pwexpire pw_expire_type;
+    void *pw_expire_data;
+};
+
+static void auth_done(struct tevent_req *subreq);
+static errno_t auth_connect_done(struct tevent_req *req);
+static void auth_get_dn_done(struct tevent_req *subreq);
+static void auth_do_bind(struct tevent_req *req);
+static void auth_bind_user_done(struct tevent_req *subreq);
+
+struct tevent_req *auth_send(TALLOC_CTX *mem_ctx,
+                             struct tevent_context *ev,
+                             struct sdap_auth_ctx *auth_ctx,
+                             struct sss_failover_ctx *fctx,
+                             struct sss_auth_token *authtok,
+                             char *dn,
+                             bool use_tls,
+                             bool skip_conn_auth)
+{
+    struct auth_state *state;
+    struct tevent_req *req;
+    errno_t ret;
+    bool reuse;
+
+    req = tevent_req_create(mem_ctx, &state,
+                            struct auth_state);
+    if (req == NULL) {
+        DEBUG(SSSDBG_CRIT_FAILURE, "tevent_req_create() failed\n");
+        return NULL;
+    }
+
+    state->ev = ev;
+    state->ctx = auth_ctx;
+    state->fctx = fctx;
+    state->authtok = authtok;
+    state->dn = dn;
+    state->use_tls = use_tls;
+    state->skip_conn_auth = skip_conn_auth;
+
+    reuse = true;
+
+    if (be_is_offline(auth_ctx->be)) {
+        reuse = false;
+    }
+
+    ret = sss_failover_transaction_ex_send(
+         state, state->ev, state->fctx, req, auth_done, reuse,
+         !state->skip_conn_auth, true,
+         state->use_tls ? SSS_FAILOVER_TRANSACTION_TLS_ON
+                        : SSS_FAILOVER_TRANSACTION_TLS_OFF);
+
+    if (ret != EOK) {
+        goto done;
+    }
+
+    return req;
+
+done:
+    tevent_req_error(req, ret);
+    tevent_req_post(req, ev);
+
+    return req;
+}
+
+static void auth_done(struct tevent_req *subreq)
+{
+    struct auth_state *state;
+    struct tevent_req *req;
+    errno_t ret;
+
+    req = tevent_req_callback_data(subreq, struct tevent_req);
+    state = tevent_req_data(req, struct auth_state);
+
+    state->conn = sss_failover_transaction_connected_recv(state, subreq,
+                        struct sss_failover_ldap_connection);
+    talloc_zfree(subreq);
+
+    ret = auth_connect_done(req);
+    if (ret != EOK) {
+        DEBUG(SSSDBG_TRACE_FUNC, "auth_connect_done returned error: [%s]\n",
+                                 sss_strerror(ret));
+        tevent_req_error(req, ret);
+        return;
+    }
+
+    tevent_req_done(req);
+}
+
+
 /* ==Get-User-DN========================================================== */
 struct get_user_dn_state {
     char *username;
@@ -571,13 +673,13 @@ static int get_user_dn_recv(TALLOC_CTX *mem_ctx, struct tevent_req *req,
 }
 
 int get_user_dn(TALLOC_CTX *memctx,
-                       struct sss_domain_info *domain,
-                       enum sdap_access_type access_type,
-                       struct sdap_options *opts,
-                       const char *username,
-                       char **user_dn,
-                       enum pwexpire *user_pw_expire_type,
-                       void **user_pw_expire_data)
+                struct sss_domain_info *domain,
+                enum sdap_access_type access_type,
+                struct sdap_options *opts,
+                const char *username,
+                char **user_dn,
+                enum pwexpire *user_pw_expire_type,
+                void **user_pw_expire_data)
 {
     TALLOC_CTX *tmpctx;
     enum pwexpire pw_expire_type = PWEXPIRE_NONE;
@@ -671,41 +773,24 @@ done:
     return ret;
 }
 
-/* ==Authenticate-User==================================================== */
-
-struct auth_state {
-    struct tevent_context *ev;
-    struct sdap_auth_ctx *ctx;
-    const char *username;
-    struct sss_auth_token *authtok;
-    struct sdap_service *sdap_service;
-
-    struct sdap_handle *sh;
-
-    char *dn;
+static errno_t auth_setup(TALLOC_CTX *mem_ctx,
+                          struct tevent_context *ev,
+                          struct sdap_auth_ctx *ctx,
+                          const char *username,
+                          struct sss_auth_token *authtok,
+                          bool *_use_tls,
+                          bool *_skip_conn_auth,
+                          char **_dn,
+                          enum pwexpire *_pw_expire_type,
+                          void **_pw_expire_data)
+{
+    bool use_tls;
+    bool skip_conn_auth = false;
     enum pwexpire pw_expire_type;
     void *pw_expire_data;
-};
-
-static struct tevent_req *auth_connect_send(struct tevent_req *req);
-static void auth_get_dn_done(struct tevent_req *subreq);
-static void auth_do_bind(struct tevent_req *req);
-static void auth_connect_done(struct tevent_req *subreq);
-static void auth_bind_user_done(struct tevent_req *subreq);
-
-static struct tevent_req *auth_send(TALLOC_CTX *memctx,
-                                    struct tevent_context *ev,
-                                    struct sdap_auth_ctx *ctx,
-                                    const char *username,
-                                    struct sss_auth_token *authtok,
-                                    bool try_chpass_service)
-{
-    struct tevent_req *req;
-    struct auth_state *state;
+    const char *sasl_mech;
+    char *dn;
     errno_t ret;
-
-    req = tevent_req_create(memctx, &state, struct auth_state);
-    if (!req) return NULL;
 
     /* The token must be a password token */
     if (sss_authtok_get_type(authtok) != SSS_AUTHTOK_TYPE_PASSWORD &&
@@ -717,66 +802,33 @@ static struct tevent_req *auth_send(TALLOC_CTX *memctx,
         } else {
             ret = ERR_AUTH_FAILED;
         }
-        goto fail;
+        goto done;
     }
 
-    state->ev = ev;
-    state->ctx = ctx;
-    state->username = username;
-    state->authtok = authtok;
-    if (try_chpass_service && ctx->chpass_service != NULL &&
-        ctx->chpass_service->name != NULL) {
-        state->sdap_service = ctx->chpass_service;
-    } else {
-        state->sdap_service = ctx->service;
-    }
-
-    ret = get_user_dn(state, state->ctx->be->domain, SDAP_TYPE_LDAP,
-                      state->ctx->opts, state->username, &state->dn,
-                      &state->pw_expire_type, &state->pw_expire_data);
+    ret = get_user_dn(mem_ctx, ctx->be->domain, SDAP_TYPE_LDAP,
+                      ctx->opts, username, &dn,
+                      &pw_expire_type, &pw_expire_data);
     if (ret == EAGAIN) {
         DEBUG(SSSDBG_TRACE_FUNC,
-              "Need to look up the DN of %s later\n", state->username);
+              "Need to look up the DN of %s later\n", username);
     } else if (ret != EOK) {
         DEBUG(SSSDBG_OP_FAILURE,
               "Cannot get user DN [%d]: %s\n", ret, sss_strerror(ret));
-        goto fail;
+        goto done;
     }
-
-    if (auth_connect_send(req) == NULL) {
-        ret = ENOMEM;
-        goto fail;
-    }
-
-    return req;
-
-fail:
-    tevent_req_error(req, ret);
-    tevent_req_post(req, ev);
-    return req;
-}
-
-static struct tevent_req *auth_connect_send(struct tevent_req *req)
-{
-    struct tevent_req *subreq;
-    struct auth_state *state = tevent_req_data(req,
-                                               struct auth_state);
-    bool use_tls;
-    bool skip_conn_auth = false;
-    const char *sasl_mech;
 
     /* Check for undocumented debugging feature to disable TLS
      * for authentication. This should never be used in production
      * for obvious reasons.
      */
-    use_tls = !dp_opt_get_bool(state->ctx->opts->basic, SDAP_DISABLE_AUTH_TLS);
+    use_tls = !dp_opt_get_bool(ctx->opts->basic, SDAP_DISABLE_AUTH_TLS);
     if (!use_tls) {
         sss_log(SSS_LOG_ALERT, "LDAP authentication being performed over "
                                "insecure connection. This should be done "
                                "for debugging purposes only.");
     }
 
-    if (state->dn != NULL) {
+    if (dn != NULL) {
         /* In case the user's DN is known, the connection will only be used
          * to bind as the user to perform the authentication. In that case,
          * we don't need to authenticate the connection, because we're not
@@ -790,7 +842,7 @@ static struct tevent_req *auth_connect_send(struct tevent_req *req)
     }
 
     if (skip_conn_auth == false) {
-        sasl_mech = dp_opt_get_string(state->ctx->opts->basic,
+        sasl_mech = dp_opt_get_string(ctx->opts->basic,
                                       SDAP_SASL_MECH);
         if (sasl_mech && sdap_sasl_mech_needs_kinit(sasl_mech)) {
             /* Don't force TLS on if we're told to use GSSAPI or GSS-SPNEGO */
@@ -798,26 +850,13 @@ static struct tevent_req *auth_connect_send(struct tevent_req *req)
         }
     }
 
-    if (ldap_is_ldapi_url(state->sdap_service->uri)) {
-        /* Don't force TLS on if we're a unix domain socket */
-        use_tls = false;
-    }
-
-    subreq = sdap_cli_resolve_and_connect_send(state, state->ev,
-                                               state->ctx->opts,
-                                               state->ctx->be,
-                                               state->sdap_service, false,
-                                               use_tls ? CON_TLS_ON : CON_TLS_OFF,
-                                               skip_conn_auth);
-
-    if (subreq == NULL) {
-        tevent_req_error(req, ENOMEM);
-        return NULL;
-    }
-
-    tevent_req_set_callback(subreq, auth_connect_done, req);
-
-    return subreq;
+    *_use_tls = use_tls;
+    *_skip_conn_auth = skip_conn_auth;
+    *_dn = talloc_steal(mem_ctx, dn);
+    *_pw_expire_data = talloc_steal(mem_ctx, pw_expire_data);
+    *_pw_expire_type = pw_expire_type;
+done:
+    return ret;
 }
 
 static bool check_encryption_used(LDAP *ldap)
@@ -849,60 +888,36 @@ static bool check_encryption_used(LDAP *ldap)
     return true;
 }
 
-static void auth_connect_done(struct tevent_req *subreq)
+static errno_t auth_connect_done(struct tevent_req *req)
 {
-    struct tevent_req *req = tevent_req_callback_data(subreq,
-                                                      struct tevent_req);
     struct auth_state *state = tevent_req_data(req,
-                                                    struct auth_state);
-    int ret;
+                                               struct auth_state);
+    struct tevent_req *subreq;
 
-    ret = sdap_cli_resolve_and_connect_recv(subreq, state, NULL, &state->sh,
-                                            NULL);
-    talloc_zfree(subreq);
-    if (ret != EOK) {
-        /* As sdap_cli_resolve_and_connect_recv() returns ERR_SERVER_FAILURE
-         * in case all the servers are down and we have to go offline, let's treat it
-         * accordingly here and allow the PAM responder to switch to offline
-         * authentication.
-         *
-         */
-        if (ret == ERR_SERVER_FAILURE) {
-            tevent_req_error(req, ERR_SERVER_FAILURE);
-        } else {
-            if (auth_connect_send(req) == NULL) {
-                tevent_req_error(req, ENOMEM);
-            }
-        }
-        return;
-    }
-
-    if (!ldap_is_ldapi_url(state->sdap_service->uri) &&
-            !check_encryption_used(state->sh->ldap) &&
+    if (!ldap_is_ldapi_url(state->conn->uri) &&
+            !check_encryption_used(state->conn->sh->ldap) &&
             !dp_opt_get_bool(state->ctx->opts->basic, SDAP_DISABLE_AUTH_TLS)) {
         DEBUG(SSSDBG_CRIT_FAILURE, "Aborting the authentication request.\n");
         sss_log(SSS_LOG_CRIT, "Aborting the authentication request.\n");
-        tevent_req_error(req, ERR_AUTH_FAILED);
-        return;
+        return ERR_AUTH_FAILED;
     }
 
     if (state->dn == NULL) {
         /* The cached user entry was missing the bind DN. Need to look
          * it up based on user name in order to perform the bind */
         subreq = get_user_dn_send(req, state->ev, state->ctx->be->domain,
-                                  state->sh, state->ctx->opts, state->username);
+                                  state->conn->sh, state->ctx->opts, state->username);
         if (subreq == NULL) {
-            tevent_req_error(req, ENOMEM);
-            return;
+            return ENOMEM;
         }
         tevent_req_set_callback(subreq, auth_get_dn_done, req);
-        return;
     }
 
     /* All required user data was pre-cached during an identity lookup.
      * We can proceed with the bind */
     auth_do_bind(req);
-    return;
+
+    return EOK;
 }
 
 static void auth_get_dn_done(struct tevent_req *subreq)
@@ -932,7 +947,7 @@ static void auth_do_bind(struct tevent_req *req)
                                        SDAP_USE_PPOLICY);
     int timeout = dp_opt_get_int(state->ctx->opts->basic, SDAP_OPT_TIMEOUT);
 
-    subreq = sdap_auth_send(state, state->ev, state->sh,
+    subreq = sdap_auth_send(state, state->ev, state->conn->sh,
                             NULL, NULL, state->dn,
                             state->authtok,
                             timeout, use_ppolicy,
@@ -950,7 +965,7 @@ static void auth_bind_user_done(struct tevent_req *subreq)
     struct tevent_req *req = tevent_req_callback_data(subreq,
                                                       struct tevent_req);
     struct auth_state *state = tevent_req_data(req,
-                                                    struct auth_state);
+                                               struct auth_state);
     int ret;
     struct sdap_ppolicy_data *ppolicy = NULL;
 
@@ -966,9 +981,7 @@ static void auth_bind_user_done(struct tevent_req *subreq)
     case EOK:
         break;
     case ERR_SERVER_FAILURE:
-        if (auth_connect_send(req) == NULL) {
-            tevent_req_error(req, ENOMEM);
-        }
+        tevent_req_error(req, ERR_SERVER_FAILURE);
         return;
     default:
         tevent_req_error(req, ret);
@@ -979,15 +992,10 @@ static void auth_bind_user_done(struct tevent_req *subreq)
 }
 
 static errno_t auth_recv(struct tevent_req *req, TALLOC_CTX *memctx,
-                         struct sdap_handle **sh, char **dn,
+                         char **dn,
                          enum pwexpire *pw_expire_type, void **pw_expire_data)
 {
     struct auth_state *state = tevent_req_data(req, struct auth_state);
-
-    if (sh != NULL) {
-        *sh = talloc_steal(memctx, state->sh);
-        if (*sh == NULL) return ENOMEM;
-    }
 
     if (dn != NULL) {
         *dn = talloc_steal(memctx, state->dn);
@@ -1008,7 +1016,14 @@ static errno_t auth_recv(struct tevent_req *req, TALLOC_CTX *memctx,
 struct sdap_pam_auth_handler_state {
     struct pam_data *pd;
     struct be_ctx *be_ctx;
+    struct tevent_context *ev;
     struct sdap_auth_ctx *auth_ctx;
+    char *dn;
+    bool use_tls;
+    bool skip_conn_auth;
+    enum pwexpire pw_expire_type;
+    void *pw_expire_data;
+    bool expire_set;
 };
 
 static void sdap_pam_auth_handler_done(struct tevent_req *subreq);
@@ -1022,6 +1037,7 @@ sdap_pam_auth_handler_send(TALLOC_CTX *mem_ctx,
     struct sdap_pam_auth_handler_state *state;
     struct tevent_req *subreq;
     struct tevent_req *req;
+    errno_t ret;
 
     req = tevent_req_create(mem_ctx, &state,
                             struct sdap_pam_auth_handler_state);
@@ -1031,24 +1047,33 @@ sdap_pam_auth_handler_send(TALLOC_CTX *mem_ctx,
     }
 
     state->pd = pd;
+    state->ev = auth_ctx->fctx->ev;
     state->be_ctx = params->be_ctx;
     state->auth_ctx = auth_ctx;
     pd->pam_status = PAM_SYSTEM_ERR;
+    state->expire_set = false;
 
     switch (pd->cmd) {
     case SSS_PAM_AUTHENTICATE:
-        subreq = auth_send(state, params->ev, auth_ctx,
-                           pd->user, pd->authtok, false);
-        if (subreq == NULL) {
-            pd->pam_status = PAM_SYSTEM_ERR;
-            goto immediately;
+    case SSS_PAM_CHAUTHTOK_PRELIM:
+        ret = auth_setup(state, params->ev, auth_ctx,
+                         pd->user, pd->authtok,
+                         &state->use_tls, &state->skip_conn_auth,
+                         &state->dn, &state->pw_expire_type,
+                         &state->pw_expire_data);
+        if (ret != EOK) {
+            DEBUG(SSSDBG_CRIT_FAILURE, "auth_setup() failed [%s]\n",
+                                        sss_strerror(ret));
         }
 
-        tevent_req_set_callback(subreq, sdap_pam_auth_handler_done, req);
-        break;
-    case SSS_PAM_CHAUTHTOK_PRELIM:
-        subreq = auth_send(state, params->ev, auth_ctx,
-                           pd->user, pd->authtok, true);
+        if (state->pw_expire_type != PWEXPIRE_NONE) {
+            state->expire_set = true;
+        }
+
+        subreq = auth_send(state, state->ev, state->auth_ctx,
+                           state->auth_ctx->fctx, pd->authtok,
+                           state->dn,
+                           state->skip_conn_auth, state->use_tls);
         if (subreq == NULL) {
             pd->pam_status = PAM_SYSTEM_ERR;
             goto immediately;
@@ -1085,20 +1110,25 @@ static void sdap_pam_auth_handler_done(struct tevent_req *subreq)
 {
     struct sdap_pam_auth_handler_state *state;
     struct tevent_req *req;
-    enum pwexpire pw_expire_type;
-    void *pw_expire_data;
     const char *password;
+    enum pwexpire pwexpire_type;
+    void *pwexpire_data;
     errno_t ret;
 
     req = tevent_req_callback_data(subreq, struct tevent_req);
     state = tevent_req_data(req, struct sdap_pam_auth_handler_state);
 
-    ret = auth_recv(subreq, state, NULL, NULL,
-                    &pw_expire_type, &pw_expire_data);
+    ret = auth_recv(subreq, state, NULL, &pwexpire_type, &pwexpire_data);
     talloc_free(subreq);
 
+    /* Dont overwrite expire data if already set in auth_setup() */
+    if (!state->expire_set) {
+        state->pw_expire_type = pwexpire_type;
+        state->pw_expire_data = pwexpire_data;
+    }
+
     if (ret == EOK) {
-        ret = check_pwexpire_policy(pw_expire_type, pw_expire_data, state->pd,
+        ret = check_pwexpire_policy(state->pw_expire_type, state->pw_expire_data, state->pd,
                                 state->be_ctx->domain->pwd_expiration_warning,
                                 state->auth_ctx->opts);
         if (ret == EINVAL) {
@@ -1119,6 +1149,8 @@ static void sdap_pam_auth_handler_done(struct tevent_req *subreq)
         state->pd->pam_status = PAM_AUTH_ERR;
         break;
     case ERR_SERVER_FAILURE:
+    case ERR_NO_MORE_SERVERS:
+    case ERR_OFFLINE:
         state->pd->pam_status = PAM_AUTHINFO_UNAVAIL;
         be_mark_offline(state->be_ctx);
         break;
@@ -1179,8 +1211,11 @@ sdap_pam_auth_handler_recv(TALLOC_CTX *mem_ctx,
 }
 
 struct sdap_pam_change_password_state {
+    struct tevent_context *ev;
     enum pwmodify_mode mode;
+    bool use_ppolicy;
     char *user_error_message;
+    bool expire_set;
 };
 
 static void sdap_pam_change_password_done(struct tevent_req *subreq);
@@ -1196,11 +1231,11 @@ sdap_pam_change_password_send(TALLOC_CTX *mem_ctx,
     struct sdap_pam_change_password_state *state;
     struct tevent_req *subreq;
     struct tevent_req *req;
+    errno_t ret;
     const char *password;
     const char *new_password;
     char *pwd_attr;
     int timeout;
-    errno_t ret;
     bool use_ppolicy;
 
     pwd_attr = opts->user_map[SDAP_AT_USER_PWD].name;
@@ -1226,7 +1261,7 @@ sdap_pam_change_password_send(TALLOC_CTX *mem_ctx,
 
     timeout = dp_opt_get_int(opts->basic, SDAP_OPT_TIMEOUT);
 
-    switch (opts->pwmodify_mode) {
+    switch (state->mode) {
     case SDAP_PWMODIFY_EXOP:
     case SDAP_PWMODIFY_EXOP_FORCE:
         use_ppolicy = dp_opt_get_bool(opts->basic, SDAP_USE_PPOLICY);
@@ -1317,19 +1352,32 @@ struct sdap_pam_chpass_handler_state {
     struct be_ctx *be_ctx;
     struct tevent_context *ev;
     struct sdap_auth_ctx *auth_ctx;
+    struct sss_failover_ctx *fctx;
+    struct sss_failover_ldap_connection *conn;
     struct pam_data *pd;
     struct sdap_handle *sh;
-    char *dn;
     enum pwexpire pw_expire_type;
+    void *pw_expire_data;
+    bool use_tls;
+    bool skip_conn_auth;
+    const char *username;
+    char *dn;
+    bool expire_set;
 };
 
+struct tevent_req *pam_chpass_handler_change_send(TALLOC_CTX *mem_ctx,
+                                     struct tevent_context *ev,
+                                     struct tevent_req *req,
+                                     struct sdap_auth_ctx *auth_ctx,
+                                     struct sss_failover_ctx *fctx,
+                                     struct be_ctx *be_ctx,
+                                     struct pam_data *pd,
+                                     char *dn,
+                                     enum pwexpire pw_expire_type,
+                                     bool skip_conn_auth,
+                                     bool use_tls);
+static void pam_chpass_handler_change_done(struct tevent_req *subreq);
 static void sdap_pam_chpass_handler_auth_done(struct tevent_req *subreq);
-static int
-sdap_pam_chpass_handler_change_step(struct sdap_pam_chpass_handler_state *state,
-                                    struct tevent_req *req,
-                                    enum pwexpire pw_expire_type);
-static void sdap_pam_chpass_handler_chpass_done(struct tevent_req *subreq);
-static void sdap_pam_chpass_handler_last_done(struct tevent_req *subreq);
 
 struct tevent_req *
 sdap_pam_chpass_handler_send(TALLOC_CTX *mem_ctx,
@@ -1340,6 +1388,7 @@ sdap_pam_chpass_handler_send(TALLOC_CTX *mem_ctx,
     struct sdap_pam_chpass_handler_state *state;
     struct tevent_req *subreq;
     struct tevent_req *req;
+    errno_t ret;
 
     req = tevent_req_create(mem_ctx, &state,
                             struct sdap_pam_chpass_handler_state);
@@ -1351,6 +1400,7 @@ sdap_pam_chpass_handler_send(TALLOC_CTX *mem_ctx,
     state->pd = pd;
     state->be_ctx = params->be_ctx;
     state->auth_ctx = auth_ctx;
+    state->fctx = auth_ctx->fctx;
     state->ev = params->ev;
 
     if (be_is_offline(state->be_ctx)) {
@@ -1376,11 +1426,25 @@ sdap_pam_chpass_handler_send(TALLOC_CTX *mem_ctx,
               "chpass target was called by wrong pam command.\n");
         goto immediately;
     }
+    ret = auth_setup(state, state->ev, auth_ctx,
+                     pd->user, pd->authtok,
+                     &state->use_tls, &state->skip_conn_auth,
+                     &state->dn, &state->pw_expire_type,
+                     &state->pw_expire_data);
+    if (ret != EOK) {
+        DEBUG(SSSDBG_CRIT_FAILURE, "auth_setup() failed [%s]\n",
+                                    sss_strerror(ret));
+    }
 
-    subreq = auth_send(state, params->ev, auth_ctx,
-                       pd->user, pd->authtok, true);
+    if (state->pw_expire_type != PWEXPIRE_NONE) {
+        state->expire_set = true;
+    }
+
+    subreq = auth_send(state, state->ev, state->auth_ctx,
+                       state->fctx, pd->authtok, state->dn,
+                       state->skip_conn_auth, state->use_tls);
     if (subreq == NULL) {
-        pd->pam_status = PAM_SYSTEM_ERR;
+        ret = ENOMEM;
         goto immediately;
     }
 
@@ -1420,17 +1484,23 @@ static void sdap_pam_chpass_handler_auth_done(struct tevent_req *subreq)
 {
     struct sdap_pam_chpass_handler_state *state;
     struct tevent_req *req;
-    void *pw_expire_data;
     size_t msg_len;
+    enum pwexpire pwexpire_type;
+    void *pwexpire_data;
     uint8_t *msg;
     errno_t ret;
 
     req = tevent_req_callback_data(subreq, struct tevent_req);
     state = tevent_req_data(req, struct sdap_pam_chpass_handler_state);
 
-    ret = auth_recv(subreq, state, &state->sh, &state->dn,
-                    &state->pw_expire_type, &pw_expire_data);
+    ret = auth_recv(subreq, state, &state->dn, &pwexpire_type, &pwexpire_data);
     talloc_free(subreq);
+
+    /* Dont overwrite expire data if already set in auth_setup() */
+    if (!state->expire_set) {
+        state->pw_expire_type = pwexpire_type;
+        state->pw_expire_data = pwexpire_data;
+    }
 
     if ((ret == EOK || ret == ERR_PASSWORD_EXPIRED) &&
         state->pd->cmd == SSS_PAM_CHAUTHTOK_PRELIM) {
@@ -1443,10 +1513,10 @@ static void sdap_pam_chpass_handler_auth_done(struct tevent_req *subreq)
     if (ret == EOK) {
         switch (state->pw_expire_type) {
         case PWEXPIRE_SHADOW:
-            ret = check_pwexpire_shadow(pw_expire_data, time(NULL), NULL);
+            ret = check_pwexpire_shadow(state->pw_expire_data, time(NULL), NULL);
             break;
         case PWEXPIRE_KERBEROS:
-            ret = check_pwexpire_kerberos(pw_expire_data, time(NULL), NULL,
+            ret = check_pwexpire_kerberos(state->pw_expire_data, time(NULL), NULL,
                               state->be_ctx->domain->pwd_expiration_warning);
 
             if (ret == ERR_PASSWORD_EXPIRED) {
@@ -1473,13 +1543,20 @@ static void sdap_pam_chpass_handler_auth_done(struct tevent_req *subreq)
         case ERR_PASSWORD_EXPIRED:
             DEBUG(SSSDBG_TRACE_LIBS,
                   "user [%s] successfully authenticated.\n", state->dn);
-            ret = sdap_pam_chpass_handler_change_step(state, req,
-                                                      state->pw_expire_type);
-            if (ret != EOK) {
-                DEBUG(SSSDBG_OP_FAILURE,
-                      "sdap_pam_chpass_handler_change_step() failed.\n");
+
+            subreq = pam_chpass_handler_change_send(state, state->ev, req, state->auth_ctx,
+                                       state->fctx, state->be_ctx, state->pd,
+                                       state->dn, state->pw_expire_type,
+                                       state->skip_conn_auth, state->use_tls);
+            if (subreq == NULL) {
+                DEBUG(SSSDBG_OP_FAILURE, "Failed to change password\n");
+                state->pd->pam_status = PAM_SYSTEM_ERR;
                 goto done;
             }
+
+            tevent_req_set_callback(subreq,
+                                    pam_chpass_handler_change_done,
+                                    req);
             return;
             break;
         case ERR_AUTH_DENIED:
@@ -1512,16 +1589,85 @@ done:
     tevent_req_done(req);
 }
 
-static int
-sdap_pam_chpass_handler_change_step(struct sdap_pam_chpass_handler_state *state,
-                                    struct tevent_req *req,
-                                    enum pwexpire pw_expire_type)
+struct pam_chpass_handler_change_state {
+    struct tevent_context *ev;
+    struct sdap_auth_ctx *auth_ctx;
+    struct sss_failover_ctx *fctx;
+    struct be_ctx *be_ctx;
+    struct sss_failover_ldap_connection *conn;
+    struct pam_data *pd;
+    char *dn;
+    enum pwexpire pw_expire_type;
+};
+
+static void pam_chpass_handler_change_step(struct tevent_req *subreq);
+static void sdap_pam_chpass_handler_chpass_done(struct tevent_req *subreq);
+static void sdap_pam_chpass_handler_last_done(struct tevent_req *subreq);
+errno_t pam_chpass_handler_change_recv(TALLOC_CTX *mem_ctx, struct tevent_req *req);
+
+struct tevent_req *pam_chpass_handler_change_send(TALLOC_CTX *mem_ctx,
+                                     struct tevent_context *ev,
+                                     struct tevent_req *req,
+                                     struct sdap_auth_ctx *auth_ctx,
+                                     struct sss_failover_ctx *fctx,
+                                     struct be_ctx *be_ctx,
+                                     struct pam_data *pd,
+                                     char *dn,
+                                     enum pwexpire pw_expire_type,
+                                     bool skip_conn_auth,
+                                     bool use_tls)
 {
-    int ret;
-    struct tevent_req *subreq;
+    errno_t ret;
+    struct pam_chpass_handler_change_state *state;
+
+    req = tevent_req_create(mem_ctx, &state,
+                            struct pam_chpass_handler_change_state);
+    if (req == NULL) {
+        DEBUG(SSSDBG_CRIT_FAILURE, "tevent_req_create() failed\n");
+        return NULL;
+    }
+
+    state->ev = ev;
+    state->pw_expire_type = pw_expire_type;
+    state->auth_ctx = auth_ctx;
+    state->fctx = fctx;
+    state->be_ctx = be_ctx;
+    state->pd = pd;
+    state->dn = dn;
+
+    ret = sss_failover_transaction_ex_send(
+         state, state->ev, state->fctx, req, pam_chpass_handler_change_step, true,
+         !skip_conn_auth, true,
+         use_tls ? SSS_FAILOVER_TRANSACTION_TLS_ON
+                 : SSS_FAILOVER_TRANSACTION_TLS_OFF);
+    if (ret != EOK) {
+        goto done;
+    }
+
+    return req;
+
+done:
+    tevent_req_error(req, ret);
+    tevent_req_post(req, ev);
+
+    return req;
+}
+
+static void pam_chpass_handler_change_step(struct tevent_req *subreq)
+{
+    errno_t ret = EOK;
+    struct tevent_req *req;
+    struct pam_chpass_handler_change_state *state;
     bool update_option_set_explictly = false;
 
-    if (pw_expire_type == PWEXPIRE_SHADOW) {
+    req = tevent_req_callback_data(subreq, struct tevent_req);
+    state = tevent_req_data(req, struct pam_chpass_handler_change_state);
+
+    state->conn = sss_failover_transaction_connected_recv(state, subreq,
+                        struct sss_failover_ldap_connection);
+    talloc_zfree(subreq);
+
+    if (state->pw_expire_type == PWEXPIRE_SHADOW) {
 
         update_option_set_explictly = confdb_is_set_explicit(
                    state->be_ctx->cdb, state->be_ctx->conf_path,
@@ -1551,8 +1697,9 @@ sdap_pam_chpass_handler_change_step(struct sdap_pam_chpass_handler_state *state,
                state->auth_ctx->opts->user_map[SDAP_AT_SP_LSTCHG].name);
         }
     }
+
     subreq = sdap_pam_change_password_send(state, state->ev,
-                                           state->sh,
+                                           state->conn->sh,
                                            state->auth_ctx->opts,
                                            state->pd,
                                            state->dn);
@@ -1560,18 +1707,24 @@ sdap_pam_chpass_handler_change_step(struct sdap_pam_chpass_handler_state *state,
         DEBUG(SSSDBG_OP_FAILURE, "Failed to change password for "
               "%s\n", state->pd->user);
         state->pd->pam_status = PAM_SYSTEM_ERR;
-        return ENOMEM;
+        return;
     }
 
     tevent_req_set_callback(subreq,
                             sdap_pam_chpass_handler_chpass_done,
                             req);
-    return EOK;
+
+    if (ret != EOK) {
+        tevent_req_error(req, ret);
+        return;
+    }
+
+    tevent_req_done(req);
 }
 
 static void sdap_pam_chpass_handler_chpass_done(struct tevent_req *subreq)
 {
-    struct sdap_pam_chpass_handler_state *state;
+    struct pam_chpass_handler_change_state *state;
     struct tevent_req *req;
     char *user_error_message = NULL;
     char *lastchanged_name;
@@ -1580,7 +1733,7 @@ static void sdap_pam_chpass_handler_chpass_done(struct tevent_req *subreq)
     errno_t ret;
 
     req = tevent_req_callback_data(subreq, struct tevent_req);
-    state = tevent_req_data(req, struct sdap_pam_chpass_handler_state);
+    state = tevent_req_data(req, struct pam_chpass_handler_change_state);
 
     ret = sdap_pam_change_password_recv(state, subreq, &user_error_message);
     talloc_free(subreq);
@@ -1628,7 +1781,7 @@ static void sdap_pam_chpass_handler_chpass_done(struct tevent_req *subreq)
         lastchanged_name = state->auth_ctx->opts->user_map[SDAP_AT_SP_LSTCHG].name;
 
         subreq = sdap_modify_shadow_lastchange_send(state, state->ev,
-                                                    state->sh, state->dn,
+                                                    state->conn->sh, state->dn,
                                                     lastchanged_name);
         if (subreq == NULL) {
             state->pd->pam_status = PAM_SYSTEM_ERR;
@@ -1646,12 +1799,12 @@ done:
 
 static void sdap_pam_chpass_handler_last_done(struct tevent_req *subreq)
 {
-    struct sdap_pam_chpass_handler_state *state;
+    struct pam_chpass_handler_change_state *state;
     struct tevent_req *req;
     errno_t ret;
 
     req = tevent_req_callback_data(subreq, struct tevent_req);
-    state = tevent_req_data(req, struct sdap_pam_chpass_handler_state);
+    state = tevent_req_data(req, struct pam_chpass_handler_change_state);
 
     ret = sdap_modify_shadow_lastchange_recv(subreq);
     talloc_free(subreq);
@@ -1666,6 +1819,38 @@ static void sdap_pam_chpass_handler_last_done(struct tevent_req *subreq)
 done:
     /* TODO For backward compatibility we always return EOK to DP now. */
     tevent_req_done(req);
+}
+
+static void pam_chpass_handler_change_done(struct tevent_req *subreq)
+{
+    struct sdap_pam_chpass_handler_state *state;
+    struct tevent_req *req;
+    errno_t ret;
+
+    req = tevent_req_callback_data(subreq, struct tevent_req);
+    state = tevent_req_data(req, struct sdap_pam_chpass_handler_state);
+
+    ret = pam_chpass_handler_change_recv(state, subreq);
+    talloc_free(subreq);
+
+    if (ret != EOK) {
+        state->pd->pam_status = PAM_SYSTEM_ERR;
+        goto done;
+    }
+
+    state->pd->pam_status = PAM_SUCCESS;
+
+done:
+    /* TODO For backward compatibility we always return EOK to DP now. */
+    tevent_req_done(req);
+}
+
+errno_t pam_chpass_handler_change_recv(TALLOC_CTX *mem_ctx,
+                          struct tevent_req *req)
+{
+    TEVENT_REQ_RETURN_ON_ERROR(req);
+
+    return EOK;
 }
 
 errno_t
