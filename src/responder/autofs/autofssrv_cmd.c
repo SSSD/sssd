@@ -941,7 +941,8 @@ sss_autofs_cmd_getautomntbyname_done(struct tevent_req *req)
 struct cli_protocol_version *register_cli_protocol_version(void)
 {
     static struct cli_protocol_version autofs_cli_protocol_version[] = {
-        { SSS_AUTOFS_PROTO_VERSION, NULL, NULL }
+        { SSS_AUTOFS_PROTO_VERSION, NULL, NULL },
+        { 0, NULL, NULL }
     };
 
     return autofs_cli_protocol_version;
