@@ -343,8 +343,13 @@ fill_orig_initgr_names(TALLOC_CTX *mem_ctx,
     const char *grp_name;
     const char *username;
     char *fq_name;
+    char *fq_primary_group_name = NULL;
     size_t i;
     errno_t ret;
+    gid_t gid;
+    gid_t orig_gid;
+    struct ldb_message *primary_group_msg = NULL;
+    const char *primary_group_name = NULL;
 
     domain = result->domain;
     username = ldb_msg_find_attr_as_string(result->msgs[0], SYSDB_NAME, NULL);
@@ -361,15 +366,48 @@ fill_orig_initgr_names(TALLOC_CTX *mem_ctx,
         return ret;
     }
 
-    if (initgr_res->count <= 1) {
+    if (initgr_res->count == 0) {
+        DEBUG(SSSDBG_OP_FAILURE, "User [%s] not find in cache.\n", username);
+        talloc_free(initgr_res);
+        return ENOENT;
+    }
+
+    /* Figure out if the orginal primary group is hidden because of auto
+     * private groups. */
+    gid = sss_view_ldb_msg_find_attr_as_uint64(domain, result->msgs[0],
+                                               SYSDB_GIDNUM, 0);
+    orig_gid = get_orig_gid(domain, result->msgs[0]);
+    if (orig_gid != 0 && orig_gid != gid) {
+        ret = sysdb_search_group_by_gid(mem_ctx, domain, orig_gid, NULL,
+                                        &primary_group_msg);
+        if (ret != EOK) {
+            DEBUG(SSSDBG_OP_FAILURE,
+                  "Failed to read original primary group with "
+                  "gid [%" SPRIgid "] from cache.\n", orig_gid);
+            return ret;
+        }
+
+        primary_group_name = sss_view_ldb_msg_find_attr_as_string(domain,
+                                                                  primary_group_msg,
+                                                                  SYSDB_NAME,
+                                                                  NULL);
+        if (primary_group_name == NULL) {
+            DEBUG(SSSDBG_OP_FAILURE,
+                  "Original primary group has no name, skipping.\n");
+        }
+    }
+
+    if (initgr_res->count == 1 && primary_group_name == NULL) {
+        /* No secondary groups and no orignal primary group. */
         talloc_free(initgr_res);
         return EOK;
     }
 
-    *array_size += initgr_res->count - 1;
+    *array_size += initgr_res->count - 1 + (primary_group_name == NULL ? 0 : 1);
     keys = talloc_realloc(mem_ctx, *_keys, struct sized_string, *array_size);
     if (keys == NULL) {
         talloc_free(initgr_res);
+        talloc_free(primary_group_msg);
         return ENOMEM;
     }
     *_keys = keys;
@@ -377,11 +415,29 @@ fill_orig_initgr_names(TALLOC_CTX *mem_ctx,
     vals = talloc_realloc(mem_ctx, *_vals, struct sized_string, *array_size);
     if (vals == NULL) {
         talloc_free(initgr_res);
+        talloc_free(primary_group_msg);
         return ENOMEM;
     }
     *_vals = vals;
 
     to_sized_string(&key, SSS_NSS_ATTR_NAME_GROUP_MEMBERSHIP);
+
+    if (primary_group_name != NULL) {
+        ret = sss_output_fqname(mem_ctx, domain, primary_group_name,
+                                nss_ctx->rctx->override_space,
+                                &fq_primary_group_name);
+        if (ret != EOK) {
+            DEBUG(SSSDBG_MINOR_FAILURE,
+                  "sss_output_fqname() failed for group [%s], skipping.\n",
+                  primary_group_name);
+        } else {
+            keys[*found] = key;
+            *sum += keys[*found].len;
+            to_sized_string(&vals[*found], fq_primary_group_name);
+            *sum += vals[*found].len;
+            (*found)++;
+        }
+    }
 
     /* First message is the user, skip it. */
     for (i = 1; i < initgr_res->count; i++) {
@@ -407,6 +463,14 @@ fill_orig_initgr_names(TALLOC_CTX *mem_ctx,
             continue;
         }
 
+        if (fq_primary_group_name != NULL
+                && strcmp(fq_primary_group_name, fq_name) == 0) {
+            DEBUG(SSSDBG_TRACE_FUNC,
+                  "[%s] already stored as original primary group, skipping.\n",
+                  fq_name);
+            continue;
+        }
+
         keys[*found] = key;
         *sum += keys[*found].len;
         to_sized_string(&vals[*found], fq_name);
@@ -415,6 +479,7 @@ fill_orig_initgr_names(TALLOC_CTX *mem_ctx,
     }
 
     talloc_free(initgr_res);
+    talloc_free(primary_group_msg);
     return EOK;
 }
 

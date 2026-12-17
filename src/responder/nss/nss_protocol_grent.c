@@ -389,6 +389,45 @@ sss_nss_protocol_resolve_initgr_group(struct sss_nss_ctx *nss_ctx,
     return true;
 }
 
+/* Get the original primary group ID of a user in case it was overwritten by the auto
+ * private group feature. A return value of '0' indicates that no original
+ * primary group ID was found and that the current GID is most probably the
+ * original one or, if POSIX id-mapping is used, the original user object does
+ * not have a GID at all.*/
+gid_t get_orig_gid(struct sss_domain_info *domain, struct ldb_message *user)
+{
+    gid_t orig_gid = 0;
+    struct ldb_message *primary_group_msg;
+    errno_t ret;
+
+    orig_gid = sss_view_ldb_msg_find_attr_as_uint64(domain, user,
+                                                    SYSDB_PRIMARY_GROUP_GIDNUM,
+                                                    0);
+
+    /* Try to get the real gid in case the primary group's gid was overridden. */
+    ret = sysdb_search_group_by_origgid(NULL, domain, orig_gid, NULL,
+                                        &primary_group_msg);
+    if (ret != EOK) {
+        if (ret == ENOENT) {
+            DEBUG(SSSDBG_FUNC_DATA,
+                  "There is no override for group %" SPRIgid "\n",
+                  orig_gid);
+        } else {
+            DEBUG(SSSDBG_MINOR_FAILURE,
+                  "Unable to find the original group id attribute for %" SPRIgid
+                  ". Assuming there is none. [%d] %s\n",
+                  orig_gid, ret, sss_strerror(ret));
+        }
+        /* Just continue with what we have. */
+    } else {
+        orig_gid = ldb_msg_find_attr_as_uint64(primary_group_msg, SYSDB_GIDNUM,
+                                               orig_gid);
+        talloc_free(primary_group_msg);
+    }
+
+    return orig_gid;
+}
+
 errno_t
 sss_nss_protocol_fill_initgr(struct sss_nss_ctx *nss_ctx,
                              struct sss_nss_cmd_ctx *cmd_ctx,
@@ -397,7 +436,6 @@ sss_nss_protocol_fill_initgr(struct sss_nss_ctx *nss_ctx,
 {
     struct sss_domain_info *domain;
     struct ldb_message *user;
-    struct ldb_message *primary_group_msg;
     struct sized_string rawname;
     struct sized_string canonical_name;
     uint32_t num_results;
@@ -425,30 +463,7 @@ sss_nss_protocol_fill_initgr(struct sss_nss_ctx *nss_ctx,
 
     user = result->msgs[0];
     gid = sss_view_ldb_msg_find_attr_as_uint64(domain, user, SYSDB_GIDNUM, 0);
-    orig_gid = sss_view_ldb_msg_find_attr_as_uint64(domain, user,
-                                                    SYSDB_PRIMARY_GROUP_GIDNUM,
-                                                    0);
-
-    /* Try to get the real gid in case the primary group's gid was overridden. */
-    ret = sysdb_search_group_by_origgid(NULL, domain, orig_gid, NULL,
-                                        &primary_group_msg);
-    if (ret != EOK) {
-        if (ret == ENOENT) {
-            DEBUG(SSSDBG_FUNC_DATA,
-                  "There is no override for group %" SPRIgid "\n",
-                  orig_gid);
-        } else {
-            DEBUG(SSSDBG_MINOR_FAILURE,
-                  "Unable to find the original group id attribute for %" SPRIgid
-                  ". Assuming there is none. [%d] %s\n",
-                  orig_gid, ret, sss_strerror(ret));
-        }
-        /* Just continue with what we have. */
-    } else {
-        orig_gid = ldb_msg_find_attr_as_uint64(primary_group_msg, SYSDB_GIDNUM,
-                                               orig_gid);
-        talloc_free(primary_group_msg);
-    }
+    orig_gid = get_orig_gid(domain, user);
 
     /* If the GID of the original primary group is available but equal to the
      * current primary GID it must not be added. */
