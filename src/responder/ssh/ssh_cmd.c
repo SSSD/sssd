@@ -367,6 +367,7 @@ done:
 struct cli_protocol_version *register_cli_protocol_version(void)
 {
     static struct cli_protocol_version ssh_cli_protocol_version[] = {
+        {1, "2012-02-03", "initial version"},
         {0, NULL, NULL}
     };
 
