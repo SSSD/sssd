@@ -197,6 +197,10 @@ static int sudosrv_cmd(enum sss_sudo_type type, struct cli_ctx *cli_ctx)
     }
 
     pctx = talloc_get_type(cli_ctx->protocol_ctx, struct cli_protocol);
+    if (pctx->cli_protocol_version == NULL) {
+        return EINVAL;
+    }
+
     protocol = pctx->cli_protocol_version->version;
 
     /* if protocol is invalid return */
