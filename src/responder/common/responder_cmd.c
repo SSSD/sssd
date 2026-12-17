@@ -143,6 +143,10 @@ int sss_cmd_get_version(struct cli_ctx *cctx)
                 }
                 i++;
             }
+
+            if (pctx->cli_protocol_version->version != client_version) {
+                return EINVAL;
+            }
         }
     }
 
