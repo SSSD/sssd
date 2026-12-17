@@ -488,7 +488,8 @@ static bool sss_cli_check_version(const char *socket_name, int timeout)
         return false;
     }
 
-    if (!repbuf) {
+    if (repbuf == NULL || replen != sizeof(uint32_t)) {
+        free(repbuf);
         return false;
     }
 
