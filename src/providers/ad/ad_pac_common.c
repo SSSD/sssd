@@ -294,15 +294,15 @@ errno_t check_upn_and_sid_from_user_and_pac(struct ldb_message *msg,
         }
 
         cmp_ret = strcmp(user_data, pac_ext_sid_str);
-        err = sss_idmap_free_sid(idmap_ctx, pac_ext_sid_str);
-        if (err != IDMAP_SUCCESS) {
-            DEBUG(SSSDBG_OP_FAILURE,
-                  "sss_idmap_free_sid() failed, ignored.\n");
-        }
         if (cmp_ret != 0) {
             DEBUG(SSSDBG_CRIT_FAILURE,
                   "User SID [%s] and SID from PAC externsion [%s] differ.\n",
                   user_data, pac_ext_sid_str);
+        }
+        err = sss_idmap_free_sid(idmap_ctx, pac_ext_sid_str);
+        if (err != IDMAP_SUCCESS) {
+            DEBUG(SSSDBG_OP_FAILURE,
+                  "sss_idmap_free_sid() failed, ignored.\n");
         }
     }
 #else
