@@ -185,6 +185,7 @@ def test_ipa__hbac_rule_is_applied_until_ipa_hbac_refresh_interval(client: Clien
         2. Authentication still succeeds from the cached rules
         3. Authentication fails
     :customerscenario: False
+    :requirement: HBAC (ipa_provider)
     """
     ipa.user("user1").add()
     ipa.hbac("allow_all").disable()
@@ -229,6 +230,7 @@ def test_ipa__hbac_supplementary_group_allows_login_with_auto_private_groups(cli
         1. user1 gid equals uid
         2. user1 can log in and user2 cannot
     :customerscenario: False
+    :requirement: HBAC (ipa_provider)
     """
     user1 = ipa.user("user1").add(uid=222222, gid=333333)
     ipa.user("user2").add()
