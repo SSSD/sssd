@@ -127,6 +127,9 @@ int sss_cmd_get_version(struct cli_ctx *cctx)
         pctx->cli_protocol_version = &cli_protocol_version[0];
 
         sss_packet_get_body(pctx->creq->in, &req_body, &req_blen);
+        if (req_blen != 0 && req_blen != sizeof(uint32_t)) {
+            return EINVAL;
+        }
         if (req_blen == sizeof(uint32_t)) {
             memcpy(&client_version, req_body, sizeof(uint32_t));
             DEBUG(SSSDBG_FUNC_DATA,
@@ -139,6 +142,10 @@ int sss_cmd_get_version(struct cli_ctx *cctx)
                     break;
                 }
                 i++;
+            }
+
+            if (pctx->cli_protocol_version->version != client_version) {
+                return EINVAL;
             }
         }
     }
