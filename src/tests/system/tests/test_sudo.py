@@ -11,6 +11,7 @@ import time
 from datetime import datetime, timedelta
 
 import pytest
+from sssd_test_framework.markers import require_sssd_version
 from sssd_test_framework.roles.ad import AD
 from sssd_test_framework.roles.client import Client
 from sssd_test_framework.roles.generic import GenericADProvider, GenericProvider
@@ -643,7 +644,15 @@ def test_sudo__ldap_sudo_search_base_not_set_emits_warning(client: Client, ldap:
     client.sssd.common.sudo()
     client.sssd.start()
 
-    log = client.fs.read(client.sssd.logs.domain())
+    # The warning is emitted by the LDAP backend once the LDAP connection is established
+    # (sdap_set_config_options_with_rootdse), which can happen seconds after SSSD start.
+    domain_log = client.sssd.logs.domain()
+    client.tools.wait_for_condition(
+        condition=f'grep -Eq "ldap_sudo_search_base. is not set" {domain_log}',
+        timeout=30,
+    )
+
+    log = client.fs.read(domain_log)
     assert (
         "`ldap_sudo_search_base` is not set" in log
     ), "Domain log must contain security warning when ldap_sudo_search_base is not set!"
@@ -651,15 +660,25 @@ def test_sudo__ldap_sudo_search_base_not_set_emits_warning(client: Client, ldap:
         "SSSD will search the entire directory tree" in log
     ), "Domain log must contain directory tree warning when ldap_sudo_search_base is not set!"
 
-    assert client.journald.is_match(
-        r"`ldap_sudo_search_base` is not set.*SSSD will search the entire directory tree",
-        unit="sssd",
+    # Do not pass grep= to journalctl: with --since, journalctl --grep can return
+    # matches from outside the time window on some systemd versions.
+    journal = client.journald.journalctl(unit="sssd")
+    assert (
+        "`ldap_sudo_search_base` is not set" in journal.stdout
     ), "Journal must contain alert when ldap_sudo_search_base is not set!"
+    assert (
+        "SSSD will search the entire directory tree" in journal.stdout
+    ), "Journal must contain directory tree warning when ldap_sudo_search_base is not set!"
 
 
 @pytest.mark.importance("high")
 @pytest.mark.ticket(jira=["RHEL-192062"], gh=8897)
 @pytest.mark.topology(KnownTopology.LDAP)
+@pytest.mark.require(
+    require_sssd_version("2.13.1-4", distro_shortnames=("rhel",)),
+    "Needs sssd >= 2.13.1-4 on RHEL for sudo_provider=none warning suppression "
+    "(RHEL-192062 / gh-8897)",
+)
 def test_sudo__ldap_sudo_provider_disabled_not_emits_warning(client: Client, ldap: LDAP):
     """
     :title: Security warning is not emitted when sudo_provider is explicitly disabled
@@ -694,11 +713,9 @@ def test_sudo__ldap_sudo_provider_disabled_not_emits_warning(client: Client, lda
     assert (
         "SSSD will search the entire directory tree" not in log
     ), "Domain log must not contain directory tree warning when sudo provider is disabled"
-    # Avoid journald.is_match(): journalctl exits 0 on "-- No entries --", which is_match treats as a hit.
-    journal = client.journald.journalctl(
-        grep=r"`ldap_sudo_search_base` is not set.*SSSD will search the entire directory tree",
-        unit="sssd",
-    )
+    # Do not pass grep= to journalctl: with --since, journalctl --grep can return
+    # matches from outside the time window on some systemd versions.
+    journal = client.journald.journalctl(unit="sssd")
     assert (
         "`ldap_sudo_search_base` is not set" not in journal.stdout
     ), "Journal must not contain alert when sudo_provider is disabled"
@@ -708,6 +725,11 @@ def test_sudo__ldap_sudo_provider_disabled_not_emits_warning(client: Client, lda
 @pytest.mark.ticket(gh=9030)
 @pytest.mark.topology(KnownTopology.IPA)
 @pytest.mark.topology(KnownTopology.LDAP)
+@pytest.mark.require(
+    require_sssd_version("2.13.1-3", distro_shortnames=("rhel",)),
+    "Needs sssd >= 2.13.1-3 on RHEL for ldap_sudo_search_base warning suppression "
+    "(RHEL-248164 / gh-9030)",
+)
 def test_sudo__search_base_set_by_provider_no_warning(client: Client, provider: GenericProvider):
     """
     :title: No spurious warning about ldap_sudo_search_base when it is set by the provider
@@ -723,10 +745,10 @@ def test_sudo__search_base_set_by_provider_no_warning(client: Client, provider: 
         5. Start SSSD
     :steps:
         1. List sudo rules for "user-1" to trigger sudo operations
-        2. Read the SSSD domain debug log and check the system journal
+        2. Read the SSSD domain debug log and the journal for the current sssd_be
     :expectedresults:
         1. Sudo rules are retrieved successfully
-        2. Neither the domain log nor the journal contains the search base warning
+        2. Neither the domain log nor the current sssd_be journal contains the warning
     :customerscenario: True
     """
     u = provider.user("user-1").add()
@@ -744,13 +766,15 @@ def test_sudo__search_base_set_by_provider_no_warning(client: Client, provider: 
         "`ldap_sudo_search_base` is not set" not in log
     ), "Domain log must not contain search base warning when provider sets it!"
 
-    # Avoid journald.is_match(): journalctl exits 0 on "-- No entries --", which is_match treats as a hit.
-    journal = client.journald.journalctl(
-        grep=r"`ldap_sudo_search_base` is not set",
-        unit="sssd",
+    # Temporary: journalctl --since is unreliable after clock-skew tests (old
+    # sssd_be alerts / "Backend is offline" leak in). Scope to the live PID.
+    be_pids = client.host.conn.run("pidof sssd_be", raise_on_error=False).stdout.split()
+    journal = "\n".join(
+        client.journald.journalctl(current=False, unit="sssd", args=[f"_PID={pid}"]).stdout
+        for pid in be_pids
     )
     assert (
-        "`ldap_sudo_search_base` is not set" not in journal.stdout
+        "`ldap_sudo_search_base` is not set" not in journal
     ), "Journal must not contain search base alert when provider sets it!"
 
 
