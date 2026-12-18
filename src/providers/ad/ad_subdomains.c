@@ -403,6 +403,11 @@ ad_subdom_ad_ctx_new(struct be_ctx *be_ctx,
         return ret;
     }
 
+    krb5_service_set_upper_case_realm(ad_options->service->krb5_service,
+                                      dp_opt_get_bool(
+                                          id_ctx->sdap_id_ctx->opts->basic,
+                                          SDAP_FORCE_UPPER_CASE_REALM));
+
     ad_id_ctx = ad_id_ctx_init(ad_options, be_ctx);
     if (ad_id_ctx == NULL) {
         talloc_free(ad_options);

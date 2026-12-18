@@ -177,6 +177,11 @@ static errno_t ipa_init_id_ctx(TALLOC_CTX *mem_ctx,
         goto done;
     }
 
+    krb5_service_set_upper_case_realm(ipa_options->service->krb5_service,
+                                      dp_opt_get_bool(
+                                          ipa_options->id->basic,
+                                          SDAP_FORCE_UPPER_CASE_REALM));
+
     ret = domain_to_basedn(mem_ctx,
                            dp_opt_get_string(ipa_options->basic, IPA_KRB5_REALM),
                            &basedn);
