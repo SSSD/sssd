@@ -1,0 +1,64 @@
+name: Auto label
+on:
+  # pull_request_target so this (trusted) workflow from the default branch
+  # runs with a read/write token even for fork pull requests. The job never
+  # checks out pull request code, so this is safe.
+  pull_request_target:
+    types:
+      - opened
+      - synchronize
+      - reopened
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  ci-skip-testing-farm:
+    # Keeps the 'ci-skip-testing-farm' label in sync with the pull request
+    # diff: set when every changed file is a multihost test or a manual
+    # page, removed otherwise. While the label is present, .packit.yaml
+    # skips the pull request COPR build and Testing Farm jobs.
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+      issues: write
+    steps:
+    # Pinned to a commit SHA: this job runs on pull_request_target with a
+    # write-capable token, so a moved 'v4' tag must not change the code.
+    - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+      id: filter
+      with:
+        # 'every' + negated patterns: a file counts only when it lies in
+        # none of the excluded trees; other_files is false iff the diff is
+        # entirely multihost tests and manual pages.
+        predicate-quantifier: 'every'
+        filters: |
+          other_files:
+            - '!src/tests/multihost/**'
+            - '!src/man/**'
+
+    - name: Sync ci-skip-testing-farm label
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        OTHER_FILES: ${{ steps.filter.outputs.other_files }}
+      run: |
+        set -e -o pipefail
+
+        # Label is managed here; create it once, ignore if it already exists.
+        gh label create ci-skip-testing-farm \
+            --color C5DEF5 \
+            --description 'Skip Packit COPR build and Testing Farm jobs' \
+            || true
+
+        if [ "$OTHER_FILES" = "false" ]; then
+          gh pr edit "$PR_NUMBER" --add-label ci-skip-testing-farm
+        else
+          # Fail loudly on gh errors: a silently stale skip label would
+          # keep Packit CI off this pull request.
+          HAS_LABEL=$(gh pr view "$PR_NUMBER" --json labels \
+              --jq '[.labels[].name] | index("ci-skip-testing-farm") != null')
+          if [ "$HAS_LABEL" = "true" ]; then
+            gh pr edit "$PR_NUMBER" --remove-label ci-skip-testing-farm
+          fi
+        fi
