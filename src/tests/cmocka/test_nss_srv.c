@@ -36,6 +36,7 @@
 #include "util/util_sss_idmap.h"
 #include "util/crypto/sss_crypto.h"
 #include "util/sss_endian.h"
+#include "util/sss_ptr_hash.h"
 #include "db/sysdb.h"
 #include "db/sysdb_iphosts.h"
 #include "db/sysdb_ipnetworks.h"
@@ -160,6 +161,7 @@ void __wrap_sss_cmd_done(struct cli_ctx *cctx, void *freectx)
     } else {
         pctx = talloc_get_type(cctx->protocol_ctx, struct cli_protocol);
         packet = pctx->creq->out;
+        assert_non_null(packet);
 
         __real_sss_packet_get_body(packet, &body, &blen);
 
@@ -5908,6 +5910,148 @@ static int sss_nss_host_test_teardown(void **state)
     return sss_nss_test_teardown(state);
 }
 
+#define TEST_NETGR_NAME "test_netgr"
+#define TEST_NETGR_HOST "testhost"
+#define TEST_NETGR_USER "testuser"
+#define TEST_NETGR_DOMAIN "testdomain"
+
+static int test_sss_nss_setnetgrent_acct_cb(void *pvt)
+{
+    struct sysdb_attrs *attrs;
+    errno_t ret;
+
+    attrs = sysdb_new_attrs(sss_nss_test_ctx);
+    assert_non_null(attrs);
+
+    ret = sysdb_attrs_add_string(attrs, SYSDB_NETGROUP_TRIPLE,
+                                 "(" TEST_NETGR_HOST "," TEST_NETGR_USER ","
+                                 TEST_NETGR_DOMAIN ")");
+    assert_int_equal(ret, EOK);
+
+    ret = sysdb_add_netgroup(sss_nss_test_ctx->tctx->dom, TEST_NETGR_NAME,
+                             NULL, attrs, NULL, 300, 0);
+    assert_int_equal(ret, EOK);
+
+    talloc_free(attrs);
+
+    return EOK;
+}
+
+/* The same as what the responder does when it receives clearEnumCache. */
+static int test_sss_nss_setnetgrent_clear_cb(void *pvt)
+{
+    hash_table_t *table = sss_nss_test_ctx->nctx->netgrent;
+
+    assert_true(sss_ptr_hash_has_key(table, TEST_NETGR_NAME));
+    sss_ptr_hash_delete_all(table, false);
+    assert_false(sss_ptr_hash_has_key(table, TEST_NETGR_NAME));
+
+    return test_sss_nss_setnetgrent_acct_cb(pvt);
+}
+
+/* Another client asked for the netgroup after the table was cleared. */
+static int test_sss_nss_setnetgrent_replace_cb(void *pvt)
+{
+    hash_table_t *table = sss_nss_test_ctx->nctx->netgrent;
+    struct sss_nss_enum_ctx *enum_ctx;
+    errno_t ret;
+
+    ret = test_sss_nss_setnetgrent_clear_cb(pvt);
+    assert_int_equal(ret, EOK);
+
+    enum_ctx = talloc_zero(table, struct sss_nss_enum_ctx);
+    assert_non_null(enum_ctx);
+
+    ret = sss_ptr_hash_add(table, TEST_NETGR_NAME, enum_ctx,
+                           struct sss_nss_enum_ctx);
+    assert_int_equal(ret, EOK);
+
+    return EOK;
+}
+
+static int test_sss_nss_setnetgrent_check(uint32_t status,
+                                          uint8_t *body,
+                                          size_t blen)
+{
+    const char expected[] = TEST_NETGR_HOST "\0" TEST_NETGR_USER "\0"
+                            TEST_NETGR_DOMAIN;
+    uint32_t num_results;
+    uint32_t type;
+    size_t rp = 0;
+
+    assert_int_equal(status, EOK);
+    assert_true(blen >= 2 * sizeof(uint32_t));
+
+    /* The netgroup itself is counted as well. */
+    SAFEALIGN_COPY_UINT32(&num_results, body, &rp);
+    assert_int_equal(num_results, 2);
+    rp += sizeof(uint32_t); /* reserved */
+
+    assert_int_equal(blen, rp + sizeof(uint32_t) + sizeof(expected));
+    SAFEALIGN_COPY_UINT32(&type, body + rp, &rp);
+    assert_int_equal(type, SSS_NETGR_REP_TRIPLE);
+    assert_memory_equal(body + rp, expected, sizeof(expected));
+
+    return EOK;
+}
+
+static void test_sss_nss_setnetgrent_run(acct_cb_t acct_cb)
+{
+    errno_t ret;
+
+    mock_input_user_or_group(TEST_NETGR_NAME);
+    mock_account_recv(acct_cb, NULL);
+    will_return(__wrap_sss_packet_get_cmd, SSS_NSS_SETNETGRENT);
+    will_return_count(__wrap_sss_packet_get_body, WRAP_CALL_REAL, 2);
+
+    set_cmd_cb(test_sss_nss_setnetgrent_check);
+    ret = sss_cmd_execute(sss_nss_test_ctx->cctx, SSS_NSS_SETNETGRENT,
+                          sss_nss_test_ctx->sss_nss_cmds);
+    assert_int_equal(ret, EOK);
+
+    /* Wait until the test finishes with EOK */
+    ret = test_ev_loop(sss_nss_test_ctx->tctx);
+    assert_int_equal(ret, EOK);
+}
+
+void test_sss_nss_setnetgrent(void **state)
+{
+    test_sss_nss_setnetgrent_run(test_sss_nss_setnetgrent_acct_cb);
+}
+
+void test_sss_nss_setnetgrent_cleared(void **state)
+{
+    test_sss_nss_setnetgrent_run(test_sss_nss_setnetgrent_clear_cb);
+}
+
+void test_sss_nss_setnetgrent_replaced(void **state)
+{
+    test_sss_nss_setnetgrent_run(test_sss_nss_setnetgrent_replace_cb);
+}
+
+static int sss_nss_netgroup_test_setup(void **state)
+{
+    struct sss_nss_ctx *nctx;
+
+    sss_nss_test_setup(state);
+
+    nctx = sss_nss_test_ctx->nctx;
+    nctx->netgrent = sss_ptr_hash_create(nctx, NULL, NULL);
+    assert_non_null(nctx->netgrent);
+
+    return 0;
+}
+
+static int sss_nss_netgroup_test_teardown(void **state)
+{
+    errno_t ret;
+
+    ret = sysdb_delete_netgroup(sss_nss_test_ctx->tctx->dom, TEST_NETGR_NAME);
+    assert_int_equal(ret, EOK);
+
+    return sss_nss_test_teardown(state);
+}
+
 const char *test_netent_aliases[] = {
     "test_network_alias1",
     "test_network_alias2",
@@ -6337,6 +6481,15 @@ int main(int argc, const char *argv[])
         cmocka_unit_test_setup_teardown(test_sss_nss_gethostbyaddr,
                                         sss_nss_host_test_setup,
                                         sss_nss_host_test_teardown),
+        cmocka_unit_test_setup_teardown(test_sss_nss_setnetgrent,
+                                        sss_nss_netgroup_test_setup,
+                                        sss_nss_netgroup_test_teardown),
+        cmocka_unit_test_setup_teardown(test_sss_nss_setnetgrent_cleared,
+                                        sss_nss_netgroup_test_setup,
+                                        sss_nss_netgroup_test_teardown),
+        cmocka_unit_test_setup_teardown(test_sss_nss_setnetgrent_replaced,
+                                        sss_nss_netgroup_test_setup,
+                                        sss_nss_netgroup_test_teardown),
         cmocka_unit_test_setup_teardown(test_sss_nss_getnetbyname,
                                         sss_nss_network_test_setup,
                                         sss_nss_network_test_teardown),

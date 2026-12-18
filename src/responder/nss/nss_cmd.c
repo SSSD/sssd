@@ -22,7 +22,6 @@
 #include <talloc.h>
 
 #include "util/util.h"
-#include "util/sss_ptr_hash.h"
 #include "db/sysdb.h"
 #include "responder/nss/nss_private.h"
 #include "responder/nss/nss_protocol.h"
@@ -860,27 +859,16 @@ done:
 
 static void sss_nss_setnetgrent_done(struct tevent_req *subreq)
 {
-    struct sss_nss_enum_ctx *enum_ctx;
     struct sss_nss_cmd_ctx *cmd_ctx;
     errno_t ret;
 
     cmd_ctx = tevent_req_callback_data(subreq, struct sss_nss_cmd_ctx);
 
-    ret = sss_nss_setent_recv(subreq);
+    ret = sss_nss_setnetgrent_recv(subreq, &cmd_ctx->enum_ctx);
     talloc_zfree(subreq);
     if (ret != EOK) {
         goto done;
     }
-
-    enum_ctx = sss_ptr_hash_lookup(cmd_ctx->nss_ctx->netgrent,
-                                   cmd_ctx->state_ctx->netgroup,
-                                   struct sss_nss_enum_ctx);
-    if (enum_ctx == NULL) {
-        ret = ENOENT;
-        goto done;
-    }
-
-    cmd_ctx->enum_ctx = enum_ctx;
 
     /* Reply with result. */
     sss_nss_protocol_reply(cmd_ctx->cli_ctx, cmd_ctx->nss_ctx, cmd_ctx,

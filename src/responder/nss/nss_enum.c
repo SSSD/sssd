@@ -371,3 +371,20 @@ sss_nss_setnetgrent_send(TALLOC_CTX *mem_ctx,
     return sss_nss_setent_internal_send(mem_ctx, ev, cli_ctx, data, type, enum_ctx,
                                         sss_nss_setnetgrent_set_timeout);
 }
+
+/* The enumeration context may no longer be in the table, or there may be
+ * a different one, if the table was cleared while the request was running. */
+errno_t
+sss_nss_setnetgrent_recv(struct tevent_req *req,
+                         struct sss_nss_enum_ctx **_enum_ctx)
+{
+    struct sss_nss_setent_internal_state *state;
+
+    state = tevent_req_data(req, struct sss_nss_setent_internal_state);
+
+    TEVENT_REQ_RETURN_ON_ERROR(req);
+
+    *_enum_ctx = state->enum_ctx;
+
+    return EOK;
+}
