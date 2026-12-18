@@ -9,6 +9,7 @@ from __future__ import annotations
 import time
 
 import pytest
+from sssd_test_framework.markers import require_sssd_version
 from sssd_test_framework.roles.ad import AD
 from sssd_test_framework.roles.client import Client
 from sssd_test_framework.roles.generic import GenericADProvider
@@ -150,6 +151,10 @@ def _teardown_range_retrieval(ad: AD) -> None:
 @pytest.mark.ticket(jira="RHEL-65848", gh=7690)
 @pytest.mark.parametrize("method", ["su", "ssh"])
 @pytest.mark.importance("high")
+@pytest.mark.require(
+    require_sssd_version("2.10.1-1", distro_shortnames=("rhel",)),
+    "Needs sssd >= 2.10.1-1 on RHEL for ldap/gss-spnego auth fix (RHEL-65848 / gh-7690)",
+)
 def test_ad__user_authentication_when_provider_is_set_to_ldap_with_gss_spnego(
     client: Client, provider: GenericADProvider, method: str
 ):
@@ -520,6 +525,12 @@ def test_ad__user_authenticates_with_smartcard_certificate(client: Client, ad: A
 @pytest.mark.topology(KnownTopology.AD)
 @pytest.mark.ticket(jira="RHEL-75484")
 @pytest.mark.importance("high")
+@pytest.mark.require(
+    # Planned for RHEL 10.5; gate until the fix NVR is available there.
+    require_sssd_version("2.14.0-0", distro_shortnames=("rhel",)),
+    "Needs sssd >= 2.14.0-0 on RHEL for AD MaxValRange range retrieval "
+    "(RHEL-75484, planned for RHEL 10.5)",
+)
 def test_ad__range_retrieval_lookup_users_that_exceed_max_range(client: Client, ad: AD):
     """
     :title: Groups with more users than MaxValRange can be retrieved

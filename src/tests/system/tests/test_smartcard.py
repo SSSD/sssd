@@ -7,6 +7,7 @@ SSSD smart card authentication test
 from __future__ import annotations
 
 import pytest
+from sssd_test_framework.markers import require_sssd_version
 from sssd_test_framework.roles.client import Client
 from sssd_test_framework.roles.ipa import IPA
 from sssd_test_framework.topology import KnownTopology
@@ -188,10 +189,15 @@ def test_smartcard__two_tokens_match_on_both(client: Client, ipa: IPA, cert_sele
     assert client.auth.su.smartcard(username, TOKEN_PIN, num_certs=2, cert_selection=cert_selection)
 
 
-@pytest.mark.ticket(jira="RHEL-5043")
+@pytest.mark.ticket(jira=["RHEL-4981", "RHEL-5043"])
 @pytest.mark.importance("high")
 @pytest.mark.topology(KnownTopology.IPA)
 @pytest.mark.builtwith(client="virtualsmartcard")
+@pytest.mark.require(
+    require_sssd_version("2.11.0-1", distro_shortnames=("rhel",)),
+    "Needs sssd >= 2.11.0-1 on RHEL for soft_ocsp / p11_child timeout fix "
+    "(RHEL-4981 / RHEL-5043)",
+)
 def test_smartcard__soft_ocsp_with_unreachable_responder(client: Client, ipa: IPA):
     """
     :title: Smart card authentication succeeds with soft_ocsp when OCSP responder is unreachable
@@ -218,10 +224,15 @@ def test_smartcard__soft_ocsp_with_unreachable_responder(client: Client, ipa: IP
     assert client.auth.su.smartcard(username, TOKEN_PIN), "Smart card authentication failed!"
 
 
-@pytest.mark.ticket(jira="RHEL-5043")
+@pytest.mark.ticket(jira=["RHEL-4981", "RHEL-5043"])
 @pytest.mark.importance("high")
 @pytest.mark.topology(KnownTopology.IPA)
 @pytest.mark.builtwith(client="virtualsmartcard")
+@pytest.mark.require(
+    require_sssd_version("2.11.0-1", distro_shortnames=("rhel",)),
+    "Needs sssd >= 2.11.0-1 on RHEL for soft_ocsp / p11_child timeout fix "
+    "(RHEL-4981 / RHEL-5043)",
+)
 def test_smartcard__soft_ocsp_with_reachable_responder(client: Client, ipa: IPA):
     """
     :title: Smart card authentication succeeds with soft_ocsp when OCSP responder is reachable
@@ -246,10 +257,15 @@ def test_smartcard__soft_ocsp_with_reachable_responder(client: Client, ipa: IPA)
     assert client.auth.su.smartcard(username, TOKEN_PIN), "Smart card authentication failed!"
 
 
-@pytest.mark.ticket(jira="RHEL-5043")
+@pytest.mark.ticket(jira=["RHEL-4981", "RHEL-5043"])
 @pytest.mark.importance("high")
 @pytest.mark.topology(KnownTopology.IPA)
 @pytest.mark.builtwith(client="virtualsmartcard")
+@pytest.mark.require(
+    require_sssd_version("2.11.0-1", distro_shortnames=("rhel",)),
+    "Needs sssd >= 2.11.0-1 on RHEL for soft_ocsp / p11_child timeout fix "
+    "(RHEL-4981 / RHEL-5043)",
+)
 def test_smartcard__soft_ocsp_with_connection_refused(client: Client, ipa: IPA):
     """
     :title: Smart card authentication succeeds with soft_ocsp when OCSP connection is refused
@@ -276,10 +292,15 @@ def test_smartcard__soft_ocsp_with_connection_refused(client: Client, ipa: IPA):
     assert client.auth.su.smartcard(username, TOKEN_PIN), "Smart card authentication failed!"
 
 
-@pytest.mark.ticket(jira="RHEL-5043")
+@pytest.mark.ticket(jira=["RHEL-4981", "RHEL-5043"])
 @pytest.mark.importance("high")
 @pytest.mark.topology(KnownTopology.IPA)
 @pytest.mark.builtwith(client="virtualsmartcard")
+@pytest.mark.require(
+    require_sssd_version("2.11.0-1", distro_shortnames=("rhel",)),
+    "Needs sssd >= 2.11.0-1 on RHEL for soft_ocsp / p11_child timeout fix "
+    "(RHEL-4981 / RHEL-5043)",
+)
 def test_smartcard__without_soft_ocsp_with_unreachable_responder(client: Client, ipa: IPA):
     """
     :title: Smart card authentication fails without soft_ocsp when OCSP responder is unreachable

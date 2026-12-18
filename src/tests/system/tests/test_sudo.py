@@ -11,6 +11,7 @@ import time
 from datetime import datetime, timedelta
 
 import pytest
+from sssd_test_framework.markers import require_sssd_version
 from sssd_test_framework.roles.ad import AD
 from sssd_test_framework.roles.client import Client
 from sssd_test_framework.roles.generic import GenericADProvider, GenericProvider
@@ -622,6 +623,11 @@ def test_sudo__defaults_set_no_auth_and_sudo_rule_has_mandatory_auth(client: Cli
 @pytest.mark.importance("high")
 @pytest.mark.ticket(jira=["RHEL-192062"], gh=8897)
 @pytest.mark.topology(KnownTopology.LDAP)
+@pytest.mark.require(
+    require_sssd_version("2.12.0-3", distro_shortnames=("rhel",)),
+    "Needs sssd >= 2.12.0-3 on RHEL for ldap_sudo_search_base fallback warning "
+    "(RHEL-192062 / gh-8897)",
+)
 def test_sudo__ldap_sudo_search_base_not_set_emits_warning(client: Client, ldap: LDAP):
     """
     :title: Security warning is emitted when ldap_sudo_search_base is not configured
@@ -658,8 +664,13 @@ def test_sudo__ldap_sudo_search_base_not_set_emits_warning(client: Client, ldap:
 
 
 @pytest.mark.importance("high")
-@pytest.mark.ticket(jira=["RHEL-192062"], gh=8897)
+@pytest.mark.ticket(jira=["RHEL-248164"], gh=9030)
 @pytest.mark.topology(KnownTopology.LDAP)
+@pytest.mark.require(
+    require_sssd_version("2.13.1-4", distro_shortnames=("rhel",)),
+    "Needs sssd >= 2.13.1-4 on RHEL for sudo_provider=none warning suppression "
+    "(RHEL-248164 / gh-9030)",
+)
 def test_sudo__ldap_sudo_provider_disabled_not_emits_warning(client: Client, ldap: LDAP):
     """
     :title: Security warning is not emitted when sudo_provider is explicitly disabled
@@ -705,9 +716,14 @@ def test_sudo__ldap_sudo_provider_disabled_not_emits_warning(client: Client, lda
 
 
 @pytest.mark.importance("high")
-@pytest.mark.ticket(gh=9030)
+@pytest.mark.ticket(jira=["RHEL-248164"], gh=9030)
 @pytest.mark.topology(KnownTopology.IPA)
 @pytest.mark.topology(KnownTopology.LDAP)
+@pytest.mark.require(
+    require_sssd_version("2.13.1-3", distro_shortnames=("rhel",)),
+    "Needs sssd >= 2.13.1-3 on RHEL for ldap_sudo_search_base warning suppression "
+    "(RHEL-248164 / gh-9030)",
+)
 def test_sudo__search_base_set_by_provider_no_warning(client: Client, provider: GenericProvider):
     """
     :title: No spurious warning about ldap_sudo_search_base when it is set by the provider
