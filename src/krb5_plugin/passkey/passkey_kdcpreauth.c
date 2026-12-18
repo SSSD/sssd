@@ -382,11 +382,8 @@ sss_passkeykdc_verify(krb5_context kctx,
         goto done;
     }
 
-    if (message->phase != SSS_PASSKEY_PHASE_REPLY
-        || strcmp(message->state, challenge->state) != 0
-        || strcmp(message->data.reply->cryptographic_challenge,
-                  challenge->data.challenge->cryptographic_challenge) != 0) {
-        ret = EINVAL;
+    ret = sss_passkey_message_check_reply(challenge, message);
+    if (ret != 0) {
         goto done;
     }
 
