@@ -39,10 +39,12 @@
 
         <para>
             The data types used are string (no quotes needed), integer
-            and boolean (with values of <quote>TRUE/FALSE</quote>).
+            and boolean (with values of <quote>true/false</quote>).
             Boolean values are case-insensitive; for example, <quote>TRUE</quote>,
             <quote>True</quote> and <quote>true</quote> are all equivalent and
-            valid; the same applies to <quote>FALSE</quote>.
+            valid; the same applies to <quote>FALSE</quote>,
+            <quote>False</quote> and <quote>false</quote>.
+            Defaults and examples in these man pages use the lowercase form.
         </para>
 
         <para>
@@ -398,7 +400,7 @@
                             </para>
                             <para condition="have_inotify">
                                 Default: true on platforms where inotify is
-                                supported. False on other platforms.
+                                supported; false on other platforms.
                             </para>
                             <para>
                                 Note: this option will have no effect on
@@ -449,9 +451,9 @@
                                 users from the primary domain have to use their
                                 fully qualified name, e.g. user@domain.name,
                                 to log in. Setting this option changes default
-                                of use_fully_qualified_names to True. It is not
+                                of use_fully_qualified_names to true. It is not
                                 allowed to use this option together with
-                                use_fully_qualified_names set to False.
+                                use_fully_qualified_names set to false.
                             </para>
                             <para>
                                 Default: not set
@@ -1635,7 +1637,7 @@ pam_account_locked_message = Account locked, please contact help desk.
                             Enable passkey device based authentication.
                         </para>
                         <para>
-                            Default: True
+                            Default: true
                         </para>
                     </listitem>
                 </varlistentry>
@@ -1646,7 +1648,7 @@ pam_account_locked_message = Account locked, please contact help desk.
                             Enable libfido2 library debug messages.
                         </para>
                         <para>
-                            Default: False
+                            Default: false
                         </para>
                     </listitem>
                 </varlistentry>
@@ -1660,7 +1662,7 @@ pam_account_locked_message = Account locked, please contact help desk.
                             process this option is disabled by default.
                         </para>
                         <para>
-                            Default: False
+                            Default: false
                         </para>
                         <para>
                             Note: In case OpenSC is used for Smartcard access
@@ -1970,14 +1972,14 @@ pam_gssapi_services = sudo, sudo-i
                     <term>pam_gssapi_check_upn (boolean)</term>
                     <listitem>
                         <para>
-                            If True, SSSD will require that the Kerberos user
+                            If true, SSSD will require that the Kerberos user
                             principal that successfully authenticated through
                             GSSAPI can be associated with the user who is being
                             authenticated. Authentication will fail if the check
                             fails.
                         </para>
                         <para>
-                            If False, every user that is able to obtain
+                            If false, every user that is able to obtain
                             a required service ticket will be authenticated.
                         </para>
                         <para>
@@ -1987,7 +1989,7 @@ pam_gssapi_services = sudo, sudo-i
                             in the domain section.
                         </para>
                         <para>
-                            Default: True
+                            Default: true
                         </para>
                     </listitem>
                 </varlistentry>
@@ -2401,9 +2403,9 @@ pam_json_services = gdm-switchable-auth
                             FreeIPA domains, if configured. Please note that
 			    Kerberos ticket validation must be enabled to be
                             able to check the PAC, i.e. the krb5_validate option
-                            must be set to 'True' which is the default for the
+                            must be set to 'true' which is the default for the
                             IPA and AD provider. If krb5_validate is set to
-                            'False' the PAC checks will be skipped.
+                            'false' the PAC checks will be skipped.
 			</para>
 			<para>
                             Please note that the checks listed below only apply
@@ -2745,13 +2747,13 @@ pam_json_services = gdm-switchable-auth
                             parameter can have one of the following values:
                         </para>
                         <para>
-                            TRUE = Users and groups are enumerated
+                            true = Users and groups are enumerated
                         </para>
                         <para>
-                            FALSE = No enumerations for this domain
+                            false = No enumerations for this domain
                         </para>
                         <para>
-                            Default: FALSE
+                            Default: false
                         </para>
                         <para>
                             Enumerating a domain requires SSSD to download
@@ -3095,7 +3097,7 @@ pam_json_services = gdm-switchable-auth
                             brute force attack.
                         </para>
                         <para>
-                            Default: FALSE
+                            Default: false
                         </para>
                     </listitem>
                 </varlistentry>
@@ -3220,7 +3222,7 @@ pam_json_services = gdm-switchable-auth
                             name reported to NSS.
                         </para>
                         <para>
-                            If set to TRUE, all requests to this domain
+                            If set to true, all requests to this domain
                             must use fully qualified names. For example,
                             if used in EXAMPLE domain that contains a "test"
                             user, <command>getent passwd test</command>
@@ -3235,7 +3237,7 @@ pam_json_services = gdm-switchable-auth
                             name is requested.
                         </para>
                         <para>
-                            Default: FALSE (TRUE for trusted
+                            Default: false (true for trusted
                             domain/sub-domains or if default_domain_suffix
                             is used<phrase condition="with_idp_provider"> or if
                             id_provider = idp</phrase>)
@@ -3258,7 +3260,7 @@ pam_json_services = gdm-switchable-auth
                             Do not return group members for group lookups.
                         </para>
                         <para>
-                            If set to TRUE, the group membership attribute
+                            If set to true, the group membership attribute
                             is not requested from the ldap server, and
                             group members are not returned when processing
                             group lookup calls, such as
@@ -3287,7 +3289,7 @@ pam_json_services = gdm-switchable-auth
                             <emphasis>subdomain_inherit</emphasis>.
                         </para>
                         <para>
-                            Default: FALSE
+                            Default: false
                         </para>
                     </listitem>
                 </varlistentry>
@@ -3514,7 +3516,7 @@ pam_json_services = gdm-switchable-auth
                             <emphasis>NOTE:</emphasis> Sudo rules are
                             periodically downloaded in the background unless
                             the sudo provider is explicitly disabled. Set
-                            <emphasis>sudo_provider = None</emphasis> to
+                            <emphasis>sudo_provider = none</emphasis> to
                             disable all sudo-related activity in SSSD if you do
                             not want to use sudo with SSSD at all.
                         </para>
@@ -3965,11 +3967,11 @@ pam_json_services = gdm-switchable-auth
                         <para>
                             If fully qualified domain names (or _srv_) are used
                             in the SSSD configuration, setting this option
-                            to FALSE can prevent unnecessary DNS lookups in such
+                            to false can prevent unnecessary DNS lookups in such
                             environments.
                         </para>
                         <para>
-                            Default: TRUE
+                            Default: true
                         </para>
                     </listitem>
                 </varlistentry>
@@ -4028,7 +4030,7 @@ pam_json_services = gdm-switchable-auth
                             Possible option values are:
                         <variablelist>
                             <varlistentry>
-                                <term>True</term>
+                                <term>true</term>
                                 <listitem>
                                     <para>
                                         Case sensitive. This value is invalid
@@ -4037,7 +4039,7 @@ pam_json_services = gdm-switchable-auth
                                 </listitem>
                             </varlistentry>
                             <varlistentry>
-                                <term>False</term>
+                                <term>false</term>
                                 <listitem>
                                     <para>Case insensitive.</para>
                                 </listitem>
@@ -4046,7 +4048,7 @@ pam_json_services = gdm-switchable-auth
                                 <term>Preserving</term>
                                 <listitem>
                                     <para>
-                                        Same as False (case insensitive), but
+                                        Same as false (case insensitive), but
                                         does not lowercase names in the result
                                         of NSS operations. Note that name
                                         aliases (and in case of services also
@@ -4069,7 +4071,7 @@ pam_json_services = gdm-switchable-auth
                             <emphasis>subdomain_inherit</emphasis>.
                         </para>
                         <para>
-                            Default: True (False for AD provider)
+                            Default: true (false for AD provider)
                         </para>
                     </listitem>
                 </varlistentry>
@@ -4091,7 +4093,7 @@ pam_json_services = gdm-switchable-auth
                             id-mapping.
                         </para>
                         <para>
-                            Default: False (True for IdP provider)
+                            Default: false (true for IdP provider)
                         </para>
                     </listitem>
                 </varlistentry>
@@ -4386,15 +4388,15 @@ local_auth_policy = only
                         <para>
                             For the LDAP based id providers (LDAP, IPA and
                             AD) the default for the configured domain is
-                            typically False because the sources have the
+                            typically false because the sources have the
                             concept of a primary group.
                             <phrase condition="with_idp_provider">The IdP id
-                            provider is using True because IdPs typically do
+                            provider is using true because IdPs typically do
                             not have primary groups.</phrase>
                         </para>
                         <para>
-                            For subdomains, the default value is False for
-                            subdomains that use assigned POSIX IDs and True
+                            For subdomains, the default value is false for
+                            subdomains that use assigned POSIX IDs and true
                             for subdomains that use automatic ID-mapping.
                         </para>
                         <para>
@@ -4661,7 +4663,7 @@ ldap_user_extra_attrs = phone:telephoneNumber
                             <listitem>
                                 <para>LDAP:(userCertificate;binary={cert!bin})
                                 for LDAP based providers like
-                                <quote>ldap</quote>, <quote>AD</quote> or
+                                <quote>ldap</quote>, <quote>ad</quote> or
                                 <quote>ipa</quote>.</para>
                             </listitem>
                             <listitem>
@@ -4754,7 +4756,7 @@ ldap_user_extra_attrs = phone:telephoneNumber
                         the second factor </para></listitem>
                         </varlistentry>
                         <varlistentry><term>single_prompt</term>
-                        <listitem><para>boolean value, if True there will be
+                        <listitem><para>boolean value, if true there will be
                         only a single prompt using the value of first_prompt
                         where it is expected that both factors are entered as a
                         single string. Please note that both factors have to be
@@ -4790,7 +4792,7 @@ ldap_user_extra_attrs = phone:telephoneNumber
                     <varlistentry>
                         <term>interactive</term>
                         <listitem>
-                            <para>boolean value, if True prompt a message and wait
+                            <para>boolean value, if true prompt a message and wait
                                   before testing the presence of a passkey device.
                                   Recommended if your device doesn’t have a
                                   tactile trigger.
@@ -4807,7 +4809,7 @@ ldap_user_extra_attrs = phone:telephoneNumber
                     <varlistentry>
                         <term>touch</term>
                         <listitem>
-                            <para>boolean value, if True prompt a message to
+                            <para>boolean value, if true prompt a message to
                                   remind the user to touch the device.
                             </para>
                         </listitem>
@@ -4834,11 +4836,11 @@ ldap_user_extra_attrs = phone:telephoneNumber
                     <varlistentry>
                         <term>interactive</term>
                         <listitem>
-                            <para>boolean value, if True prompt a message after
+                            <para>boolean value, if true prompt a message after
                                   asking the user to authenticate, and wait
                                   before requesting the access token.
                             </para>
-                            <para>If False, make sure to set the
+                            <para>If false, make sure to set the
                                   <quote>idp_request_timeout</quote>
                                   sufficiently high, to give the user time to
                                   authenticate.
@@ -4889,12 +4891,12 @@ ldap_user_extra_attrs = phone:telephoneNumber
                     <varlistentry>
                         <term>user_name_hint</term>
                         <listitem>
-                            <para>boolean value, if True ask for a user name
+                            <para>boolean value, if true ask for a user name
                                   if no name was given before and the found
                                   certificate can be mapped to more than one
                                   user.
                             </para>
-                            <para>Default: False
+                            <para>Default: false
                             </para>
                         </listitem>
                     </varlistentry>
@@ -4940,7 +4942,7 @@ cache_credentials = true
 
 min_id = 10000
 max_id = 20000
-enumerate = False
+enumerate = false
 </programlisting>
         </para>
         <para>

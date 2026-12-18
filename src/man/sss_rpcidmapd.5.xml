@@ -73,7 +73,7 @@
                             optimisation technique.
                         </para>
                         <para>
-                            Default: True
+                            Default: true
                         </para>
                     </listitem>
                 </varlistentry>

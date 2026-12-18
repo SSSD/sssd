@@ -261,7 +261,7 @@
                             Applicable only when dyndns_update is true.
                         </para>
                         <para>
-                            This option should be False in most IPA
+                            This option should be false in most IPA
                             deployments as the IPA server generates the
                             PTR records automatically when forward records
                             are changed.
@@ -272,7 +272,7 @@
                             Those updates are always sent separately.
                         </para>
                         <para>
-                            Default: False (disabled)
+                            Default: false (disabled)
                         </para>
                     </listitem>
                 </varlistentry>
@@ -285,7 +285,7 @@
                             TCP for communicating with the DNS server.
                         </para>
                         <para>
-                            Default: False (let nsupdate choose the protocol)
+                            Default: false (let nsupdate choose the protocol)
                         </para>
                     </listitem>
                 </varlistentry>
@@ -323,7 +323,7 @@
                             is enabled.
                         </para>
                         <para>
-                            Default: None (let nsupdate choose the server)
+                            Default: none (let nsupdate choose the server)
                         </para>
                     </listitem>
                 </varlistentry>
@@ -353,7 +353,7 @@
                             using  DoT.
                         </para>
                         <para>
-                            Default: None (use global certificate store)
+                            Default: none (use global certificate store)
                         </para>
                     </listitem>
                 </varlistentry>
@@ -373,7 +373,7 @@
                             both set to achieve mutual TLS authentication.
                         </para>
                         <para>
-                            Default: None (Do not use TLS authentication)
+                            Default: none (Do not use TLS authentication)
                         </para>
                     </listitem>
                 </varlistentry>
@@ -388,7 +388,7 @@
                             be in PEM format.
                         </para>
                         <para>
-                            Default: None (Do not use TLS authentication)
+                            Default: none (Do not use TLS authentication)
                         </para>
                     </listitem>
                 </varlistentry>

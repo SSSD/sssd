@@ -41,7 +41,7 @@
             file. There is no option in the Kerberos configuration to disable
             it. But the SSSD_KRB5_LOCATOR_DISABLE environment variable can be
             used to disable the plugin for individual commands. Alternatively
-            the SSSD option krb5_use_kdcinfo=False can be used to not generate
+            the SSSD option krb5_use_kdcinfo=false can be used to not generate
             the data needed by the plugin. With this the plugin is still
             called but will provide no data to the caller so that libkrb5 can
             fall back to other methods defined in krb5.conf.
