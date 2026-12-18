@@ -9,6 +9,7 @@ from __future__ import annotations
 import time
 
 import pytest
+from sssd_test_framework.markers import require_sssd_version
 from sssd_test_framework.roles.client import Client
 from sssd_test_framework.roles.generic import GenericProvider
 from sssd_test_framework.roles.kdc import KDC
@@ -21,6 +22,10 @@ from sssd_test_framework.topology import KnownTopology, KnownTopologyGroup
 @pytest.mark.ticket(gh=7375, jira="RHEL-17659")
 @pytest.mark.preferred_topology(KnownTopology.LDAP)
 @pytest.mark.topology(KnownTopologyGroup.AnyProvider)
+@pytest.mark.require(
+    require_sssd_version("2.9.5-1", distro_shortnames=("rhel",)),
+    "Needs sssd >= 2.9.5-1 on RHEL for failover_primary_timeout (RHEL-17659 / gh-7375)",
+)
 def test_failover__reactivation_timeout_is_honored(
     client: Client, provider: GenericProvider, value: int | None, expected: int
 ):
