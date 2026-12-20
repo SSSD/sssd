@@ -375,12 +375,18 @@ static int test_ipa_server_create_trusts_teardown(void **state)
 
     unlink(AD_ONEWAY_KEYTAB);
     unlink(IPA_ONEWAY_KEYTAB);
+    unlink(IPA_ONEWAY_TWO_KEYTAB);
     /* Ignore failures */
 
     /* If a test needs this variable, it should be set again in
      * each test
      */
     unsetenv("KT_CREATE_FAIL");
+
+    sysdb_subdomain_delete(test_ctx->tctx->sysdb, AD_SUBDOM_NAME);
+    sysdb_subdomain_delete(test_ctx->tctx->sysdb, AD_CHILD_NAME);
+    sysdb_subdomain_delete(test_ctx->tctx->sysdb, IPA_SUBDOM_NAME);
+    sysdb_subdomain_delete(test_ctx->tctx->sysdb, IPA_SUBDOM_TWO_NAME);
 
     talloc_free(test_ctx);
     return 0;
@@ -657,13 +663,6 @@ static void test_ipa_server_create_trusts_twoway(struct tevent_req *req)
 
     assert_null(test_ctx->ipa_ctx->server_mode->trusts->next->next->next);
 
-    /* Only this test creates the two-way subdomain keytab; clean it up
-     * here instead of in the shared teardown so that unrelated oneway
-     * tests (which fork real child processes and are sensitive to
-     * timing) are not affected by an extra, always-a-no-op unlink().
-     */
-    unlink(IPA_ONEWAY_TWO_KEYTAB);
-
     test_ev_done(test_ctx->tctx, EOK);
 }
 
@@ -826,6 +825,9 @@ static void test_ipa_server_create_oneway(void **state)
     ret = access(IPA_ONEWAY_KEYTAB, R_OK);
     assert_int_not_equal(ret, 0);
 
+    ret = access(IPA_ONEWAY_TWO_KEYTAB, R_OK);
+    assert_int_not_equal(ret, 0);
+
     assert_null(test_ctx->ipa_ctx->server_mode->trusts);
 
     test_ctx->expect_rename = true;
@@ -861,6 +863,9 @@ static void test_ipa_server_create_trusts_oneway(struct tevent_req *req)
     ret = access(IPA_ONEWAY_KEYTAB, R_OK);
     assert_int_equal(ret, 0);
 
+    ret = access(IPA_ONEWAY_TWO_KEYTAB, R_OK);
+    assert_int_equal(ret, 0);
+
     assert_trusts(test_ctx);
     test_ev_done(test_ctx->tctx, EOK);
 }
@@ -880,6 +885,10 @@ static void test_ipa_server_create_oneway_kt_exists(void **state)
 
     create_dummy_keytab(IPA_ONEWAY_KEYTAB);
     ret = access(IPA_ONEWAY_KEYTAB, R_OK);
+    assert_int_equal(ret, 0);
+
+    create_dummy_keytab(IPA_ONEWAY_TWO_KEYTAB);
+    ret = access(IPA_ONEWAY_TWO_KEYTAB, R_OK);
     assert_int_equal(ret, 0);
 
     test_ctx->expect_rename = true;
@@ -919,6 +928,10 @@ static void test_ipa_server_create_oneway_kt_refresh_fallback(void **state)
     ret = access(IPA_ONEWAY_KEYTAB, R_OK);
     assert_int_equal(ret, 0);
 
+    create_dummy_keytab(IPA_ONEWAY_TWO_KEYTAB);
+    ret = access(IPA_ONEWAY_TWO_KEYTAB, R_OK);
+    assert_int_equal(ret, 0);
+
     setenv("KT_CREATE_FAIL", "1", 1);
     test_ctx->expect_rename = false;
 
@@ -937,8 +950,9 @@ static void test_ipa_server_create_oneway_kt_refresh_fallback(void **state)
     assert_int_equal(ret, ERR_OK);
 }
 
-/* Tests case where there's no keytab and retrieving fails. Just fail the
- * request in that case
+/* Tests case where there's no keytab and retrieving fails. Individual
+ * trusted domain setup failures are isolated so the request still completes
+ * with EOK, but no trust contexts are created.
  */
 static void test_ipa_server_create_trusts_oneway_fail(struct tevent_req *req);
 
@@ -978,9 +992,185 @@ static void test_ipa_server_create_trusts_oneway_fail(struct tevent_req *req)
     errno_t ret;
 
     ret = ipa_server_create_trusts_recv(req);
-    assert_int_not_equal(ret, EOK);
+    talloc_zfree(req);
+    assert_int_equal(ret, EOK);
 
     assert_true(test_ctx->expect_rename == global_rename_called);
+    assert_null(test_ctx->ipa_ctx->server_mode->trusts);
+
+    test_ev_done(test_ctx->tctx, EOK);
+}
+
+static void test_ipa_server_create_trusts_oneway_partial_fail(struct tevent_req *req);
+
+/* Tests case where one trusted domain fails to set up (no keytab and
+ * retrieval fails) while others succeed via existing keytabs. The request
+ * must complete with EOK and initialize the remaining trusts.
+ */
+static void test_ipa_server_create_oneway_partial_fail(void **state)
+{
+    struct trust_test_ctx *test_ctx =
+        talloc_get_type(*state, struct trust_test_ctx);
+    struct tevent_req *req;
+    errno_t ret;
+
+    add_test_1way_subdomains(test_ctx);
+
+    create_dummy_keytab(AD_ONEWAY_KEYTAB);
+    ret = access(AD_ONEWAY_KEYTAB, R_OK);
+    assert_int_equal(ret, 0);
+
+    create_dummy_keytab(IPA_ONEWAY_KEYTAB);
+    ret = access(IPA_ONEWAY_KEYTAB, R_OK);
+    assert_int_equal(ret, 0);
+
+    ret = access(IPA_ONEWAY_TWO_KEYTAB, R_OK);
+    assert_int_not_equal(ret, 0);
+
+    setenv("KT_CREATE_FAIL", "1", 1);
+    test_ctx->expect_rename = false;
+
+    assert_null(test_ctx->ipa_ctx->server_mode->trusts);
+
+    req = ipa_server_create_trusts_send(test_ctx,
+                                        test_ctx->tctx->ev,
+                                        test_ctx->be_ctx,
+                                        test_ctx->ipa_ctx,
+                                        test_ctx->be_ctx->domain);
+    assert_non_null(req);
+
+    tevent_req_set_callback(req,
+                            test_ipa_server_create_trusts_oneway_partial_fail,
+                            test_ctx);
+
+    ret = test_ev_loop(test_ctx->tctx);
+    assert_int_equal(ret, ERR_OK);
+}
+
+static void test_ipa_server_create_trusts_oneway_partial_fail(struct tevent_req *req)
+{
+    struct trust_test_ctx *test_ctx = \
+        tevent_req_callback_data(req, struct trust_test_ctx);
+    struct ipa_subdom_server_ctx *iter;
+    errno_t ret;
+    int count = 0;
+
+    ret = ipa_server_create_trusts_recv(req);
+    talloc_zfree(req);
+    assert_int_equal(ret, EOK);
+
+    assert_true(test_ctx->expect_rename == global_rename_called);
+
+    DLIST_FOR_EACH(iter, test_ctx->ipa_ctx->server_mode->trusts) {
+        count++;
+        if (strcmp(iter->dom->name, AD_SUBDOM_NAME) == 0) {
+            assert_trust_object(iter,
+                                AD_SUBDOM_NAME,
+                                AD_SUBDOM_REALM,
+                                AD_SUBDOM_SID,
+                                AD_ONEWAY_KEYTAB,
+                                ONEWAY_PRINC,
+                                AD_SUBDOM_REALM);
+        } else if (strcmp(iter->dom->name, AD_CHILD_NAME) == 0) {
+            assert_trust_object(iter,
+                                AD_CHILD_NAME,
+                                AD_CHILD_REALM,
+                                AD_CHILD_SID,
+                                AD_ONEWAY_KEYTAB,
+                                ONEWAY_PRINC,
+                                AD_SUBDOM_REALM);
+        } else if (strcmp(iter->dom->name, IPA_SUBDOM_NAME) == 0) {
+            assert_trust_object(iter,
+                                IPA_SUBDOM_NAME,
+                                IPA_SUBDOM_REALM,
+                                IPA_SUBDOM_SID,
+                                IPA_ONEWAY_KEYTAB,
+                                ONEWAY_PRINC,
+                                IPA_SUBDOM_REALM);
+        } else {
+            fail_msg("Unexpected trust domain: %s", iter->dom->name);
+        }
+    }
+    assert_int_equal(count, 3);
+
+    test_ev_done(test_ctx->tctx, EOK);
+}
+
+static void test_ipa_server_create_trusts_outbound_ipa_skip(struct tevent_req *req);
+
+/* Tests that outbound-only IPA-to-IPA trusts (direction 0x2 only) are skipped
+ * while inbound/two-way IPA trusts are still initialized.
+ */
+static void test_ipa_server_create_outbound_ipa_skip(void **state)
+{
+    struct trust_test_ctx *test_ctx =
+        talloc_get_type(*state, struct trust_test_ctx);
+    struct tevent_req *req;
+    errno_t ret;
+
+    ret = sysdb_subdomain_store(test_ctx->tctx->sysdb,
+                                IPA_SUBDOM_NAME, IPA_SUBDOM_REALM,
+                                NULL, IPA_SUBDOM_NAME, IPA_SUBDOM_SID,
+                                MPG_ENABLED, IPA_SUBDOM_REALM,
+                                0x1 | 0x2, IPA_TRUST_IPA, NULL);
+    assert_int_equal(ret, EOK);
+
+    ret = sysdb_subdomain_store(test_ctx->tctx->sysdb,
+                                IPA_SUBDOM_TWO_NAME, IPA_SUBDOM_TWO_REALM,
+                                NULL, IPA_SUBDOM_TWO_NAME, IPA_SUBDOM_TWO_SID,
+                                MPG_ENABLED, IPA_SUBDOM_TWO_REALM,
+                                0x2, IPA_TRUST_IPA, NULL);
+    assert_int_equal(ret, EOK);
+
+    ret = sysdb_update_subdomains(test_ctx->tctx->dom, test_ctx->tctx->confdb);
+    assert_int_equal(ret, EOK);
+
+    test_ctx->expect_rename = true;
+
+    assert_null(test_ctx->ipa_ctx->server_mode->trusts);
+
+    req = ipa_server_create_trusts_send(test_ctx,
+                                        test_ctx->tctx->ev,
+                                        test_ctx->be_ctx,
+                                        test_ctx->ipa_ctx,
+                                        test_ctx->be_ctx->domain);
+    assert_non_null(req);
+
+    tevent_req_set_callback(req,
+                            test_ipa_server_create_trusts_outbound_ipa_skip,
+                            test_ctx);
+
+    ret = test_ev_loop(test_ctx->tctx);
+    assert_int_equal(ret, ERR_OK);
+}
+
+static void test_ipa_server_create_trusts_outbound_ipa_skip(struct tevent_req *req)
+{
+    struct trust_test_ctx *test_ctx = \
+        tevent_req_callback_data(req, struct trust_test_ctx);
+    errno_t ret;
+
+    ret = ipa_server_create_trusts_recv(req);
+    talloc_zfree(req);
+    assert_int_equal(ret, EOK);
+
+    assert_true(test_ctx->expect_rename == global_rename_called);
+
+    ret = access(IPA_ONEWAY_KEYTAB, R_OK);
+    assert_int_equal(ret, 0);
+
+    ret = access(IPA_ONEWAY_TWO_KEYTAB, R_OK);
+    assert_int_not_equal(ret, 0);
+
+    assert_non_null(test_ctx->ipa_ctx->server_mode->trusts);
+    assert_null(test_ctx->ipa_ctx->server_mode->trusts->next);
+    assert_trust_object(test_ctx->ipa_ctx->server_mode->trusts,
+                        IPA_SUBDOM_NAME,
+                        IPA_SUBDOM_REALM,
+                        IPA_SUBDOM_SID,
+                        IPA_ONEWAY_KEYTAB,
+                        ONEWAY_PRINC,
+                        IPA_SUBDOM_REALM);
 
     test_ev_done(test_ctx->tctx, EOK);
 }
@@ -1045,6 +1235,12 @@ int main(int argc, const char *argv[])
                                         test_ipa_server_create_trusts_setup,
                                         test_ipa_server_create_trusts_teardown),
         cmocka_unit_test_setup_teardown(test_ipa_server_create_oneway_kt_refresh_fail,
+                                        test_ipa_server_create_trusts_setup,
+                                        test_ipa_server_create_trusts_teardown),
+        cmocka_unit_test_setup_teardown(test_ipa_server_create_oneway_partial_fail,
+                                        test_ipa_server_create_trusts_setup,
+                                        test_ipa_server_create_trusts_teardown),
+        cmocka_unit_test_setup_teardown(test_ipa_server_create_outbound_ipa_skip,
                                         test_ipa_server_create_trusts_setup,
                                         test_ipa_server_create_trusts_teardown),
         cmocka_unit_test_setup_teardown(test_ipa_server_trust_oneway_init,
