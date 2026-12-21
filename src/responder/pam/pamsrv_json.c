@@ -592,6 +592,7 @@ init_auth_data(TALLOC_CTX *mem_ctx, struct confdb_ctx *cdb,
     ret = obtain_oauth2_data(mem_ctx, pd, *_auth_data);
     if (ret == ENOENT) {
         (*_auth_data)->oauth2->enabled = false;
+	ret = EOK;
     } else if (ret != EOK) {
         DEBUG(SSSDBG_CRIT_FAILURE, "Failure to obtain OAUTH2 data.\n");
         goto done;
