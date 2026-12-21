@@ -712,7 +712,9 @@ dist_noinst_HEADERS = \
     src/util/sss_client_envs.h \
     src/util/sss_bot.h \
     src/util/sss_bot_parser.h \
+    src/util/sss_ipa_claims.h \
     src/tests/cmocka/sss_bot_test_data.h \
+    src/tests/cmocka/sss_ipa_claims_test_data.h \
     src/util/sss_cli_cmd.h \
     src/util/sss_chain_id_tevent.h \
     src/util/sss_chain_id.h \
@@ -2489,6 +2491,10 @@ test_sbus_opath_LDADD = \
 
 if HAVE_CMOCKA
 
+if HAVE_IPA_PAC_CLAIMS
+non_interactive_cmocka_based_tests += test_sss_ipa_claims
+endif
+
 TEST_MOCK_RESP_OBJ = \
      src/tests/cmocka/common_mock_resp.c \
      src/tests/cmocka/common_mock_resp_dp.c \
@@ -2693,6 +2699,18 @@ test_oidc_user_id_LDADD = \
     $(JANSSON_LIBS) \
     $(CRYPTO_LIBS) \
     $(NULL)
+
+test_sss_ipa_claims_SOURCES = \
+    src/tests/cmocka/test_sss_ipa_claims.c \
+    src/util/sss_ipa_claims.c
+test_sss_ipa_claims_CFLAGS = \
+    $(AM_CFLAGS) \
+    $(CMOCKA_CFLAGS) \
+    $(NDR_KRB5PAC_CFLAGS)
+test_sss_ipa_claims_LDADD = \
+    $(CMOCKA_LIBS) \
+    $(NDR_KRB5PAC_LIBS) \
+    $(TALLOC_LIBS)
 
 test_sss_bot_SOURCES = \
     src/tests/cmocka/test_sss_bot.c \
