@@ -21,6 +21,7 @@
 #include "config.h"
 
 #include <dhash.h>
+#include <inttypes.h>
 #include <limits.h>
 #include <talloc.h>
 #include <tevent.h>
@@ -291,10 +292,22 @@ errno_t pam_bot_export_env(struct pam_auth_req *preq,
     struct pam_bot_entry *entry;
     const char *original_name;
     const char *shell;
+    char version[21];
     errno_t ret;
 
     if (preq->bot == NULL) {
         return EOK;
+    }
+
+    if (ctx == NULL) {
+        return EIO;
+    }
+    entry = sss_ptr_hash_lookup(ctx->table, preq->bot->name,
+                                struct pam_bot_entry);
+    if (entry == NULL) {
+        /* Never open an unattributed workload session after cache expiry or
+         * when the acceptor plugin did not supply verified IPA claims. */
+        return ENOENT;
     }
 
     tmp_ctx = talloc_new(preq);
@@ -324,15 +337,32 @@ errno_t pam_bot_export_env(struct pam_auth_req *preq,
         goto done;
     }
 
-    entry = sss_ptr_hash_lookup(ctx->table, preq->bot->name,
-                                struct pam_bot_entry);
-    if (entry == NULL) {
-        ret = EOK;
+    snprintf(version, sizeof(version), "%" PRIu64, entry->claims->version);
+    ret = pam_bot_add_env(preq->pd, tmp_ctx, "SSS_BOT_CLAIM_VERSION", version);
+    if (ret != EOK) {
+        goto done;
+    }
+
+    ret = pam_bot_add_env(preq->pd, tmp_ctx, "SSS_BOT_OBO_PRINCIPAL",
+                          entry->claims->obo_principal);
+    if (ret != EOK) {
+        goto done;
+    }
+
+    ret = pam_bot_add_env(preq->pd, tmp_ctx, "SSS_BOT_OBO_USERNAME",
+                          entry->claims->obo_username);
+    if (ret != EOK) {
+        goto done;
+    }
+
+    ret = pam_bot_add_env(preq->pd, tmp_ctx, "SSS_BOT_SERVICE_PRINCIPAL",
+                          entry->claims->service_principal);
+    if (ret != EOK) {
         goto done;
     }
 
     ret = pam_bot_add_env(preq->pd, tmp_ctx,
-                          "SSS_BOT_REQUEST_ID",
+                          "SSS_BOT_SERVICE_REQUEST_ID",
                           entry->claims->service_request_id);
     if (ret != EOK) {
         goto done;

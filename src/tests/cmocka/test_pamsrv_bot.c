@@ -7,6 +7,7 @@
 #include "responder/common/responder_packet.h"
 #include "responder/pam/pamsrv.h"
 #include "responder/pam/pamsrv_bot.h"
+#include "util/sss_bot.h"
 #include "tests/cmocka/sss_ipa_claims_test_data.h"
 
 #define BOT_NAME "BOT-1000-0123456789abcdef"
@@ -197,6 +198,100 @@ static void test_large_registration_packet(void **state)
     talloc_free(ctx);
 }
 
+static struct pam_auth_req *session(TALLOC_CTX *ctx)
+{
+    struct pam_auth_req *preq = talloc_zero(ctx, struct pam_auth_req);
+
+    preq->pd = talloc_zero(preq, struct pam_data);
+    preq->domain = talloc_zero(preq, struct sss_domain_info);
+    preq->user_obj = ldb_msg_new(preq);
+    assert_int_equal(ldb_msg_add_string(preq->user_obj, SYSDB_NAME,
+                                        "alice@example.com"), EOK);
+    preq->cctx = talloc_zero(preq, struct cli_ctx);
+    preq->cctx->rctx = talloc_zero(preq, struct resp_ctx);
+    assert_int_equal(sss_bot_parse(preq, BOT_NAME, &preq->bot), EOK);
+    return preq;
+}
+
+static void test_environment(void **state)
+{
+    TALLOC_CTX *ctx = talloc_new(NULL);
+    struct tevent_context *ev = tevent_context_init(ctx);
+    struct pam_bot_ctx *cache;
+    struct pam_auth_req *preq;
+    struct response_data *response;
+    struct test_ipa_claims f;
+    DATA_BLOB body;
+    const char *expected[] = {
+        "SSS_BOT_NAME=" BOT_NAME,
+        "SSS_BOT_ORIGINAL_USER=alice@example.com",
+        "SSS_BOT_ORIGINAL_SHELL=/bin/bash",
+        "SSS_BOT_CLAIM_VERSION=1",
+        "SSS_BOT_OBO_PRINCIPAL=alice@EXAMPLE.COM",
+        "SSS_BOT_OBO_USERNAME=alice",
+        "SSS_BOT_SERVICE_PRINCIPAL=mcp/issuer@EXAMPLE.COM",
+        "SSS_BOT_SERVICE_REQUEST_ID=request-123",
+    };
+    size_t count;
+    bool found;
+
+    assert_int_equal(pam_bot_init(ctx, ev, &cache), EOK);
+    test_ipa_claims_init(&f);
+    f.entries[1][1].id = SSS_IPA_CLAIM_SERVICE_DATA "SSS_BOT_SERVICE_PRINCIPAL";
+    body = registration(ctx, &f, BOT_NAME);
+    assert_int_equal(pam_bot_register(cache, body.data, body.length), EOK);
+    /* Reusable tickets can open more than one session before cache expiry. */
+    for (size_t attempt = 0; attempt < 2; attempt++) {
+        preq = session(ctx);
+        assert_int_equal(pam_bot_export_env(preq, cache), EOK);
+        count = 0;
+        for (response = preq->pd->resp_list; response; response = response->next) {
+            assert_int_equal(response->type, SSS_PAM_ENV_ITEM);
+            found = false;
+            for (size_t i = 0; i < sizeof(expected) / sizeof(expected[0]); i++) {
+                if (strcmp((const char *)response->data, expected[i]) == 0) {
+                    assert_int_equal(response->len, strlen(expected[i]) + 1);
+                    found = true;
+                    break;
+                }
+            }
+            assert_true(found); /* No optional or legacy metadata exports. */
+            count++;
+        }
+        assert_int_equal(count, sizeof(expected) / sizeof(expected[0]));
+        talloc_free(preq);
+    }
+    talloc_free(ctx);
+}
+
+static void test_missing_context(void **state)
+{
+    TALLOC_CTX *ctx = talloc_new(NULL);
+    struct tevent_context *ev = tevent_context_init(ctx);
+    struct pam_bot_ctx *cache;
+    struct pam_auth_req *preq = session(ctx);
+    struct test_ipa_claims f;
+    DATA_BLOB body;
+
+    assert_int_equal(pam_bot_init(ctx, ev, &cache), EOK);
+    assert_int_equal(pam_bot_export_env(preq, NULL), EIO);
+    assert_int_equal(pam_bot_export_env(preq, cache), ENOENT);
+    assert_null(preq->pd->resp_list);
+    test_ipa_claims_init(&f);
+    body = registration(ctx, &f, BOT_NAME);
+    expire_immediately = true;
+    assert_int_equal(pam_bot_register(cache, body.data, body.length), EOK);
+    expire_immediately = false;
+    assert_int_equal(tevent_loop_once(ev), EOK);
+    assert_int_equal(pam_bot_export_env(preq, cache), ENOENT);
+    assert_null(preq->pd->resp_list);
+    talloc_free(preq->bot);
+    preq->bot = NULL;
+    assert_int_equal(pam_bot_export_env(preq, NULL), EOK);
+    assert_null(preq->pd->resp_list);
+    talloc_free(ctx);
+}
+
 int main(void)
 {
     const struct CMUnitTest tests[] = {
@@ -204,6 +299,8 @@ int main(void)
         cmocka_unit_test(test_expiration),
         cmocka_unit_test(test_privileged_registration),
         cmocka_unit_test(test_large_registration_packet),
+        cmocka_unit_test(test_environment),
+        cmocka_unit_test(test_missing_context),
     };
 
     return cmocka_run_group_tests(tests, NULL, NULL);
