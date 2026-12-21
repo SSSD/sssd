@@ -2,7 +2,7 @@
 Bot Account Tests
 
 Tests for bot account lookups via SSSD. Bot accounts use the naming format
-``BOT~UID~RANDOM`` and resolve to the underlying user by UID when
+``BOT-UID-RANDOM`` and resolve to the underlying user by UID when
 ``bot_accounts_enabled`` is set.
 
 :requirement: Bot Accounts
@@ -59,10 +59,10 @@ def test_bot__lookup_with_bot_accounts_enabled(client: Client, ipa: IPA, qualify
     client.sssd.domain["bot_accounts_enabled"] = "true"
     client.sssd.start()
 
-    bot_name = qualify(ipa, f"BOT~{uid}~random")
+    bot_name = qualify(ipa, f"BOT-{uid}-0123456789abcdef")
     result = client.tools.getent.passwd(bot_name)
     assert result is not None, f"Bot account '{bot_name}' was not found!"
-    assert result.name == f"BOT~{uid}~random", f"Username '{result.name}' is incorrect!"
+    assert result.name == f"BOT-{uid}-0123456789abcdef", f"Username '{result.name}' is incorrect!"
     assert result.uid == uid, f"UID {result.uid} is incorrect, {uid} expected!"
     assert result.gid == gid, f"GID {result.gid} is incorrect, {gid} expected!"
     assert result.shell == BOT_SHELL, f"Shell '{result.shell}' is incorrect, '{BOT_SHELL}' expected!"
@@ -89,7 +89,7 @@ def test_bot__lookup_with_bot_accounts_disabled(client: Client, ipa: IPA, qualif
     client.sssd.domain["bot_accounts_enabled"] = "false"
     client.sssd.start()
 
-    bot_name = qualify(ipa, f"BOT~{uid}~random")
+    bot_name = qualify(ipa, f"BOT-{uid}-0123456789abcdef")
     result = client.tools.getent.passwd(bot_name)
     assert result is None, f"Bot account '{bot_name}' should not be found when bot_accounts_enabled is false!"
 
@@ -119,7 +119,7 @@ def test_bot__lookup_initgroups(client: Client, ipa: IPA, qualify: Callable[[IPA
     client.sssd.domain["bot_accounts_enabled"] = "true"
     client.sssd.start()
 
-    bot_name = qualify(ipa, f"BOT~{uid}~random")
+    bot_name = qualify(ipa, f"BOT-{uid}-0123456789abcdef")
 
     result = client.tools.getent.passwd(bot_name)
     assert result is not None, f"Bot account '{bot_name}' was not found!"
@@ -183,14 +183,14 @@ def test_bot__lookup_with_different_random_parts(client: Client, ipa: IPA):
     client.sssd.domain["bot_accounts_enabled"] = "true"
     client.sssd.start()
 
-    result_a = client.tools.getent.passwd(f"BOT~{uid}~aaa")
-    assert result_a is not None, "Bot account 'BOT~10001~aaa' was not found!"
-    assert result_a.name == f"BOT~{uid}~aaa"
+    result_a = client.tools.getent.passwd(f"BOT-{uid}-aaaaaaaaaaaaaaaa")
+    assert result_a is not None, "Bot account 'BOT-10001-aaaaaaaaaaaaaaaa' was not found!"
+    assert result_a.name == f"BOT-{uid}-aaaaaaaaaaaaaaaa"
     assert result_a.uid == uid
 
-    result_b = client.tools.getent.passwd(f"BOT~{uid}~bbb")
-    assert result_b is not None, "Bot account 'BOT~10001~bbb' was not found!"
-    assert result_b.name == f"BOT~{uid}~bbb"
+    result_b = client.tools.getent.passwd(f"BOT-{uid}-bbbbbbbbbbbbbbbb")
+    assert result_b is not None, "Bot account 'BOT-10001-bbbbbbbbbbbbbbbb' was not found!"
+    assert result_b.name == f"BOT-{uid}-bbbbbbbbbbbbbbbb"
     assert result_b.uid == uid
 
 
@@ -227,7 +227,7 @@ def test_bot__memcache_lookup_with_bot_accounts_enabled(client: Client, ipa: IPA
 
     client.sssd.stop()
 
-    bot_name = f"BOT~{uid}~random"
+    bot_name = f"BOT-{uid}-0123456789abcdef"
     result = client.tools.getent.passwd(bot_name)
     assert result is not None, f"Bot account '{bot_name}' was not found in memcache!"
     assert result.name == bot_name, f"Username '{result.name}' is incorrect!"
@@ -269,6 +269,6 @@ def test_bot__memcache_lookup_with_bot_accounts_disabled(client: Client, ipa: IP
 
     client.sssd.stop()
 
-    bot_name = f"BOT~{uid}~random"
+    bot_name = f"BOT-{uid}-0123456789abcdef"
     result = client.tools.getent.passwd(bot_name)
     assert result is None, f"Bot account '{bot_name}' should not be found when bot_accounts_enabled is false!"

@@ -3301,7 +3301,7 @@ pam_json_services = gdm-switchable-auth
                             Bot accounts are special, ephemeral accounts,
                             that represent a workload acting on behalf of a
                             real user. The bot name has the format:
-                            BOT~$UID~$RANDOM where $UID is the user ID of the
+                            BOT-$UID-$RANDOM where $UID is the user ID of the
                             desired user and $RANDOM is an auto-generated random
                             string to distinguish between multiple workloads.
                         </para>

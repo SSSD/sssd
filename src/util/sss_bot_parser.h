@@ -24,9 +24,10 @@
 #include <stdint.h>
 #include <sys/types.h>
 
-/* Bot name format: BOT~$UID~$RND[@REALM|@DOMAIN] */
-#define SSS_BOT_PREFIX "BOT~"
+/* FreeIPA bot name format: BOT-$UID-$RND[@REALM|@DOMAIN]. */
+#define SSS_BOT_PREFIX "BOT-"
 #define SSS_BOT_PREFIX_LEN (sizeof(SSS_BOT_PREFIX) - 1)
+#define SSS_BOT_RANDOM_LEN 16
 
 /**
  * Parsed bot name data, all pointers reference the original input string.

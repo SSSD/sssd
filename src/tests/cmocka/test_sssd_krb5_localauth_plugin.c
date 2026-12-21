@@ -206,22 +206,24 @@ void test_sss_bot_userok(void **state)
         const char *lname;
         krb5_error_code kerr;
     } test_data[] = {
-        {{ 1234, "BOT~1234~abc", NSS_STATUS_SUCCESS}, "BOT~1234~abc",     0},
+        {{ 1234, "BOT-1234-0123456789abcdef", NSS_STATUS_SUCCESS},
+         "BOT-1234-0123456789abcdef", 0},
         /* UID mismatch */
-        {{ 9999, "BOT~1234~abc", NSS_STATUS_SUCCESS}, "BOT~1234~abc",
+        {{ 9999, "BOT-1234-0123456789abcdef", NSS_STATUS_SUCCESS},
+         "BOT-1234-0123456789abcdef",
                                                       KRB5_PLUGIN_NO_HANDLE},
         /* pw_name mismatch */
-        {{ 1234, "other",        NSS_STATUS_SUCCESS}, "BOT~1234~abc",
+        {{ 1234, "other", NSS_STATUS_SUCCESS}, "BOT-1234-0123456789abcdef",
                                                       KRB5_PLUGIN_NO_HANDLE},
         /* pw_name is NULL */
-        {{ 1234, NULL,           NSS_STATUS_SUCCESS}, "BOT~1234~abc",
+        {{ 1234, NULL, NSS_STATUS_SUCCESS}, "BOT-1234-0123456789abcdef",
                                                       KRB5_PLUGIN_NO_HANDLE},
         /* lname mismatch */
-        {{ 1234, "BOT~1234~abc", NSS_STATUS_SUCCESS}, "other",
+        {{ 1234, "BOT-1234-0123456789abcdef", NSS_STATUS_SUCCESS}, "other",
                                                       KRB5_PLUGIN_NO_HANDLE},
-        {{ 0, NULL, NSS_STATUS_NOTFOUND},             "BOT~1234~abc",
+        {{ 0, NULL, NSS_STATUS_NOTFOUND}, "BOT-1234-0123456789abcdef",
                                                       KRB5_PLUGIN_NO_HANDLE},
-        {{ 0, NULL, NSS_STATUS_UNAVAIL},              "BOT~1234~abc",
+        {{ 0, NULL, NSS_STATUS_UNAVAIL}, "BOT-1234-0123456789abcdef",
                                                       KRB5_PLUGIN_NO_HANDLE},
         {{ 0, NULL, 0},                               NULL,               0}
     };
@@ -232,7 +234,8 @@ void test_sss_bot_userok(void **state)
     kerr = localauth_sssd_initvt(krb5_ctx, 1, 1, (krb5_plugin_vtable) &vtable);
     assert_int_equal(kerr, 0);
 
-    kerr = krb5_parse_name(krb5_ctx, "BOT~1234~abc@REALM", &princ);
+    kerr = krb5_parse_name(krb5_ctx,
+                           "BOT-1234-0123456789abcdef@REALM", &princ);
     assert_int_equal(kerr, 0);
 
 
@@ -314,7 +317,8 @@ void test_sss_bot_an2ln(void **state)
     kerr = localauth_sssd_initvt(krb5_ctx, 1, 1, (krb5_plugin_vtable) &vtable);
     assert_int_equal(kerr, 0);
 
-    kerr = krb5_parse_name(krb5_ctx, "BOT~1234~abc@REALM", &princ);
+    kerr = krb5_parse_name(krb5_ctx,
+                           "BOT-1234-0123456789abcdef@REALM", &princ);
     assert_int_equal(kerr, 0);
 
 

@@ -20,7 +20,6 @@
 
 #include <errno.h>
 #include <stdint.h>
-#include <stdlib.h>
 #include <string.h>
 
 #include "util/sss_bot_parser.h"
@@ -28,45 +27,63 @@
 int
 sss_bot_parse_const(const char *input, struct sss_bot_parser_data *_data)
 {
-    const char *uid_start;
     const char *at_pos;
-    unsigned long uid;
-    char *uid_end;
+    const char *random;
+    uint64_t uid = 0;
+    size_t uid_len;
     size_t len;
 
-    if (input == NULL) {
-        return EINVAL;
-    }
-
-    if (strncmp(input, SSS_BOT_PREFIX, SSS_BOT_PREFIX_LEN) != 0) {
-        return EINVAL;
-    }
-
-    uid_start = input + SSS_BOT_PREFIX_LEN;
-    if (*uid_start < '0' || *uid_start > '9') {
-        return EINVAL;
-    }
-
-    errno = 0;
-    uid = strtoul(uid_start, &uid_end, 10);
-    if (errno != 0 || uid == 0 || *uid_end != '~' || uid > UINT32_MAX) {
-        return EINVAL;
-    }
-
-    /* Random part must not be empty */
-    if (uid_end[1] == '\0' || uid_end[1] == '@') {
+    if (input == NULL || _data == NULL) {
         return EINVAL;
     }
 
     at_pos = strchr(input, '@');
-    len = (at_pos != NULL) ? (size_t)(at_pos - input) : strlen(input);
+    len = at_pos != NULL ? (size_t)(at_pos - input) : strlen(input);
+    if (at_pos != NULL
+            && (at_pos[1] == '\0' || strchr(at_pos + 1, '@') != NULL)) {
+        return EINVAL;
+    }
+
+    if (len < SSS_BOT_PREFIX_LEN + 2 + SSS_BOT_RANDOM_LEN
+            || len > SSS_BOT_PREFIX_LEN + 11 + SSS_BOT_RANDOM_LEN
+            || memcmp(input, SSS_BOT_PREFIX, SSS_BOT_PREFIX_LEN) != 0) {
+        return EINVAL;
+    }
+
+    uid_len = len - SSS_BOT_PREFIX_LEN - 1 - SSS_BOT_RANDOM_LEN;
+    if (input[SSS_BOT_PREFIX_LEN] == '0'
+            || input[SSS_BOT_PREFIX_LEN + uid_len] != '-') {
+        return EINVAL;
+    }
+
+    for (size_t i = 0; i < uid_len; i++) {
+        char c = input[SSS_BOT_PREFIX_LEN + i];
+        if (c < '0' || c > '9') {
+            return EINVAL;
+        }
+        uid = uid * 10 + (c - '0');
+    }
+
+    /* Match IPA: UID zero and UINT32_MAX are not valid POSIX users. */
+    if (uid == 0 || uid >= UINT32_MAX) {
+        return EINVAL;
+    }
+
+    random = input + len - SSS_BOT_RANDOM_LEN;
+    for (size_t i = 0; i < SSS_BOT_RANDOM_LEN; i++) {
+        char c = random[i];
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'z')
+                || (c >= 'A' && c <= 'Z'))) {
+            return EINVAL;
+        }
+    }
 
     _data->input = input;
     _data->input_len = strlen(input);
     _data->name = input;
     _data->name_len = len;
-    _data->random = uid_end + 1;
-    _data->random_len = len - (size_t)(uid_end + 1 - input);
+    _data->random = random;
+    _data->random_len = SSS_BOT_RANDOM_LEN;
     _data->uid = (uint32_t)uid;
 
     return 0;

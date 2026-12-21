@@ -712,6 +712,7 @@ dist_noinst_HEADERS = \
     src/util/sss_client_envs.h \
     src/util/sss_bot.h \
     src/util/sss_bot_parser.h \
+    src/tests/cmocka/sss_bot_test_data.h \
     src/util/sss_cli_cmd.h \
     src/util/sss_chain_id_tevent.h \
     src/util/sss_chain_id.h \
