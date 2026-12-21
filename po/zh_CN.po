@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: sssd-devel@lists.fedorahosted.org\n"
-"POT-Creation-Date: 2026-10-29 07:31+0000\n"
+"POT-Creation-Date: 2026-12-21 12:41+0000\n"
 "PO-Revision-Date: 2026-11-03 18:42+0000\n"
 "Last-Translator: Transtats <suanand@redhat.com>\n"
 "Language-Team: Chinese (Simplified) <https://translate.fedoraproject.org/"
@@ -849,12 +849,12 @@ msgstr ""
 "间的时间间隔（以分钟为单位）"
 
 #: src/config/SSSDConfig/sssdoptions.py:260
-#: src/config/SSSDConfig/sssdoptions.py:457
+#: src/config/SSSDConfig/sssdoptions.py:458
 msgid "Search base for SUBID ranges"
 msgstr "搜索 SUBID 范围的基础"
 
 #: src/config/SSSDConfig/sssdoptions.py:261
-#: src/config/SSSDConfig/sssdoptions.py:514
+#: src/config/SSSDConfig/sssdoptions.py:515
 msgid "Which rules should be used to evaluate access control"
 msgstr "应该使用哪些规则来评估访问控制"
 
@@ -1000,7 +1000,7 @@ msgid "Enable DNS sites - location based service discovery"
 msgstr "启用 DNS 站点 - 基于位置的服务发现"
 
 #: src/config/SSSDConfig/sssdoptions.py:303
-#: src/config/SSSDConfig/sssdoptions.py:512
+#: src/config/SSSDConfig/sssdoptions.py:513
 msgid "LDAP filter to determine access privileges"
 msgstr "用于决定访问权限 的 LDAP 过滤器"
 
@@ -1334,594 +1334,598 @@ msgid "Disable Active Directory range retrieval"
 msgstr "禁用 Active Directory 范围检索"
 
 #: src/config/SSSDConfig/sssdoptions.py:402
-msgid "Use the ppolicy extension"
+msgid "Maximum number of range retrieval steps (0 = unlimited)"
 msgstr ""
 
 #: src/config/SSSDConfig/sssdoptions.py:403
+msgid "Use the ppolicy extension"
+msgstr ""
+
+#: src/config/SSSDConfig/sssdoptions.py:404
 msgid ""
 "Force a password change when remaining grace logins reach or go below this "
 "threshold"
 msgstr ""
 
-#: src/config/SSSDConfig/sssdoptions.py:406
+#: src/config/SSSDConfig/sssdoptions.py:407
 msgid "Length of time to wait for a search request"
 msgstr "等待搜索请求的时间长度"
 
-#: src/config/SSSDConfig/sssdoptions.py:407
+#: src/config/SSSDConfig/sssdoptions.py:408
 msgid "Length of time to wait for a enumeration request"
 msgstr "等待枚举请求的时间长度"
 
-#: src/config/SSSDConfig/sssdoptions.py:408
+#: src/config/SSSDConfig/sssdoptions.py:409
 msgid "Length of time between enumeration updates"
 msgstr "枚举更新之间的时间长度"
 
-#: src/config/SSSDConfig/sssdoptions.py:409
+#: src/config/SSSDConfig/sssdoptions.py:410
 msgid "Maximum period deviation between enumeration updates"
 msgstr "枚举更新之间的最长周期偏差"
 
-#: src/config/SSSDConfig/sssdoptions.py:410
+#: src/config/SSSDConfig/sssdoptions.py:411
 msgid "Length of time between cache cleanups"
 msgstr "两次缓存清除之间的时间长度"
 
-#: src/config/SSSDConfig/sssdoptions.py:411
+#: src/config/SSSDConfig/sssdoptions.py:412
 msgid "Maximum time deviation between cache cleanups"
 msgstr "缓存清理之间的最长时间偏差"
 
-#: src/config/SSSDConfig/sssdoptions.py:412
+#: src/config/SSSDConfig/sssdoptions.py:413
 msgid "Require TLS for ID lookups"
 msgstr "需要 TLS 进行 ID 查找"
 
-#: src/config/SSSDConfig/sssdoptions.py:413
+#: src/config/SSSDConfig/sssdoptions.py:414
 msgid "Use ID-mapping of objectSID instead of pre-set IDs"
 msgstr "使用 objectSID 的 ID 映射而不是预设的 ID"
 
-#: src/config/SSSDConfig/sssdoptions.py:414
+#: src/config/SSSDConfig/sssdoptions.py:415
 msgid "Base DN for user lookups"
 msgstr "用户查找的基本 DN"
 
-#: src/config/SSSDConfig/sssdoptions.py:415
+#: src/config/SSSDConfig/sssdoptions.py:416
 msgid "Scope of user lookups"
 msgstr "用户查找范围"
 
-#: src/config/SSSDConfig/sssdoptions.py:416
+#: src/config/SSSDConfig/sssdoptions.py:417
 msgid "Filter for user lookups"
 msgstr "用户查找过滤"
 
-#: src/config/SSSDConfig/sssdoptions.py:417
+#: src/config/SSSDConfig/sssdoptions.py:418
 msgid "Objectclass for users"
 msgstr "用户的对象类"
 
-#: src/config/SSSDConfig/sssdoptions.py:418
+#: src/config/SSSDConfig/sssdoptions.py:419
 msgid "Username attribute"
 msgstr "用户名属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:419
+#: src/config/SSSDConfig/sssdoptions.py:420
 msgid "UID attribute"
 msgstr "UID 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:420
+#: src/config/SSSDConfig/sssdoptions.py:421
 msgid "Primary GID attribute"
 msgstr "主 GID 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:421
+#: src/config/SSSDConfig/sssdoptions.py:422
 msgid "GECOS attribute"
 msgstr "GECOS 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:422
+#: src/config/SSSDConfig/sssdoptions.py:423
 msgid "Home directory attribute"
 msgstr "家目录属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:423
+#: src/config/SSSDConfig/sssdoptions.py:424
 msgid "Shell attribute"
 msgstr "Shell 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:424
+#: src/config/SSSDConfig/sssdoptions.py:425
 msgid "UUID attribute"
 msgstr "UUID 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:425
-#: src/config/SSSDConfig/sssdoptions.py:472
+#: src/config/SSSDConfig/sssdoptions.py:426
+#: src/config/SSSDConfig/sssdoptions.py:473
 msgid "objectSID attribute"
 msgstr "objectSID 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:426
+#: src/config/SSSDConfig/sssdoptions.py:427
 msgid "Active Directory primary group attribute for ID-mapping"
 msgstr "用于 ID 映射的活动目录的主组属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:427
+#: src/config/SSSDConfig/sssdoptions.py:428
 msgid "User principal attribute (for Kerberos)"
 msgstr "用户主体属性（用于 Kerberos）"
 
-#: src/config/SSSDConfig/sssdoptions.py:428
+#: src/config/SSSDConfig/sssdoptions.py:429
 msgid "Full Name"
 msgstr "全称"
 
-#: src/config/SSSDConfig/sssdoptions.py:429
+#: src/config/SSSDConfig/sssdoptions.py:430
 msgid "memberOf attribute"
 msgstr "memberOf 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:430
+#: src/config/SSSDConfig/sssdoptions.py:431
 msgid "Modification time attribute"
 msgstr "修改时间属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:431
+#: src/config/SSSDConfig/sssdoptions.py:432
 msgid "shadowLastChange attribute"
 msgstr "shadowLastChange 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:432
+#: src/config/SSSDConfig/sssdoptions.py:433
 msgid "shadowMin attribute"
 msgstr "shadowMin 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:433
+#: src/config/SSSDConfig/sssdoptions.py:434
 msgid "shadowMax attribute"
 msgstr "shadowMax 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:434
+#: src/config/SSSDConfig/sssdoptions.py:435
 msgid "shadowWarning attribute"
 msgstr "shadowWarning 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:435
+#: src/config/SSSDConfig/sssdoptions.py:436
 msgid "shadowInactive attribute"
 msgstr "shadowInactive 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:436
+#: src/config/SSSDConfig/sssdoptions.py:437
 msgid "shadowExpire attribute"
 msgstr "shadowExpire 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:437
+#: src/config/SSSDConfig/sssdoptions.py:438
 msgid "shadowFlag attribute"
 msgstr "shadowFlag 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:438
+#: src/config/SSSDConfig/sssdoptions.py:439
 msgid "Attribute listing authorized PAM services"
 msgstr "列出授权的 PAM 服务的属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:439
+#: src/config/SSSDConfig/sssdoptions.py:440
 msgid "Attribute listing authorized server hosts"
 msgstr "列出授权的服务器主机的属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:440
+#: src/config/SSSDConfig/sssdoptions.py:441
 msgid "Attribute listing authorized server rhosts"
 msgstr "列出授权的服务器 rhost 的属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:441
+#: src/config/SSSDConfig/sssdoptions.py:442
 msgid "krbLastPwdChange attribute"
 msgstr "krbLastPwdChange 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:442
+#: src/config/SSSDConfig/sssdoptions.py:443
 msgid "krbPasswordExpiration attribute"
 msgstr "krbPasswordExpiration 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:443
+#: src/config/SSSDConfig/sssdoptions.py:444
 msgid "Attribute indicating that server side password policies are active"
 msgstr "用来指示服务器端密码策略处于活动状态的属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:444
+#: src/config/SSSDConfig/sssdoptions.py:445
 msgid "accountExpires attribute of AD"
 msgstr "AD 的 accountExpires 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:445
+#: src/config/SSSDConfig/sssdoptions.py:446
 msgid "userAccountControl attribute of AD"
 msgstr "AD 的 userAccountControl 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:446
+#: src/config/SSSDConfig/sssdoptions.py:447
 msgid "nsAccountLock attribute"
 msgstr "nsAccountLock 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:447
+#: src/config/SSSDConfig/sssdoptions.py:448
 msgid "loginDisabled attribute of NDS"
 msgstr "NDS 的 loginDisabled 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:448
+#: src/config/SSSDConfig/sssdoptions.py:449
 msgid "loginExpirationTime attribute of NDS"
 msgstr "NDS 的 loginExpirationTime 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:449
+#: src/config/SSSDConfig/sssdoptions.py:450
 msgid "loginAllowedTimeMap attribute of NDS"
 msgstr "NDS 的 loginAllowedTimeMap 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:450
+#: src/config/SSSDConfig/sssdoptions.py:451
 msgid "SSH public key attribute"
 msgstr "SSH 公钥属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:451
+#: src/config/SSSDConfig/sssdoptions.py:452
 msgid "attribute listing allowed authentication types for a user"
 msgstr "列出用户允许的身份验证类型的属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:452
+#: src/config/SSSDConfig/sssdoptions.py:453
 msgid "attribute containing the X509 certificate of the user"
 msgstr "包含用户的 X509 证书的属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:453
+#: src/config/SSSDConfig/sssdoptions.py:454
 msgid "attribute containing the email address of the user"
 msgstr "包含用户电子邮件地址的属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:454
+#: src/config/SSSDConfig/sssdoptions.py:455
 msgid "attribute containing the passkey mapping data of the user"
 msgstr "包含用户的通行密钥映射数据的属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:455
+#: src/config/SSSDConfig/sssdoptions.py:456
 msgid "A list of extra attributes to download along with the user entry"
 msgstr "要与用户条目一起下载的其他属性的列表"
 
-#: src/config/SSSDConfig/sssdoptions.py:458
+#: src/config/SSSDConfig/sssdoptions.py:459
 #, fuzzy
 msgid "The object class of an subid entry in LDAP."
 msgstr "LDAP 中主机条目的对象类。"
 
-#: src/config/SSSDConfig/sssdoptions.py:459
+#: src/config/SSSDConfig/sssdoptions.py:460
 #, fuzzy
 msgid "Subordinate user ID count attribute"
 msgstr "sudo 规则用户属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:460
+#: src/config/SSSDConfig/sssdoptions.py:461
 #, fuzzy
 msgid "Subordinate group ID count attribute"
 msgstr "sudo 规则选项属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:461
+#: src/config/SSSDConfig/sssdoptions.py:462
 #, fuzzy
 msgid "User ID range start value attribute"
 msgstr "用户名属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:462
+#: src/config/SSSDConfig/sssdoptions.py:463
 #, fuzzy
 msgid "Group ID range start value attribute"
 msgstr "组 UUID 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:463
+#: src/config/SSSDConfig/sssdoptions.py:464
 msgid "Owner of an entry"
 msgstr ""
 
-#: src/config/SSSDConfig/sssdoptions.py:465
+#: src/config/SSSDConfig/sssdoptions.py:466
 msgid "Base DN for group lookups"
 msgstr "组查找的基本 DN"
 
-#: src/config/SSSDConfig/sssdoptions.py:466
+#: src/config/SSSDConfig/sssdoptions.py:467
 msgid "Objectclass for groups"
 msgstr "组的对象类"
 
-#: src/config/SSSDConfig/sssdoptions.py:467
+#: src/config/SSSDConfig/sssdoptions.py:468
 msgid "Group name"
 msgstr "组名称"
 
-#: src/config/SSSDConfig/sssdoptions.py:468
+#: src/config/SSSDConfig/sssdoptions.py:469
 msgid "Group password"
 msgstr "组密码"
 
-#: src/config/SSSDConfig/sssdoptions.py:469
+#: src/config/SSSDConfig/sssdoptions.py:470
 msgid "GID attribute"
 msgstr "GID 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:470
+#: src/config/SSSDConfig/sssdoptions.py:471
 msgid "Group member attribute"
 msgstr "组成员属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:471
+#: src/config/SSSDConfig/sssdoptions.py:472
 msgid "Group UUID attribute"
 msgstr "组 UUID 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:473
+#: src/config/SSSDConfig/sssdoptions.py:474
 msgid "Modification time attribute for groups"
 msgstr "组的修改时间属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:474
+#: src/config/SSSDConfig/sssdoptions.py:475
 msgid "Type of the group and other flags"
 msgstr "组的类型和其他标志"
 
-#: src/config/SSSDConfig/sssdoptions.py:475
+#: src/config/SSSDConfig/sssdoptions.py:476
 msgid "The LDAP group external member attribute"
 msgstr "LDAP 组外部成员属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:476
+#: src/config/SSSDConfig/sssdoptions.py:477
 msgid "Maximum nesting level SSSD will follow"
 msgstr "将遵循的最大嵌套级别 SSSD"
 
-#: src/config/SSSDConfig/sssdoptions.py:477
+#: src/config/SSSDConfig/sssdoptions.py:478
 msgid "Filter for group lookups"
 msgstr "组查询的过滤器"
 
-#: src/config/SSSDConfig/sssdoptions.py:478
+#: src/config/SSSDConfig/sssdoptions.py:479
 msgid "Scope of group lookups"
 msgstr "组查询的范围"
 
-#: src/config/SSSDConfig/sssdoptions.py:480
+#: src/config/SSSDConfig/sssdoptions.py:481
 msgid "Base DN for netgroup lookups"
 msgstr "netgroup 查找的基本 DN"
 
-#: src/config/SSSDConfig/sssdoptions.py:481
+#: src/config/SSSDConfig/sssdoptions.py:482
 msgid "Objectclass for netgroups"
 msgstr "netgroup 的对象类"
 
-#: src/config/SSSDConfig/sssdoptions.py:482
+#: src/config/SSSDConfig/sssdoptions.py:483
 msgid "Netgroup name"
 msgstr "Netgroup 名"
 
-#: src/config/SSSDConfig/sssdoptions.py:483
+#: src/config/SSSDConfig/sssdoptions.py:484
 msgid "Netgroups members attribute"
 msgstr "Netgroups 成员属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:484
+#: src/config/SSSDConfig/sssdoptions.py:485
 msgid "Netgroup triple attribute"
 msgstr "Netgroup triple 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:485
+#: src/config/SSSDConfig/sssdoptions.py:486
 msgid "Modification time attribute for netgroups"
 msgstr "netgroup 的修改时间属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:487
+#: src/config/SSSDConfig/sssdoptions.py:488
 msgid "Base DN for service lookups"
 msgstr "服务查找的基本 DN"
 
-#: src/config/SSSDConfig/sssdoptions.py:488
+#: src/config/SSSDConfig/sssdoptions.py:489
 msgid "Objectclass for services"
 msgstr "服务的对象类"
 
-#: src/config/SSSDConfig/sssdoptions.py:489
+#: src/config/SSSDConfig/sssdoptions.py:490
 msgid "Service name attribute"
 msgstr "服务名属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:490
+#: src/config/SSSDConfig/sssdoptions.py:491
 msgid "Service port attribute"
 msgstr "服务端口属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:491
+#: src/config/SSSDConfig/sssdoptions.py:492
 msgid "Service protocol attribute"
 msgstr "服务协议属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:493
+#: src/config/SSSDConfig/sssdoptions.py:494
 msgid "Lower bound for ID-mapping"
 msgstr "ID 映射的下限"
 
-#: src/config/SSSDConfig/sssdoptions.py:494
+#: src/config/SSSDConfig/sssdoptions.py:495
 msgid "Upper bound for ID-mapping"
 msgstr "ID 映射的上限"
 
-#: src/config/SSSDConfig/sssdoptions.py:495
+#: src/config/SSSDConfig/sssdoptions.py:496
 msgid "Number of IDs for each slice when ID-mapping"
 msgstr "ID 映射时每个片的 ID 数"
 
-#: src/config/SSSDConfig/sssdoptions.py:496
+#: src/config/SSSDConfig/sssdoptions.py:497
 msgid "Use autorid-compatible algorithm for ID-mapping"
 msgstr "使用与 autorid 兼容的算法进行 ID 映射"
 
-#: src/config/SSSDConfig/sssdoptions.py:497
+#: src/config/SSSDConfig/sssdoptions.py:498
 msgid "Name of the default domain for ID-mapping"
 msgstr "用于 ID 映射的默认域的名称"
 
-#: src/config/SSSDConfig/sssdoptions.py:498
+#: src/config/SSSDConfig/sssdoptions.py:499
 msgid "SID of the default domain for ID-mapping"
 msgstr "用于 ID 映射的默认域的 SID"
 
-#: src/config/SSSDConfig/sssdoptions.py:499
+#: src/config/SSSDConfig/sssdoptions.py:500
 msgid "Number of secondary slices"
 msgstr "次要切片数"
 
-#: src/config/SSSDConfig/sssdoptions.py:501
+#: src/config/SSSDConfig/sssdoptions.py:502
 msgid "Whether to use Token-Groups"
 msgstr "是否使用令牌组"
 
-#: src/config/SSSDConfig/sssdoptions.py:502
+#: src/config/SSSDConfig/sssdoptions.py:503
 msgid "Set lower boundary for allowed IDs from the LDAP server"
 msgstr "设置 LDAP 服务器允许的 ID 的下边界"
 
-#: src/config/SSSDConfig/sssdoptions.py:503
+#: src/config/SSSDConfig/sssdoptions.py:504
 msgid "Set upper boundary for allowed IDs from the LDAP server"
 msgstr "设置 LDAP 服务器允许的 ID 的上边界"
 
-#: src/config/SSSDConfig/sssdoptions.py:504
+#: src/config/SSSDConfig/sssdoptions.py:505
 msgid "DN for ppolicy queries"
 msgstr "ppolicy 查询的 DN"
 
-#: src/config/SSSDConfig/sssdoptions.py:505
+#: src/config/SSSDConfig/sssdoptions.py:506
 msgid "How many maximum entries to fetch during a wildcard request"
 msgstr "在通配符请求期间要提取多少个最大条目"
 
-#: src/config/SSSDConfig/sssdoptions.py:506
+#: src/config/SSSDConfig/sssdoptions.py:507
 msgid "Set libldap debug level"
 msgstr "设置 libldap debug 级别"
 
-#: src/config/SSSDConfig/sssdoptions.py:509
+#: src/config/SSSDConfig/sssdoptions.py:510
 msgid "Policy to evaluate the password expiration"
 msgstr "评估密码有效期的策略"
 
-#: src/config/SSSDConfig/sssdoptions.py:513
+#: src/config/SSSDConfig/sssdoptions.py:514
 msgid "Which attributes shall be used to evaluate if an account is expired"
 msgstr "应使用哪些属性来评估账户是否过期"
 
-#: src/config/SSSDConfig/sssdoptions.py:517
+#: src/config/SSSDConfig/sssdoptions.py:518
 msgid "URI of an LDAP server where password changes are allowed"
 msgstr "允许更改密码的 LDAP 服务器的 URI"
 
-#: src/config/SSSDConfig/sssdoptions.py:518
+#: src/config/SSSDConfig/sssdoptions.py:519
 msgid "URI of a backup LDAP server where password changes are allowed"
 msgstr "允许更改密码的备份 LDAP 服务器的 URI"
 
-#: src/config/SSSDConfig/sssdoptions.py:519
+#: src/config/SSSDConfig/sssdoptions.py:520
 msgid "DNS service name for LDAP password change server"
 msgstr "LDAP 密码更改服务器的 DNS 服务名称"
 
-#: src/config/SSSDConfig/sssdoptions.py:520
+#: src/config/SSSDConfig/sssdoptions.py:521
 msgid ""
 "Whether to update the ldap_user_shadow_last_change attribute after a "
 "password change"
 msgstr "更改密码后是否更新 ldap_user_shadow_last_change 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:524
+#: src/config/SSSDConfig/sssdoptions.py:525
 msgid "Base DN for sudo rules lookups"
 msgstr "sudo 规则查找的基本DN"
 
-#: src/config/SSSDConfig/sssdoptions.py:525
+#: src/config/SSSDConfig/sssdoptions.py:526
 msgid "Automatic full refresh period"
 msgstr "自动完整刷新周期"
 
-#: src/config/SSSDConfig/sssdoptions.py:526
+#: src/config/SSSDConfig/sssdoptions.py:527
 msgid "Automatic smart refresh period"
 msgstr "自动智能刷新周期"
 
-#: src/config/SSSDConfig/sssdoptions.py:527
+#: src/config/SSSDConfig/sssdoptions.py:528
 msgid "Smart and full refresh random offset"
 msgstr "智能和完整刷新随机偏移"
 
-#: src/config/SSSDConfig/sssdoptions.py:528
+#: src/config/SSSDConfig/sssdoptions.py:529
 msgid "Whether to filter rules by hostname, IP addresses and network"
 msgstr "是否按主机名，IP地址和网络过滤规则"
 
-#: src/config/SSSDConfig/sssdoptions.py:529
+#: src/config/SSSDConfig/sssdoptions.py:530
 msgid ""
 "Hostnames and/or fully qualified domain names of this machine to filter sudo "
 "rules"
 msgstr "本机的主机名和/或限定域名，用于过滤 sudo 规则"
 
-#: src/config/SSSDConfig/sssdoptions.py:530
+#: src/config/SSSDConfig/sssdoptions.py:531
 msgid "IPv4 or IPv6 addresses or network of this machine to filter sudo rules"
 msgstr "IPv4 或 IPv6 地址或本机器的网络，用于过滤 sudo 规则"
 
-#: src/config/SSSDConfig/sssdoptions.py:531
+#: src/config/SSSDConfig/sssdoptions.py:532
 msgid "Whether to include rules that contains netgroup in host attribute"
 msgstr "是否在主机属性中包含带有 netgroup 的规则"
 
-#: src/config/SSSDConfig/sssdoptions.py:532
+#: src/config/SSSDConfig/sssdoptions.py:533
 msgid ""
 "Whether to include rules that contains regular expression in host attribute"
 msgstr "是否在主机属性中包含带有正则表达式的规则"
 
-#: src/config/SSSDConfig/sssdoptions.py:533
+#: src/config/SSSDConfig/sssdoptions.py:534
 msgid "Object class for sudo rules"
 msgstr "sudo 规则的对象类"
 
-#: src/config/SSSDConfig/sssdoptions.py:534
+#: src/config/SSSDConfig/sssdoptions.py:535
 msgid "Name of attribute that is used as object class for sudo rules"
 msgstr "用作 sudo 规则的对象类的属性名称"
 
-#: src/config/SSSDConfig/sssdoptions.py:535
+#: src/config/SSSDConfig/sssdoptions.py:536
 msgid "Sudo rule name"
 msgstr "sudo 规则名"
 
-#: src/config/SSSDConfig/sssdoptions.py:536
+#: src/config/SSSDConfig/sssdoptions.py:537
 msgid "Sudo rule command attribute"
 msgstr "sudo 规则命令属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:537
+#: src/config/SSSDConfig/sssdoptions.py:538
 msgid "Sudo rule host attribute"
 msgstr "sudo 规则主机属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:538
+#: src/config/SSSDConfig/sssdoptions.py:539
 msgid "Sudo rule user attribute"
 msgstr "sudo 规则用户属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:539
+#: src/config/SSSDConfig/sssdoptions.py:540
 msgid "Sudo rule option attribute"
 msgstr "sudo 规则选项属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:540
+#: src/config/SSSDConfig/sssdoptions.py:541
 msgid "Sudo rule runas attribute"
 msgstr "sudo 规则 runas 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:541
+#: src/config/SSSDConfig/sssdoptions.py:542
 msgid "Sudo rule runasuser attribute"
 msgstr "sudo 规则 runasuser 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:542
+#: src/config/SSSDConfig/sssdoptions.py:543
 msgid "Sudo rule runasgroup attribute"
 msgstr "sudo 规则 runasgroup 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:543
+#: src/config/SSSDConfig/sssdoptions.py:544
 msgid "Sudo rule notbefore attribute"
 msgstr "sudo 规则 notbefore 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:544
+#: src/config/SSSDConfig/sssdoptions.py:545
 msgid "Sudo rule notafter attribute"
 msgstr "sudo 规则 notafter 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:545
+#: src/config/SSSDConfig/sssdoptions.py:546
 msgid "Sudo rule order attribute"
 msgstr "sudo 规则顺序属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:548
+#: src/config/SSSDConfig/sssdoptions.py:549
 msgid "Object class for automounter maps"
 msgstr "自动挂载器映射的对象类"
 
-#: src/config/SSSDConfig/sssdoptions.py:549
+#: src/config/SSSDConfig/sssdoptions.py:550
 msgid "Automounter map name attribute"
 msgstr "自动挂载器映射名称属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:550
+#: src/config/SSSDConfig/sssdoptions.py:551
 msgid "Object class for automounter map entries"
 msgstr "自动挂载器映射条目的对象类"
 
-#: src/config/SSSDConfig/sssdoptions.py:551
+#: src/config/SSSDConfig/sssdoptions.py:552
 msgid "Automounter map entry key attribute"
 msgstr "自动挂载器映射条目键的属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:552
+#: src/config/SSSDConfig/sssdoptions.py:553
 msgid "Automounter map entry value attribute"
 msgstr "自动挂载器映射条目值的属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:553
+#: src/config/SSSDConfig/sssdoptions.py:554
 msgid "Base DN for automounter map lookups"
 msgstr "自动挂载程序映射查找的基本 DN"
 
-#: src/config/SSSDConfig/sssdoptions.py:554
+#: src/config/SSSDConfig/sssdoptions.py:555
 msgid "The name of the automount master map in LDAP."
 msgstr "LDAP 中自动挂载主映射的名称。"
 
-#: src/config/SSSDConfig/sssdoptions.py:557
+#: src/config/SSSDConfig/sssdoptions.py:558
 msgid "Base DN for IP hosts lookups"
 msgstr "IP 主机查询的基础 DN"
 
-#: src/config/SSSDConfig/sssdoptions.py:558
+#: src/config/SSSDConfig/sssdoptions.py:559
 msgid "Object class for IP hosts"
 msgstr "IP 主机的对象类"
 
-#: src/config/SSSDConfig/sssdoptions.py:559
+#: src/config/SSSDConfig/sssdoptions.py:560
 msgid "IP host name attribute"
 msgstr "IP 主机名属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:560
+#: src/config/SSSDConfig/sssdoptions.py:561
 msgid "IP host number (address) attribute"
 msgstr "IP 主机号（地址）属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:561
+#: src/config/SSSDConfig/sssdoptions.py:562
 msgid "IP host entryUSN attribute"
 msgstr "IP 主机 entryUSN 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:562
+#: src/config/SSSDConfig/sssdoptions.py:563
 msgid "Base DN for IP networks lookups"
 msgstr "IP 网络查询的基础 DN"
 
-#: src/config/SSSDConfig/sssdoptions.py:563
+#: src/config/SSSDConfig/sssdoptions.py:564
 msgid "Object class for IP networks"
 msgstr "IP 网络的对象类"
 
-#: src/config/SSSDConfig/sssdoptions.py:564
+#: src/config/SSSDConfig/sssdoptions.py:565
 msgid "IP network name attribute"
 msgstr "IP 网络名称属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:565
+#: src/config/SSSDConfig/sssdoptions.py:566
 msgid "IP network number (address) attribute"
 msgstr "I P网号（地址）属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:566
+#: src/config/SSSDConfig/sssdoptions.py:567
 msgid "IP network entryUSN attribute"
 msgstr "IP 网络 entryUSN 属性"
 
-#: src/config/SSSDConfig/sssdoptions.py:569
+#: src/config/SSSDConfig/sssdoptions.py:570
 msgid "Comma separated list of allowed users"
 msgstr "以逗号分隔的允许的用户列表"
 
-#: src/config/SSSDConfig/sssdoptions.py:570
+#: src/config/SSSDConfig/sssdoptions.py:571
 msgid "Comma separated list of prohibited users"
 msgstr "以逗号分隔的不允许的用户列表"
 
-#: src/config/SSSDConfig/sssdoptions.py:571
+#: src/config/SSSDConfig/sssdoptions.py:572
 msgid ""
 "Comma separated list of groups that are allowed to log in. This applies only "
 "to groups within this SSSD domain. Local groups are not evaluated."
 msgstr ""
 "以逗号分隔的允许登录的组的列表。这只适用于此 SSSD 域内的组。本地组不被评估。"
 
-#: src/config/SSSDConfig/sssdoptions.py:573
+#: src/config/SSSDConfig/sssdoptions.py:574
 msgid ""
 "Comma separated list of groups that are explicitly denied access. This "
 "applies only to groups within this SSSD domain. Local groups are not "
@@ -1930,31 +1934,31 @@ msgstr ""
 "以逗号分隔的明确拒绝访问的组的列表。这只适用于此 SSSD 域内的组。本地组不被评"
 "估。"
 
-#: src/config/SSSDConfig/sssdoptions.py:577
+#: src/config/SSSDConfig/sssdoptions.py:578
 msgid "The number of preforked proxy children."
 msgstr "预分支代理子代的数量。"
 
-#: src/config/SSSDConfig/sssdoptions.py:580
+#: src/config/SSSDConfig/sssdoptions.py:581
 msgid "The name of the NSS library to use"
 msgstr "使用的 NSS 库的名称"
 
-#: src/config/SSSDConfig/sssdoptions.py:581
+#: src/config/SSSDConfig/sssdoptions.py:582
 msgid "The name of the NSS library to use for hosts and networks lookups"
 msgstr "用于查询主机和网络的 NSS 库名称"
 
-#: src/config/SSSDConfig/sssdoptions.py:582
+#: src/config/SSSDConfig/sssdoptions.py:583
 msgid "Whether to look up canonical group name from cache if possible"
 msgstr "如果可能，是否从缓存中查找规范的组名"
 
-#: src/config/SSSDConfig/sssdoptions.py:585
+#: src/config/SSSDConfig/sssdoptions.py:586
 msgid "PAM stack to use"
 msgstr "使用的 PAM 堆栈"
 
-#: src/config/SSSDConfig/sssdoptions.py:588
+#: src/config/SSSDConfig/sssdoptions.py:589
 msgid "Path of passwd file sources."
 msgstr "passwd 文件源的路径。"
 
-#: src/config/SSSDConfig/sssdoptions.py:589
+#: src/config/SSSDConfig/sssdoptions.py:590
 msgid "Path of group file sources."
 msgstr "group 文件源的路径。"
 
@@ -2048,33 +2052,33 @@ msgstr ""
 msgid "Domain of the information provider (mandatory)"
 msgstr "信息提供者的域（强制）"
 
-#: src/sss_client/common.c:1208
+#: src/sss_client/common.c:1209
 #, fuzzy
 msgid "Socket has wrong ownership or permissions."
 msgstr "公共套接字有错误的所有权或权限。"
 
-#: src/sss_client/common.c:1211
+#: src/sss_client/common.c:1212
 msgid "Unexpected format of the server credential message."
 msgstr "服务器凭证消息的格式异常。"
 
-#: src/sss_client/common.c:1214
+#: src/sss_client/common.c:1215
 #, fuzzy
 msgid "SSSD is not run by trusted user."
 msgstr "SSSD 没有由 root 运行。"
 
-#: src/sss_client/common.c:1217
+#: src/sss_client/common.c:1218
 msgid "SSSD socket does not exist."
 msgstr "SSSD socket 不存在。"
 
-#: src/sss_client/common.c:1220
+#: src/sss_client/common.c:1221
 msgid "Cannot get stat of SSSD socket."
 msgstr "无法获取 SSSD socket 的统计数据。"
 
-#: src/sss_client/common.c:1225
+#: src/sss_client/common.c:1226
 msgid "An error occurred, but no description can be found."
 msgstr "发生错误，但找不到描述信息。"
 
-#: src/sss_client/common.c:1231
+#: src/sss_client/common.c:1232
 msgid "Unexpected error while looking for an error description"
 msgstr "查找错误说明时出现意外错误"
 
@@ -2209,6 +2213,16 @@ msgstr "第一因素（当前密码）： "
 #: src/sss_client/pam_sss.c:3111
 msgid "Current Password: "
 msgstr "当前密码： "
+
+#: src/sss_client/pam_sss.c:3186
+#, fuzzy
+msgid "Please insert smart card labeled\n"
+msgstr "请（重新）插入（不同的）智能卡"
+
+#: src/sss_client/pam_sss.c:3187
+#, fuzzy
+msgid "Please insert smart card"
+msgstr "请（重新）插入（不同的）智能卡"
 
 #: src/sss_client/pam_sss.c:3485
 msgid "Password expired. Change your password now."

@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: sssd-devel@lists.fedorahosted.org\n"
-"POT-Creation-Date: 2026-10-29 07:31+0000\n"
+"POT-Creation-Date: 2026-12-21 12:41+0000\n"
 "PO-Revision-Date: 2026-11-03 19:07+0000\n"
 "Last-Translator: seo hojin <jinswhat@naver.com>\n"
 "Language-Team: Korean <https://translate.fedoraproject.org/projects/sssd/"
@@ -860,12 +860,12 @@ msgstr ""
 "색 간격(분)입니다"
 
 #: src/config/SSSDConfig/sssdoptions.py:260
-#: src/config/SSSDConfig/sssdoptions.py:457
+#: src/config/SSSDConfig/sssdoptions.py:458
 msgid "Search base for SUBID ranges"
 msgstr "SUBID 범위를 위한 기반 검색"
 
 #: src/config/SSSDConfig/sssdoptions.py:261
-#: src/config/SSSDConfig/sssdoptions.py:514
+#: src/config/SSSDConfig/sssdoptions.py:515
 msgid "Which rules should be used to evaluate access control"
 msgstr "액세스 제어를 평가하기 위해 사용해야 하는 규칙"
 
@@ -1014,7 +1014,7 @@ msgid "Enable DNS sites - location based service discovery"
 msgstr "DNS 사이트 활성화 - 위치 기반 서비스 검색"
 
 #: src/config/SSSDConfig/sssdoptions.py:303
-#: src/config/SSSDConfig/sssdoptions.py:512
+#: src/config/SSSDConfig/sssdoptions.py:513
 msgid "LDAP filter to determine access privileges"
 msgstr "액세스 권한을 결정하는 LDAP 필터"
 
@@ -1354,10 +1354,14 @@ msgid "Disable Active Directory range retrieval"
 msgstr "Active Directory 범위 검색 비활성화"
 
 #: src/config/SSSDConfig/sssdoptions.py:402
+msgid "Maximum number of range retrieval steps (0 = unlimited)"
+msgstr ""
+
+#: src/config/SSSDConfig/sssdoptions.py:403
 msgid "Use the ppolicy extension"
 msgstr "ppolicy 확장 사용"
 
-#: src/config/SSSDConfig/sssdoptions.py:403
+#: src/config/SSSDConfig/sssdoptions.py:404
 msgid ""
 "Force a password change when remaining grace logins reach or go below this "
 "threshold"
@@ -1365,432 +1369,432 @@ msgstr ""
 "임시 허용 로그인이 해당 임계값에 도달하거나 그 아래로 갈 때에 비밀번호를 변경"
 "을 강제합니다"
 
-#: src/config/SSSDConfig/sssdoptions.py:406
+#: src/config/SSSDConfig/sssdoptions.py:407
 msgid "Length of time to wait for a search request"
 msgstr "검색 요청 대기 시간"
 
-#: src/config/SSSDConfig/sssdoptions.py:407
+#: src/config/SSSDConfig/sssdoptions.py:408
 msgid "Length of time to wait for a enumeration request"
 msgstr "열거 요청을 대기할 시간"
 
-#: src/config/SSSDConfig/sssdoptions.py:408
+#: src/config/SSSDConfig/sssdoptions.py:409
 msgid "Length of time between enumeration updates"
 msgstr "열거된 최신화 사이의 시간"
 
-#: src/config/SSSDConfig/sssdoptions.py:409
+#: src/config/SSSDConfig/sssdoptions.py:410
 msgid "Maximum period deviation between enumeration updates"
 msgstr "열거된 최신화 사이의 최대 기간 편차"
 
-#: src/config/SSSDConfig/sssdoptions.py:410
+#: src/config/SSSDConfig/sssdoptions.py:411
 msgid "Length of time between cache cleanups"
 msgstr "캐쉬 정리 사이의 대기 시간"
 
-#: src/config/SSSDConfig/sssdoptions.py:411
+#: src/config/SSSDConfig/sssdoptions.py:412
 msgid "Maximum time deviation between cache cleanups"
 msgstr "캐쉬 정리 사이의 최대 시간 편차"
 
-#: src/config/SSSDConfig/sssdoptions.py:412
+#: src/config/SSSDConfig/sssdoptions.py:413
 msgid "Require TLS for ID lookups"
 msgstr "ID 검색에 TLS 필요"
 
-#: src/config/SSSDConfig/sssdoptions.py:413
+#: src/config/SSSDConfig/sssdoptions.py:414
 msgid "Use ID-mapping of objectSID instead of pre-set IDs"
 msgstr "사전 설정된 ID 대신 objectSID의 ID 매핑 사용"
 
-#: src/config/SSSDConfig/sssdoptions.py:414
+#: src/config/SSSDConfig/sssdoptions.py:415
 msgid "Base DN for user lookups"
 msgstr "사용자 검색을 위한 기본 DN"
 
-#: src/config/SSSDConfig/sssdoptions.py:415
+#: src/config/SSSDConfig/sssdoptions.py:416
 msgid "Scope of user lookups"
 msgstr "사용자 검색 범위"
 
-#: src/config/SSSDConfig/sssdoptions.py:416
+#: src/config/SSSDConfig/sssdoptions.py:417
 msgid "Filter for user lookups"
 msgstr "사용자 검색 필터링"
 
-#: src/config/SSSDConfig/sssdoptions.py:417
+#: src/config/SSSDConfig/sssdoptions.py:418
 msgid "Objectclass for users"
 msgstr "사용자를 위한 오브젝트 클래스"
 
-#: src/config/SSSDConfig/sssdoptions.py:418
+#: src/config/SSSDConfig/sssdoptions.py:419
 msgid "Username attribute"
 msgstr "사용자 이름 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:419
+#: src/config/SSSDConfig/sssdoptions.py:420
 msgid "UID attribute"
 msgstr "UID 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:420
+#: src/config/SSSDConfig/sssdoptions.py:421
 msgid "Primary GID attribute"
 msgstr "기본 GID 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:421
+#: src/config/SSSDConfig/sssdoptions.py:422
 msgid "GECOS attribute"
 msgstr "GECOS 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:422
+#: src/config/SSSDConfig/sssdoptions.py:423
 msgid "Home directory attribute"
 msgstr "홈 디렉토리 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:423
+#: src/config/SSSDConfig/sssdoptions.py:424
 msgid "Shell attribute"
 msgstr "쉘 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:424
+#: src/config/SSSDConfig/sssdoptions.py:425
 msgid "UUID attribute"
 msgstr "UUID 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:425
-#: src/config/SSSDConfig/sssdoptions.py:472
+#: src/config/SSSDConfig/sssdoptions.py:426
+#: src/config/SSSDConfig/sssdoptions.py:473
 msgid "objectSID attribute"
 msgstr "objectSID 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:426
+#: src/config/SSSDConfig/sssdoptions.py:427
 msgid "Active Directory primary group attribute for ID-mapping"
 msgstr "ID-mapping의 Active Directory 기본 그룹 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:427
+#: src/config/SSSDConfig/sssdoptions.py:428
 msgid "User principal attribute (for Kerberos)"
 msgstr "사용자 주체 속성(Kerberos용)"
 
-#: src/config/SSSDConfig/sssdoptions.py:428
+#: src/config/SSSDConfig/sssdoptions.py:429
 msgid "Full Name"
 msgstr "성명"
 
-#: src/config/SSSDConfig/sssdoptions.py:429
+#: src/config/SSSDConfig/sssdoptions.py:430
 msgid "memberOf attribute"
 msgstr "memberOf 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:430
+#: src/config/SSSDConfig/sssdoptions.py:431
 msgid "Modification time attribute"
 msgstr "수정 시간 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:431
+#: src/config/SSSDConfig/sssdoptions.py:432
 msgid "shadowLastChange attribute"
 msgstr "shadowLastChange 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:432
+#: src/config/SSSDConfig/sssdoptions.py:433
 msgid "shadowMin attribute"
 msgstr "shadowMin 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:433
+#: src/config/SSSDConfig/sssdoptions.py:434
 msgid "shadowMax attribute"
 msgstr "ShadowMax 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:434
+#: src/config/SSSDConfig/sssdoptions.py:435
 msgid "shadowWarning attribute"
 msgstr "shadowWarning 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:435
+#: src/config/SSSDConfig/sssdoptions.py:436
 msgid "shadowInactive attribute"
 msgstr "shadowInactive 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:436
+#: src/config/SSSDConfig/sssdoptions.py:437
 msgid "shadowExpire attribute"
 msgstr "shadowExpire 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:437
+#: src/config/SSSDConfig/sssdoptions.py:438
 msgid "shadowFlag attribute"
 msgstr "shadowFlag 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:438
+#: src/config/SSSDConfig/sssdoptions.py:439
 msgid "Attribute listing authorized PAM services"
 msgstr "승인된 PAM 서비스 나열 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:439
+#: src/config/SSSDConfig/sssdoptions.py:440
 msgid "Attribute listing authorized server hosts"
 msgstr "승인된 서버 호스트 나열 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:440
+#: src/config/SSSDConfig/sssdoptions.py:441
 msgid "Attribute listing authorized server rhosts"
 msgstr "권한 있는 서버 rhosts 나열 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:441
+#: src/config/SSSDConfig/sssdoptions.py:442
 msgid "krbLastPwdChange attribute"
 msgstr "krbLastPwdChange 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:442
+#: src/config/SSSDConfig/sssdoptions.py:443
 msgid "krbPasswordExpiration attribute"
 msgstr "krbPasswordExpiration 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:443
+#: src/config/SSSDConfig/sssdoptions.py:444
 msgid "Attribute indicating that server side password policies are active"
 msgstr "서버 측 암호 정책이 활성 상태임을 나타내는 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:444
+#: src/config/SSSDConfig/sssdoptions.py:445
 msgid "accountExpires attribute of AD"
 msgstr "AD의 accountExpires 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:445
+#: src/config/SSSDConfig/sssdoptions.py:446
 msgid "userAccountControl attribute of AD"
 msgstr "AD의 UserAccountControl 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:446
+#: src/config/SSSDConfig/sssdoptions.py:447
 msgid "nsAccountLock attribute"
 msgstr "nsAccountLock 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:447
+#: src/config/SSSDConfig/sssdoptions.py:448
 msgid "loginDisabled attribute of NDS"
 msgstr "NDS의 loginDisabled 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:448
+#: src/config/SSSDConfig/sssdoptions.py:449
 msgid "loginExpirationTime attribute of NDS"
 msgstr "NDS의 loginExpirationTime 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:449
+#: src/config/SSSDConfig/sssdoptions.py:450
 msgid "loginAllowedTimeMap attribute of NDS"
 msgstr "NDS의 loginAllowedTimeMap 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:450
+#: src/config/SSSDConfig/sssdoptions.py:451
 msgid "SSH public key attribute"
 msgstr "SSH 공개 키 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:451
+#: src/config/SSSDConfig/sssdoptions.py:452
 msgid "attribute listing allowed authentication types for a user"
 msgstr "사용자에 허용된 인증 유형을 나열하는 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:452
+#: src/config/SSSDConfig/sssdoptions.py:453
 msgid "attribute containing the X509 certificate of the user"
 msgstr "사용자의 X509 인증서가 포함된 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:453
+#: src/config/SSSDConfig/sssdoptions.py:454
 msgid "attribute containing the email address of the user"
 msgstr "사용자의 이메일 주소를 포함하는 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:454
+#: src/config/SSSDConfig/sssdoptions.py:455
 msgid "attribute containing the passkey mapping data of the user"
 msgstr "사용자의 패스키 대응 자료를 포함하는 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:455
+#: src/config/SSSDConfig/sssdoptions.py:456
 msgid "A list of extra attributes to download along with the user entry"
 msgstr "사용자 항목과 함께 내려받기 하려는 추가 속성의 목록"
 
-#: src/config/SSSDConfig/sssdoptions.py:458
+#: src/config/SSSDConfig/sssdoptions.py:459
 #, fuzzy
 msgid "The object class of an subid entry in LDAP."
 msgstr "LDAP에서 호스트 항목의 개체 클래스입니다."
 
-#: src/config/SSSDConfig/sssdoptions.py:459
+#: src/config/SSSDConfig/sssdoptions.py:460
 #, fuzzy
 msgid "Subordinate user ID count attribute"
 msgstr "sudo 규칙 사용자 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:460
+#: src/config/SSSDConfig/sssdoptions.py:461
 #, fuzzy
 msgid "Subordinate group ID count attribute"
 msgstr "sudo 규칙 옵션 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:461
+#: src/config/SSSDConfig/sssdoptions.py:462
 #, fuzzy
 msgid "User ID range start value attribute"
 msgstr "사용자 이름 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:462
+#: src/config/SSSDConfig/sssdoptions.py:463
 #, fuzzy
 msgid "Group ID range start value attribute"
 msgstr "그룹 UUID 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:463
+#: src/config/SSSDConfig/sssdoptions.py:464
 msgid "Owner of an entry"
 msgstr ""
 
-#: src/config/SSSDConfig/sssdoptions.py:465
+#: src/config/SSSDConfig/sssdoptions.py:466
 msgid "Base DN for group lookups"
 msgstr "그룹 검색의 기본 DN"
 
-#: src/config/SSSDConfig/sssdoptions.py:466
+#: src/config/SSSDConfig/sssdoptions.py:467
 msgid "Objectclass for groups"
 msgstr "그룹용 개체 클래스"
 
-#: src/config/SSSDConfig/sssdoptions.py:467
+#: src/config/SSSDConfig/sssdoptions.py:468
 msgid "Group name"
 msgstr "그룹 이름"
 
-#: src/config/SSSDConfig/sssdoptions.py:468
+#: src/config/SSSDConfig/sssdoptions.py:469
 msgid "Group password"
 msgstr "그룹 비밀번호"
 
-#: src/config/SSSDConfig/sssdoptions.py:469
+#: src/config/SSSDConfig/sssdoptions.py:470
 msgid "GID attribute"
 msgstr "GID 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:470
+#: src/config/SSSDConfig/sssdoptions.py:471
 msgid "Group member attribute"
 msgstr "그룹 멤버 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:471
+#: src/config/SSSDConfig/sssdoptions.py:472
 msgid "Group UUID attribute"
 msgstr "그룹 UUID 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:473
+#: src/config/SSSDConfig/sssdoptions.py:474
 msgid "Modification time attribute for groups"
 msgstr "그룹의 수정 시간 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:474
+#: src/config/SSSDConfig/sssdoptions.py:475
 msgid "Type of the group and other flags"
 msgstr "그룹 유형 및 기타 플래그"
 
-#: src/config/SSSDConfig/sssdoptions.py:475
+#: src/config/SSSDConfig/sssdoptions.py:476
 msgid "The LDAP group external member attribute"
 msgstr "LDAP 그룹 외부 멤버 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:476
+#: src/config/SSSDConfig/sssdoptions.py:477
 msgid "Maximum nesting level SSSD will follow"
 msgstr "SSSD가 따르는 최대 중첩 수준"
 
-#: src/config/SSSDConfig/sssdoptions.py:477
+#: src/config/SSSDConfig/sssdoptions.py:478
 msgid "Filter for group lookups"
 msgstr "그룹 검색 필터링"
 
-#: src/config/SSSDConfig/sssdoptions.py:478
+#: src/config/SSSDConfig/sssdoptions.py:479
 msgid "Scope of group lookups"
 msgstr "그룹 검색 범위"
 
-#: src/config/SSSDConfig/sssdoptions.py:480
+#: src/config/SSSDConfig/sssdoptions.py:481
 msgid "Base DN for netgroup lookups"
 msgstr "netgroup 검색의 기본 DN"
 
-#: src/config/SSSDConfig/sssdoptions.py:481
+#: src/config/SSSDConfig/sssdoptions.py:482
 msgid "Objectclass for netgroups"
 msgstr "netgroup의 오브젝트 클래스"
 
-#: src/config/SSSDConfig/sssdoptions.py:482
+#: src/config/SSSDConfig/sssdoptions.py:483
 msgid "Netgroup name"
 msgstr "Netgroup 이름"
 
-#: src/config/SSSDConfig/sssdoptions.py:483
+#: src/config/SSSDConfig/sssdoptions.py:484
 msgid "Netgroups members attribute"
 msgstr "netgroups 멤버 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:484
+#: src/config/SSSDConfig/sssdoptions.py:485
 msgid "Netgroup triple attribute"
 msgstr "Netgroup Triple 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:485
+#: src/config/SSSDConfig/sssdoptions.py:486
 msgid "Modification time attribute for netgroups"
 msgstr "netgroups의 수정 시간 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:487
+#: src/config/SSSDConfig/sssdoptions.py:488
 msgid "Base DN for service lookups"
 msgstr "서비스 검색의 기본 DN"
 
-#: src/config/SSSDConfig/sssdoptions.py:488
+#: src/config/SSSDConfig/sssdoptions.py:489
 msgid "Objectclass for services"
 msgstr "서비스용 오브젝트 클래스"
 
-#: src/config/SSSDConfig/sssdoptions.py:489
+#: src/config/SSSDConfig/sssdoptions.py:490
 msgid "Service name attribute"
 msgstr "서비스 이름 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:490
+#: src/config/SSSDConfig/sssdoptions.py:491
 msgid "Service port attribute"
 msgstr "서비스 포트 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:491
+#: src/config/SSSDConfig/sssdoptions.py:492
 msgid "Service protocol attribute"
 msgstr "서비스 프로토콜 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:493
+#: src/config/SSSDConfig/sssdoptions.py:494
 msgid "Lower bound for ID-mapping"
 msgstr "ID 매핑의 바인딩 하한값"
 
-#: src/config/SSSDConfig/sssdoptions.py:494
+#: src/config/SSSDConfig/sssdoptions.py:495
 msgid "Upper bound for ID-mapping"
 msgstr "ID 매핑의 바인딩 상한값"
 
-#: src/config/SSSDConfig/sssdoptions.py:495
+#: src/config/SSSDConfig/sssdoptions.py:496
 msgid "Number of IDs for each slice when ID-mapping"
 msgstr "ID 매핑 시 각 슬라이스에 대한 ID 수"
 
-#: src/config/SSSDConfig/sssdoptions.py:496
+#: src/config/SSSDConfig/sssdoptions.py:497
 msgid "Use autorid-compatible algorithm for ID-mapping"
 msgstr "ID 매핑을 위한 autorid-compatible 알고리즘 사용"
 
-#: src/config/SSSDConfig/sssdoptions.py:497
+#: src/config/SSSDConfig/sssdoptions.py:498
 msgid "Name of the default domain for ID-mapping"
 msgstr "ID 매핑의 기본 도메인 이름"
 
-#: src/config/SSSDConfig/sssdoptions.py:498
+#: src/config/SSSDConfig/sssdoptions.py:499
 msgid "SID of the default domain for ID-mapping"
 msgstr "ID 매핑을 위한 기본 도메인의 SID"
 
-#: src/config/SSSDConfig/sssdoptions.py:499
+#: src/config/SSSDConfig/sssdoptions.py:500
 msgid "Number of secondary slices"
 msgstr "두 번째 슬라이스 수"
 
-#: src/config/SSSDConfig/sssdoptions.py:501
+#: src/config/SSSDConfig/sssdoptions.py:502
 msgid "Whether to use Token-Groups"
 msgstr "Token-Groups 사용 여부"
 
-#: src/config/SSSDConfig/sssdoptions.py:502
+#: src/config/SSSDConfig/sssdoptions.py:503
 msgid "Set lower boundary for allowed IDs from the LDAP server"
 msgstr "LDAP 서버에서 허용된 ID의 하한 경계 설정"
 
-#: src/config/SSSDConfig/sssdoptions.py:503
+#: src/config/SSSDConfig/sssdoptions.py:504
 msgid "Set upper boundary for allowed IDs from the LDAP server"
 msgstr "LDAP 서버에서 허용된 ID의 상한 경계 설정"
 
-#: src/config/SSSDConfig/sssdoptions.py:504
+#: src/config/SSSDConfig/sssdoptions.py:505
 msgid "DN for ppolicy queries"
 msgstr "ppolicy 쿼리의 DN"
 
-#: src/config/SSSDConfig/sssdoptions.py:505
+#: src/config/SSSDConfig/sssdoptions.py:506
 msgid "How many maximum entries to fetch during a wildcard request"
 msgstr "와일드카드 요청 중 가져올 최대 항목 수"
 
-#: src/config/SSSDConfig/sssdoptions.py:506
+#: src/config/SSSDConfig/sssdoptions.py:507
 msgid "Set libldap debug level"
 msgstr "libldap 디버그 수준 설정"
 
-#: src/config/SSSDConfig/sssdoptions.py:509
+#: src/config/SSSDConfig/sssdoptions.py:510
 msgid "Policy to evaluate the password expiration"
 msgstr "암호 만료 평가 정책"
 
-#: src/config/SSSDConfig/sssdoptions.py:513
+#: src/config/SSSDConfig/sssdoptions.py:514
 msgid "Which attributes shall be used to evaluate if an account is expired"
 msgstr "계정이 만료되었는지 평가하기 위해 사용할 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:517
+#: src/config/SSSDConfig/sssdoptions.py:518
 msgid "URI of an LDAP server where password changes are allowed"
 msgstr "암호 변경이 허용되는 LDAP 서버의 URI"
 
-#: src/config/SSSDConfig/sssdoptions.py:518
+#: src/config/SSSDConfig/sssdoptions.py:519
 msgid "URI of a backup LDAP server where password changes are allowed"
 msgstr "암호 변경이 허용되는 백업 LDAP 서버의 URI"
 
-#: src/config/SSSDConfig/sssdoptions.py:519
+#: src/config/SSSDConfig/sssdoptions.py:520
 msgid "DNS service name for LDAP password change server"
 msgstr "LDAP 암호 변경 서버의 DNS 서비스 이름"
 
-#: src/config/SSSDConfig/sssdoptions.py:520
+#: src/config/SSSDConfig/sssdoptions.py:521
 msgid ""
 "Whether to update the ldap_user_shadow_last_change attribute after a "
 "password change"
 msgstr ""
 "비밀번호 변경 후에 ldap_user_shadow_last_change 속성을 최신화 할지 여부"
 
-#: src/config/SSSDConfig/sssdoptions.py:524
+#: src/config/SSSDConfig/sssdoptions.py:525
 msgid "Base DN for sudo rules lookups"
 msgstr "sudo 규칙 검색의 기본 DN"
 
-#: src/config/SSSDConfig/sssdoptions.py:525
+#: src/config/SSSDConfig/sssdoptions.py:526
 msgid "Automatic full refresh period"
 msgstr "자동 전체 새로 고침 기간"
 
-#: src/config/SSSDConfig/sssdoptions.py:526
+#: src/config/SSSDConfig/sssdoptions.py:527
 msgid "Automatic smart refresh period"
 msgstr "자동 스마트 새로 고침 기간"
 
-#: src/config/SSSDConfig/sssdoptions.py:527
+#: src/config/SSSDConfig/sssdoptions.py:528
 msgid "Smart and full refresh random offset"
 msgstr "스마트 및 전체 새로 고침 임의 오프셋"
 
-#: src/config/SSSDConfig/sssdoptions.py:528
+#: src/config/SSSDConfig/sssdoptions.py:529
 msgid "Whether to filter rules by hostname, IP addresses and network"
 msgstr "호스트 이름, IP 주소 및 네트워크로 규칙을 필터링할지 여부"
 
-#: src/config/SSSDConfig/sssdoptions.py:529
+#: src/config/SSSDConfig/sssdoptions.py:530
 msgid ""
 "Hostnames and/or fully qualified domain names of this machine to filter sudo "
 "rules"
@@ -1798,149 +1802,149 @@ msgstr ""
 "sudo 규칙을 필터링하기 위한 이 시스템의 호스트 이름 및/또는 정규화된 도메인 "
 "이름"
 
-#: src/config/SSSDConfig/sssdoptions.py:530
+#: src/config/SSSDConfig/sssdoptions.py:531
 msgid "IPv4 or IPv6 addresses or network of this machine to filter sudo rules"
 msgstr ""
 "sudo 규칙을 필터링하기 위한 이 시스템의 IPv4 또는 IPv6 주소 또는 네트워크"
 
-#: src/config/SSSDConfig/sssdoptions.py:531
+#: src/config/SSSDConfig/sssdoptions.py:532
 msgid "Whether to include rules that contains netgroup in host attribute"
 msgstr "호스트 속성에 netgroup을 포함하는 규칙을 포함할지 여부"
 
-#: src/config/SSSDConfig/sssdoptions.py:532
+#: src/config/SSSDConfig/sssdoptions.py:533
 msgid ""
 "Whether to include rules that contains regular expression in host attribute"
 msgstr "호스트 속성에 정규 표현식을 포함하는 규칙을 포함할지 여부"
 
-#: src/config/SSSDConfig/sssdoptions.py:533
+#: src/config/SSSDConfig/sssdoptions.py:534
 msgid "Object class for sudo rules"
 msgstr "sudo 규칙의 오브젝트 클래스"
 
-#: src/config/SSSDConfig/sssdoptions.py:534
+#: src/config/SSSDConfig/sssdoptions.py:535
 msgid "Name of attribute that is used as object class for sudo rules"
 msgstr "sudo 규칙의 오브젝트 클래스로 사용되는 속성의 이름"
 
-#: src/config/SSSDConfig/sssdoptions.py:535
+#: src/config/SSSDConfig/sssdoptions.py:536
 msgid "Sudo rule name"
 msgstr "sudo 규칙 이름"
 
-#: src/config/SSSDConfig/sssdoptions.py:536
+#: src/config/SSSDConfig/sssdoptions.py:537
 msgid "Sudo rule command attribute"
 msgstr "sudo 규칙 명령 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:537
+#: src/config/SSSDConfig/sssdoptions.py:538
 msgid "Sudo rule host attribute"
 msgstr "sudo 규칙 호스트 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:538
+#: src/config/SSSDConfig/sssdoptions.py:539
 msgid "Sudo rule user attribute"
 msgstr "sudo 규칙 사용자 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:539
+#: src/config/SSSDConfig/sssdoptions.py:540
 msgid "Sudo rule option attribute"
 msgstr "sudo 규칙 옵션 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:540
+#: src/config/SSSDConfig/sssdoptions.py:541
 msgid "Sudo rule runas attribute"
 msgstr "sudo 규칙 runas 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:541
+#: src/config/SSSDConfig/sssdoptions.py:542
 msgid "Sudo rule runasuser attribute"
 msgstr "sudo 규칙 runasuser 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:542
+#: src/config/SSSDConfig/sssdoptions.py:543
 msgid "Sudo rule runasgroup attribute"
 msgstr "sudo 규칙 runasgroup 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:543
+#: src/config/SSSDConfig/sssdoptions.py:544
 msgid "Sudo rule notbefore attribute"
 msgstr "sudo 규칙 notfore 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:544
+#: src/config/SSSDConfig/sssdoptions.py:545
 msgid "Sudo rule notafter attribute"
 msgstr "sudo 규칙 notafter 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:545
+#: src/config/SSSDConfig/sssdoptions.py:546
 msgid "Sudo rule order attribute"
 msgstr "sudo 규칙 순서 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:548
+#: src/config/SSSDConfig/sssdoptions.py:549
 msgid "Object class for automounter maps"
 msgstr "automounter 맵의 오브젝트 클래스"
 
-#: src/config/SSSDConfig/sssdoptions.py:549
+#: src/config/SSSDConfig/sssdoptions.py:550
 msgid "Automounter map name attribute"
 msgstr "automounter 맵 이름 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:550
+#: src/config/SSSDConfig/sssdoptions.py:551
 msgid "Object class for automounter map entries"
 msgstr "automounter 맵 항목의 오브젝트 클래스"
 
-#: src/config/SSSDConfig/sssdoptions.py:551
+#: src/config/SSSDConfig/sssdoptions.py:552
 msgid "Automounter map entry key attribute"
 msgstr "automounter 맵 항목 키 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:552
+#: src/config/SSSDConfig/sssdoptions.py:553
 msgid "Automounter map entry value attribute"
 msgstr "automounter 맵 항목 값 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:553
+#: src/config/SSSDConfig/sssdoptions.py:554
 msgid "Base DN for automounter map lookups"
 msgstr "automounter 맵 검색의 기본 DN"
 
-#: src/config/SSSDConfig/sssdoptions.py:554
+#: src/config/SSSDConfig/sssdoptions.py:555
 msgid "The name of the automount master map in LDAP."
 msgstr "LDAP의 automounter 마스터 맵의 이름입니다."
 
-#: src/config/SSSDConfig/sssdoptions.py:557
+#: src/config/SSSDConfig/sssdoptions.py:558
 msgid "Base DN for IP hosts lookups"
 msgstr "IP 호스트 검색의 기본 DN"
 
-#: src/config/SSSDConfig/sssdoptions.py:558
+#: src/config/SSSDConfig/sssdoptions.py:559
 msgid "Object class for IP hosts"
 msgstr "IP 호스트용 오브젝트 클래스"
 
-#: src/config/SSSDConfig/sssdoptions.py:559
+#: src/config/SSSDConfig/sssdoptions.py:560
 msgid "IP host name attribute"
 msgstr "IP 호스트 이름 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:560
+#: src/config/SSSDConfig/sssdoptions.py:561
 msgid "IP host number (address) attribute"
 msgstr "IP 호스트 번호(address) 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:561
+#: src/config/SSSDConfig/sssdoptions.py:562
 msgid "IP host entryUSN attribute"
 msgstr "IP 호스트 항목USN 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:562
+#: src/config/SSSDConfig/sssdoptions.py:563
 msgid "Base DN for IP networks lookups"
 msgstr "IP 네트워크 검색의 기본 DN"
 
-#: src/config/SSSDConfig/sssdoptions.py:563
+#: src/config/SSSDConfig/sssdoptions.py:564
 msgid "Object class for IP networks"
 msgstr "IP 네트워크의 오브젝트 클래스"
 
-#: src/config/SSSDConfig/sssdoptions.py:564
+#: src/config/SSSDConfig/sssdoptions.py:565
 msgid "IP network name attribute"
 msgstr "IP 네트워크 이름 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:565
+#: src/config/SSSDConfig/sssdoptions.py:566
 msgid "IP network number (address) attribute"
 msgstr "IP 네트워크 번호(address) 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:566
+#: src/config/SSSDConfig/sssdoptions.py:567
 msgid "IP network entryUSN attribute"
 msgstr "IP 네트워크 항목USN 속성"
 
-#: src/config/SSSDConfig/sssdoptions.py:569
+#: src/config/SSSDConfig/sssdoptions.py:570
 msgid "Comma separated list of allowed users"
 msgstr "쉼표로 구분된 허용된 사용자 목록"
 
-#: src/config/SSSDConfig/sssdoptions.py:570
+#: src/config/SSSDConfig/sssdoptions.py:571
 msgid "Comma separated list of prohibited users"
 msgstr "쉼표로 구분된 금지된 사용자 목록"
 
-#: src/config/SSSDConfig/sssdoptions.py:571
+#: src/config/SSSDConfig/sssdoptions.py:572
 msgid ""
 "Comma separated list of groups that are allowed to log in. This applies only "
 "to groups within this SSSD domain. Local groups are not evaluated."
@@ -1948,7 +1952,7 @@ msgstr ""
 "로그인할 수 있는 쉼표로 구분된 그룹 목록입니다. 이는 이 SSSD 도메인 내의 그룹"
 "에만 적용됩니다. 로컬 그룹은 평가되지 않습니다."
 
-#: src/config/SSSDConfig/sssdoptions.py:573
+#: src/config/SSSDConfig/sssdoptions.py:574
 msgid ""
 "Comma separated list of groups that are explicitly denied access. This "
 "applies only to groups within this SSSD domain. Local groups are not "
@@ -1957,31 +1961,31 @@ msgstr ""
 "명시적으로 액세스가 거부된 그룹 목록입니다. 이는 이 SSSD 도메인 내의 그룹에"
 "만 적용됩니다. 로컬 그룹은 평가되지 않습니다."
 
-#: src/config/SSSDConfig/sssdoptions.py:577
+#: src/config/SSSDConfig/sssdoptions.py:578
 msgid "The number of preforked proxy children."
 msgstr "미리 정렬된 프락시 하위 항목 수입니다."
 
-#: src/config/SSSDConfig/sssdoptions.py:580
+#: src/config/SSSDConfig/sssdoptions.py:581
 msgid "The name of the NSS library to use"
 msgstr "사용할 NSS 라이브러리의 이름"
 
-#: src/config/SSSDConfig/sssdoptions.py:581
+#: src/config/SSSDConfig/sssdoptions.py:582
 msgid "The name of the NSS library to use for hosts and networks lookups"
 msgstr "호스트 및 네트워크 검색에 사용할 NSS 라이브러리의 이름"
 
-#: src/config/SSSDConfig/sssdoptions.py:582
+#: src/config/SSSDConfig/sssdoptions.py:583
 msgid "Whether to look up canonical group name from cache if possible"
 msgstr "가능한 경우 캐쉬에서 정식 그룹 이름을 검색할지 여부"
 
-#: src/config/SSSDConfig/sssdoptions.py:585
+#: src/config/SSSDConfig/sssdoptions.py:586
 msgid "PAM stack to use"
 msgstr "사용할 PAM 스택"
 
-#: src/config/SSSDConfig/sssdoptions.py:588
+#: src/config/SSSDConfig/sssdoptions.py:589
 msgid "Path of passwd file sources."
 msgstr "passwd 파일 소스 경로입니다."
 
-#: src/config/SSSDConfig/sssdoptions.py:589
+#: src/config/SSSDConfig/sssdoptions.py:590
 msgid "Path of group file sources."
 msgstr "그룹 파일 소스의 경로입니다."
 
@@ -2080,31 +2084,31 @@ msgstr ""
 msgid "Domain of the information provider (mandatory)"
 msgstr "정보 공급자의 도메인 (필수)"
 
-#: src/sss_client/common.c:1208
+#: src/sss_client/common.c:1209
 msgid "Socket has wrong ownership or permissions."
 msgstr "소켓이 잘못된 소유권이나 권한을 갖습니다."
 
-#: src/sss_client/common.c:1211
+#: src/sss_client/common.c:1212
 msgid "Unexpected format of the server credential message."
 msgstr "서버 인증 정보 메시지의 예기치 않은 형식입니다."
 
-#: src/sss_client/common.c:1214
+#: src/sss_client/common.c:1215
 msgid "SSSD is not run by trusted user."
 msgstr "SSSD는 신뢰하는 사용자에 의해 동작하지 않습니다."
 
-#: src/sss_client/common.c:1217
+#: src/sss_client/common.c:1218
 msgid "SSSD socket does not exist."
 msgstr "SSSD 소켓이 존재하지 않습니다."
 
-#: src/sss_client/common.c:1220
+#: src/sss_client/common.c:1221
 msgid "Cannot get stat of SSSD socket."
 msgstr "SSSD 소켓 통계를 가져올 수 없습니다."
 
-#: src/sss_client/common.c:1225
+#: src/sss_client/common.c:1226
 msgid "An error occurred, but no description can be found."
 msgstr "오류가 발생했지만 설명을 찾을 수 없습니다."
 
-#: src/sss_client/common.c:1231
+#: src/sss_client/common.c:1232
 msgid "Unexpected error while looking for an error description"
 msgstr "오류 설명을 찾는 동안 예기치 않은 오류 발생"
 
@@ -2244,6 +2248,16 @@ msgstr "첫 번째 요인 (현재 비밀번호): "
 #: src/sss_client/pam_sss.c:3111
 msgid "Current Password: "
 msgstr "현재 비밀번호: "
+
+#: src/sss_client/pam_sss.c:3186
+#, fuzzy
+msgid "Please insert smart card labeled\n"
+msgstr "다른 스마트카드를 (다시)입력해 주세요"
+
+#: src/sss_client/pam_sss.c:3187
+#, fuzzy
+msgid "Please insert smart card"
+msgstr "다른 스마트카드를 (다시)입력해 주세요"
 
 #: src/sss_client/pam_sss.c:3485
 msgid "Password expired. Change your password now."

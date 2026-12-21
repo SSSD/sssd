@@ -16,7 +16,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: sssd-devel@lists.fedorahosted.org\n"
-"POT-Creation-Date: 2026-10-29 07:31+0000\n"
+"POT-Creation-Date: 2026-12-21 12:41+0000\n"
 "PO-Revision-Date: 2026-11-09 04:47+0000\n"
 "Last-Translator: Luna Jernberg <droidbittin@gmail.com>\n"
 "Language-Team: Swedish <https://translate.fedoraproject.org/projects/sssd/"
@@ -900,12 +900,12 @@ msgstr ""
 "servern när den senaste förfrågan inte hittade någon regel"
 
 #: src/config/SSSDConfig/sssdoptions.py:260
-#: src/config/SSSDConfig/sssdoptions.py:457
+#: src/config/SSSDConfig/sssdoptions.py:458
 msgid "Search base for SUBID ranges"
 msgstr "Sökbas för SUBID-intervall"
 
 #: src/config/SSSDConfig/sssdoptions.py:261
-#: src/config/SSSDConfig/sssdoptions.py:514
+#: src/config/SSSDConfig/sssdoptions.py:515
 msgid "Which rules should be used to evaluate access control"
 msgstr "Vilka regler ska användas för att utvärdera åtkomstkontrollen"
 
@@ -1063,7 +1063,7 @@ msgid "Enable DNS sites - location based service discovery"
 msgstr "Aktivera DNS-platser - platsbaserad tjänsteidentifiering"
 
 #: src/config/SSSDConfig/sssdoptions.py:303
-#: src/config/SSSDConfig/sssdoptions.py:512
+#: src/config/SSSDConfig/sssdoptions.py:513
 msgid "LDAP filter to determine access privileges"
 msgstr "LDAP-filter för att bestämma åtkomstprivilegier"
 
@@ -1418,10 +1418,14 @@ msgid "Disable Active Directory range retrieval"
 msgstr "Inaktivera intervallhämtning i Active Directory"
 
 #: src/config/SSSDConfig/sssdoptions.py:402
+msgid "Maximum number of range retrieval steps (0 = unlimited)"
+msgstr ""
+
+#: src/config/SSSDConfig/sssdoptions.py:403
 msgid "Use the ppolicy extension"
 msgstr "Använd utökningen ppolicy"
 
-#: src/config/SSSDConfig/sssdoptions.py:403
+#: src/config/SSSDConfig/sssdoptions.py:404
 msgid ""
 "Force a password change when remaining grace logins reach or go below this "
 "threshold"
@@ -1429,401 +1433,401 @@ msgstr ""
 "Framtvinga lösenordsbyte när antalet återstående respitinloggningar når "
 "eller understiger detta tröskelvärde"
 
-#: src/config/SSSDConfig/sssdoptions.py:406
+#: src/config/SSSDConfig/sssdoptions.py:407
 msgid "Length of time to wait for a search request"
 msgstr "Tidsgräns för sökbegäran"
 
-#: src/config/SSSDConfig/sssdoptions.py:407
+#: src/config/SSSDConfig/sssdoptions.py:408
 msgid "Length of time to wait for a enumeration request"
 msgstr "Tidsgräns för uppräkningsbegäran"
 
-#: src/config/SSSDConfig/sssdoptions.py:408
+#: src/config/SSSDConfig/sssdoptions.py:409
 msgid "Length of time between enumeration updates"
 msgstr "Tidsintervallet mellan uppräkningsuppdateringar"
 
-#: src/config/SSSDConfig/sssdoptions.py:409
+#: src/config/SSSDConfig/sssdoptions.py:410
 msgid "Maximum period deviation between enumeration updates"
 msgstr "Maximal intervallavvikelse mellan uppräkningsuppdateringar"
 
-#: src/config/SSSDConfig/sssdoptions.py:410
+#: src/config/SSSDConfig/sssdoptions.py:411
 msgid "Length of time between cache cleanups"
 msgstr "Tidsintervallet mellan cacherensningar"
 
-#: src/config/SSSDConfig/sssdoptions.py:411
+#: src/config/SSSDConfig/sssdoptions.py:412
 msgid "Maximum time deviation between cache cleanups"
 msgstr "Maximal tidsavvikelse mellan cacherensningar"
 
-#: src/config/SSSDConfig/sssdoptions.py:412
+#: src/config/SSSDConfig/sssdoptions.py:413
 msgid "Require TLS for ID lookups"
 msgstr "Kräv TLS för ID-uppslagningar"
 
-#: src/config/SSSDConfig/sssdoptions.py:413
+#: src/config/SSSDConfig/sssdoptions.py:414
 msgid "Use ID-mapping of objectSID instead of pre-set IDs"
 msgstr "Använd ID-mappning av objectSID i stället för förinställda ID:n"
 
-#: src/config/SSSDConfig/sssdoptions.py:414
+#: src/config/SSSDConfig/sssdoptions.py:415
 msgid "Base DN for user lookups"
 msgstr "Bas-DN för användaruppslagningar"
 
-#: src/config/SSSDConfig/sssdoptions.py:415
+#: src/config/SSSDConfig/sssdoptions.py:416
 msgid "Scope of user lookups"
 msgstr "Omfattning för användaruppslagningar"
 
-#: src/config/SSSDConfig/sssdoptions.py:416
+#: src/config/SSSDConfig/sssdoptions.py:417
 msgid "Filter for user lookups"
 msgstr "Filter för användaruppslagningar"
 
-#: src/config/SSSDConfig/sssdoptions.py:417
+#: src/config/SSSDConfig/sssdoptions.py:418
 msgid "Objectclass for users"
 msgstr "Objektklass för användare"
 
-#: src/config/SSSDConfig/sssdoptions.py:418
+#: src/config/SSSDConfig/sssdoptions.py:419
 msgid "Username attribute"
 msgstr "Användarnamnsattribut"
 
-#: src/config/SSSDConfig/sssdoptions.py:419
+#: src/config/SSSDConfig/sssdoptions.py:420
 msgid "UID attribute"
 msgstr "UID-attribut"
 
-#: src/config/SSSDConfig/sssdoptions.py:420
+#: src/config/SSSDConfig/sssdoptions.py:421
 msgid "Primary GID attribute"
 msgstr "Primärt GID-attribut"
 
-#: src/config/SSSDConfig/sssdoptions.py:421
+#: src/config/SSSDConfig/sssdoptions.py:422
 msgid "GECOS attribute"
 msgstr "GECOS-attribut"
 
-#: src/config/SSSDConfig/sssdoptions.py:422
+#: src/config/SSSDConfig/sssdoptions.py:423
 msgid "Home directory attribute"
 msgstr "Attribut för hemkatalog"
 
-#: src/config/SSSDConfig/sssdoptions.py:423
+#: src/config/SSSDConfig/sssdoptions.py:424
 msgid "Shell attribute"
 msgstr "Skalattribut"
 
-#: src/config/SSSDConfig/sssdoptions.py:424
+#: src/config/SSSDConfig/sssdoptions.py:425
 msgid "UUID attribute"
 msgstr "UUID-attribut"
 
-#: src/config/SSSDConfig/sssdoptions.py:425
-#: src/config/SSSDConfig/sssdoptions.py:472
+#: src/config/SSSDConfig/sssdoptions.py:426
+#: src/config/SSSDConfig/sssdoptions.py:473
 msgid "objectSID attribute"
 msgstr "objectSID-attribut"
 
-#: src/config/SSSDConfig/sssdoptions.py:426
+#: src/config/SSSDConfig/sssdoptions.py:427
 msgid "Active Directory primary group attribute for ID-mapping"
 msgstr "Primärt gruppattribut i Active Directory för ID-mappning"
 
-#: src/config/SSSDConfig/sssdoptions.py:427
+#: src/config/SSSDConfig/sssdoptions.py:428
 msgid "User principal attribute (for Kerberos)"
 msgstr "Attribut för användarprincipal (för Kerberos)"
 
-#: src/config/SSSDConfig/sssdoptions.py:428
+#: src/config/SSSDConfig/sssdoptions.py:429
 msgid "Full Name"
 msgstr "Fullständigt namn"
 
-#: src/config/SSSDConfig/sssdoptions.py:429
+#: src/config/SSSDConfig/sssdoptions.py:430
 msgid "memberOf attribute"
 msgstr "memberOf-attribut"
 
-#: src/config/SSSDConfig/sssdoptions.py:430
+#: src/config/SSSDConfig/sssdoptions.py:431
 msgid "Modification time attribute"
 msgstr "Attribut för ändringstid"
 
-#: src/config/SSSDConfig/sssdoptions.py:431
+#: src/config/SSSDConfig/sssdoptions.py:432
 msgid "shadowLastChange attribute"
 msgstr "shadowLastChange-attribut"
 
-#: src/config/SSSDConfig/sssdoptions.py:432
+#: src/config/SSSDConfig/sssdoptions.py:433
 msgid "shadowMin attribute"
 msgstr "shadowMin-attribut"
 
-#: src/config/SSSDConfig/sssdoptions.py:433
+#: src/config/SSSDConfig/sssdoptions.py:434
 msgid "shadowMax attribute"
 msgstr "shadowMax-attribut"
 
-#: src/config/SSSDConfig/sssdoptions.py:434
+#: src/config/SSSDConfig/sssdoptions.py:435
 msgid "shadowWarning attribute"
 msgstr "shadowWarning-attribut"
 
-#: src/config/SSSDConfig/sssdoptions.py:435
+#: src/config/SSSDConfig/sssdoptions.py:436
 msgid "shadowInactive attribute"
 msgstr "shadowInactive-attribut"
 
-#: src/config/SSSDConfig/sssdoptions.py:436
+#: src/config/SSSDConfig/sssdoptions.py:437
 msgid "shadowExpire attribute"
 msgstr "shadowExpire-attribut"
 
-#: src/config/SSSDConfig/sssdoptions.py:437
+#: src/config/SSSDConfig/sssdoptions.py:438
 msgid "shadowFlag attribute"
 msgstr "shadowFlag-attribut"
 
-#: src/config/SSSDConfig/sssdoptions.py:438
+#: src/config/SSSDConfig/sssdoptions.py:439
 msgid "Attribute listing authorized PAM services"
 msgstr "Attribut som listar auktoriserade PAM-tjänster"
 
-#: src/config/SSSDConfig/sssdoptions.py:439
+#: src/config/SSSDConfig/sssdoptions.py:440
 msgid "Attribute listing authorized server hosts"
 msgstr "Attribut som listar auktoriserade servervärdar"
 
-#: src/config/SSSDConfig/sssdoptions.py:440
+#: src/config/SSSDConfig/sssdoptions.py:441
 msgid "Attribute listing authorized server rhosts"
 msgstr "Attribut som listar auktoriserade server-rhosts"
 
-#: src/config/SSSDConfig/sssdoptions.py:441
+#: src/config/SSSDConfig/sssdoptions.py:442
 msgid "krbLastPwdChange attribute"
 msgstr "krbLastPwdChange-attribut"
 
-#: src/config/SSSDConfig/sssdoptions.py:442
+#: src/config/SSSDConfig/sssdoptions.py:443
 msgid "krbPasswordExpiration attribute"
 msgstr "krbPasswordExpiration-attribut"
 
-#: src/config/SSSDConfig/sssdoptions.py:443
+#: src/config/SSSDConfig/sssdoptions.py:444
 msgid "Attribute indicating that server side password policies are active"
 msgstr "Attribut som anger att lösenordspolicyerna på serversidan är aktiva"
 
-#: src/config/SSSDConfig/sssdoptions.py:444
+#: src/config/SSSDConfig/sssdoptions.py:445
 msgid "accountExpires attribute of AD"
 msgstr "AD:s attribut accountExpires"
 
-#: src/config/SSSDConfig/sssdoptions.py:445
+#: src/config/SSSDConfig/sssdoptions.py:446
 msgid "userAccountControl attribute of AD"
 msgstr "AD:s attribut userAccountControl"
 
-#: src/config/SSSDConfig/sssdoptions.py:446
+#: src/config/SSSDConfig/sssdoptions.py:447
 msgid "nsAccountLock attribute"
 msgstr "nsAccountLock-attribut"
 
-#: src/config/SSSDConfig/sssdoptions.py:447
+#: src/config/SSSDConfig/sssdoptions.py:448
 msgid "loginDisabled attribute of NDS"
 msgstr "NDS-attributet loginDisabled"
 
-#: src/config/SSSDConfig/sssdoptions.py:448
+#: src/config/SSSDConfig/sssdoptions.py:449
 msgid "loginExpirationTime attribute of NDS"
 msgstr "NDS-attributet loginExpirationTime"
 
-#: src/config/SSSDConfig/sssdoptions.py:449
+#: src/config/SSSDConfig/sssdoptions.py:450
 msgid "loginAllowedTimeMap attribute of NDS"
 msgstr "NDS-attributet loginAllowedTimeMap"
 
-#: src/config/SSSDConfig/sssdoptions.py:450
+#: src/config/SSSDConfig/sssdoptions.py:451
 msgid "SSH public key attribute"
 msgstr "Attribut för publik SSH-nyckel"
 
-#: src/config/SSSDConfig/sssdoptions.py:451
+#: src/config/SSSDConfig/sssdoptions.py:452
 msgid "attribute listing allowed authentication types for a user"
 msgstr "Attribut som listar tillåtna autentiseringstyper för en användare"
 
-#: src/config/SSSDConfig/sssdoptions.py:452
+#: src/config/SSSDConfig/sssdoptions.py:453
 msgid "attribute containing the X509 certificate of the user"
 msgstr "Attribut som innehåller användarens X.509-certifikat"
 
-#: src/config/SSSDConfig/sssdoptions.py:453
+#: src/config/SSSDConfig/sssdoptions.py:454
 msgid "attribute containing the email address of the user"
 msgstr "Attribut som innehåller användarens e-postadress"
 
-#: src/config/SSSDConfig/sssdoptions.py:454
+#: src/config/SSSDConfig/sssdoptions.py:455
 msgid "attribute containing the passkey mapping data of the user"
 msgstr "Attribut som innehåller användarens mappningsdata för lösennyckel"
 
-#: src/config/SSSDConfig/sssdoptions.py:455
+#: src/config/SSSDConfig/sssdoptions.py:456
 msgid "A list of extra attributes to download along with the user entry"
 msgstr "En lista över extra attribut att hämta tillsammans med användarposten"
 
-#: src/config/SSSDConfig/sssdoptions.py:458
+#: src/config/SSSDConfig/sssdoptions.py:459
 msgid "The object class of an subid entry in LDAP."
 msgstr "Objektklassen för en subid-post i LDAP."
 
-#: src/config/SSSDConfig/sssdoptions.py:459
+#: src/config/SSSDConfig/sssdoptions.py:460
 msgid "Subordinate user ID count attribute"
 msgstr "Attribut för antal underordnade användar-ID:n"
 
-#: src/config/SSSDConfig/sssdoptions.py:460
+#: src/config/SSSDConfig/sssdoptions.py:461
 msgid "Subordinate group ID count attribute"
 msgstr "Attribut för antal underordnade grupp-ID:n"
 
-#: src/config/SSSDConfig/sssdoptions.py:461
+#: src/config/SSSDConfig/sssdoptions.py:462
 msgid "User ID range start value attribute"
 msgstr "Attribut för startvärde för användar-ID-intervall"
 
-#: src/config/SSSDConfig/sssdoptions.py:462
+#: src/config/SSSDConfig/sssdoptions.py:463
 msgid "Group ID range start value attribute"
 msgstr "Attribut för startvärde för grupp-ID-intervall"
 
-#: src/config/SSSDConfig/sssdoptions.py:463
+#: src/config/SSSDConfig/sssdoptions.py:464
 msgid "Owner of an entry"
 msgstr "Ägare av en post"
 
-#: src/config/SSSDConfig/sssdoptions.py:465
+#: src/config/SSSDConfig/sssdoptions.py:466
 msgid "Base DN for group lookups"
 msgstr "Bas-DN för gruppuppslagningar"
 
-#: src/config/SSSDConfig/sssdoptions.py:466
+#: src/config/SSSDConfig/sssdoptions.py:467
 msgid "Objectclass for groups"
 msgstr "Objektklass för grupper"
 
-#: src/config/SSSDConfig/sssdoptions.py:467
+#: src/config/SSSDConfig/sssdoptions.py:468
 msgid "Group name"
 msgstr "Gruppnamn"
 
-#: src/config/SSSDConfig/sssdoptions.py:468
+#: src/config/SSSDConfig/sssdoptions.py:469
 msgid "Group password"
 msgstr "Grupplösenord"
 
-#: src/config/SSSDConfig/sssdoptions.py:469
+#: src/config/SSSDConfig/sssdoptions.py:470
 msgid "GID attribute"
 msgstr "GID-attribut"
 
-#: src/config/SSSDConfig/sssdoptions.py:470
+#: src/config/SSSDConfig/sssdoptions.py:471
 msgid "Group member attribute"
 msgstr "Gruppmedlemsattribut"
 
-#: src/config/SSSDConfig/sssdoptions.py:471
+#: src/config/SSSDConfig/sssdoptions.py:472
 msgid "Group UUID attribute"
 msgstr "Attribut för gruppens UUID"
 
-#: src/config/SSSDConfig/sssdoptions.py:473
+#: src/config/SSSDConfig/sssdoptions.py:474
 msgid "Modification time attribute for groups"
 msgstr "Attribut för ändringstid för grupper"
 
-#: src/config/SSSDConfig/sssdoptions.py:474
+#: src/config/SSSDConfig/sssdoptions.py:475
 msgid "Type of the group and other flags"
 msgstr "Typ av grupp och andra flaggor"
 
-#: src/config/SSSDConfig/sssdoptions.py:475
+#: src/config/SSSDConfig/sssdoptions.py:476
 msgid "The LDAP group external member attribute"
 msgstr "LDAP-gruppens attribut för externa medlemmar"
 
-#: src/config/SSSDConfig/sssdoptions.py:476
+#: src/config/SSSDConfig/sssdoptions.py:477
 msgid "Maximum nesting level SSSD will follow"
 msgstr "Maximal kapslingsnivå som SSSD ska följa"
 
-#: src/config/SSSDConfig/sssdoptions.py:477
+#: src/config/SSSDConfig/sssdoptions.py:478
 msgid "Filter for group lookups"
 msgstr "Filter för gruppuppslagningar"
 
-#: src/config/SSSDConfig/sssdoptions.py:478
+#: src/config/SSSDConfig/sssdoptions.py:479
 msgid "Scope of group lookups"
 msgstr "Omfattning för gruppuppslagningar"
 
-#: src/config/SSSDConfig/sssdoptions.py:480
+#: src/config/SSSDConfig/sssdoptions.py:481
 msgid "Base DN for netgroup lookups"
 msgstr "Bas-DN för nätgruppuppslagningar"
 
-#: src/config/SSSDConfig/sssdoptions.py:481
+#: src/config/SSSDConfig/sssdoptions.py:482
 msgid "Objectclass for netgroups"
 msgstr "Objektklass för nätgrupper"
 
-#: src/config/SSSDConfig/sssdoptions.py:482
+#: src/config/SSSDConfig/sssdoptions.py:483
 msgid "Netgroup name"
 msgstr "Nätgruppnamn"
 
-#: src/config/SSSDConfig/sssdoptions.py:483
+#: src/config/SSSDConfig/sssdoptions.py:484
 msgid "Netgroups members attribute"
 msgstr "Attribut för nätgruppens medlemmar"
 
-#: src/config/SSSDConfig/sssdoptions.py:484
+#: src/config/SSSDConfig/sssdoptions.py:485
 msgid "Netgroup triple attribute"
 msgstr "Attribut för nätgruppstrippel"
 
-#: src/config/SSSDConfig/sssdoptions.py:485
+#: src/config/SSSDConfig/sssdoptions.py:486
 msgid "Modification time attribute for netgroups"
 msgstr "Attribut för ändringstid för nätgrupper"
 
-#: src/config/SSSDConfig/sssdoptions.py:487
+#: src/config/SSSDConfig/sssdoptions.py:488
 msgid "Base DN for service lookups"
 msgstr "Bas-DN för tjänsteuppslagningar"
 
-#: src/config/SSSDConfig/sssdoptions.py:488
+#: src/config/SSSDConfig/sssdoptions.py:489
 msgid "Objectclass for services"
 msgstr "Objektklass för tjänster"
 
-#: src/config/SSSDConfig/sssdoptions.py:489
+#: src/config/SSSDConfig/sssdoptions.py:490
 msgid "Service name attribute"
 msgstr "Tjänstenamnsattribut"
 
-#: src/config/SSSDConfig/sssdoptions.py:490
+#: src/config/SSSDConfig/sssdoptions.py:491
 msgid "Service port attribute"
 msgstr "Tjänsteportsattribut"
 
-#: src/config/SSSDConfig/sssdoptions.py:491
+#: src/config/SSSDConfig/sssdoptions.py:492
 msgid "Service protocol attribute"
 msgstr "Tjänsteprotokollsattribut"
 
-#: src/config/SSSDConfig/sssdoptions.py:493
+#: src/config/SSSDConfig/sssdoptions.py:494
 msgid "Lower bound for ID-mapping"
 msgstr "Undre gräns för ID-mappning"
 
-#: src/config/SSSDConfig/sssdoptions.py:494
+#: src/config/SSSDConfig/sssdoptions.py:495
 msgid "Upper bound for ID-mapping"
 msgstr "Övre gräns för ID-mappning"
 
-#: src/config/SSSDConfig/sssdoptions.py:495
+#: src/config/SSSDConfig/sssdoptions.py:496
 msgid "Number of IDs for each slice when ID-mapping"
 msgstr "Antal ID:n för varje intervall vid ID-mappning"
 
-#: src/config/SSSDConfig/sssdoptions.py:496
+#: src/config/SSSDConfig/sssdoptions.py:497
 msgid "Use autorid-compatible algorithm for ID-mapping"
 msgstr "Använd en autorid-kompatibel algoritm för ID-mappning"
 
-#: src/config/SSSDConfig/sssdoptions.py:497
+#: src/config/SSSDConfig/sssdoptions.py:498
 msgid "Name of the default domain for ID-mapping"
 msgstr "Namnet på standarddomänen för ID-mappning"
 
-#: src/config/SSSDConfig/sssdoptions.py:498
+#: src/config/SSSDConfig/sssdoptions.py:499
 msgid "SID of the default domain for ID-mapping"
 msgstr "SID för standarddomänen för ID-mappning"
 
-#: src/config/SSSDConfig/sssdoptions.py:499
+#: src/config/SSSDConfig/sssdoptions.py:500
 msgid "Number of secondary slices"
 msgstr "Antal sekundära intervall"
 
-#: src/config/SSSDConfig/sssdoptions.py:501
+#: src/config/SSSDConfig/sssdoptions.py:502
 msgid "Whether to use Token-Groups"
 msgstr "Om Token-Groups ska användas"
 
-#: src/config/SSSDConfig/sssdoptions.py:502
+#: src/config/SSSDConfig/sssdoptions.py:503
 msgid "Set lower boundary for allowed IDs from the LDAP server"
 msgstr "Sätt undre gräns för tillåtna ID:n från LDAP-servern"
 
-#: src/config/SSSDConfig/sssdoptions.py:503
+#: src/config/SSSDConfig/sssdoptions.py:504
 msgid "Set upper boundary for allowed IDs from the LDAP server"
 msgstr "Sätt övre gräns för tillåtna ID:n från LDAP-servern"
 
-#: src/config/SSSDConfig/sssdoptions.py:504
+#: src/config/SSSDConfig/sssdoptions.py:505
 msgid "DN for ppolicy queries"
 msgstr "DN för ppolicy-frågor"
 
-#: src/config/SSSDConfig/sssdoptions.py:505
+#: src/config/SSSDConfig/sssdoptions.py:506
 msgid "How many maximum entries to fetch during a wildcard request"
 msgstr "Maximalt antal poster att hämta vid en jokerteckenbegäran"
 
-#: src/config/SSSDConfig/sssdoptions.py:506
+#: src/config/SSSDConfig/sssdoptions.py:507
 msgid "Set libldap debug level"
 msgstr "Sätt felsökningsnivå för libldap"
 
-#: src/config/SSSDConfig/sssdoptions.py:509
+#: src/config/SSSDConfig/sssdoptions.py:510
 msgid "Policy to evaluate the password expiration"
 msgstr "Policy för utvärdering av lösenordets utgång"
 
-#: src/config/SSSDConfig/sssdoptions.py:513
+#: src/config/SSSDConfig/sssdoptions.py:514
 msgid "Which attributes shall be used to evaluate if an account is expired"
 msgstr ""
 "Vilka attribut som ska användas för att avgöra om ett konto har gått ut"
 
-#: src/config/SSSDConfig/sssdoptions.py:517
+#: src/config/SSSDConfig/sssdoptions.py:518
 msgid "URI of an LDAP server where password changes are allowed"
 msgstr "URI till en LDAP-server där lösenordsändringar är tillåtna"
 
-#: src/config/SSSDConfig/sssdoptions.py:518
+#: src/config/SSSDConfig/sssdoptions.py:519
 msgid "URI of a backup LDAP server where password changes are allowed"
 msgstr "URI till en reserv-LDAP-server där lösenordsändringar är tillåtna"
 
-#: src/config/SSSDConfig/sssdoptions.py:519
+#: src/config/SSSDConfig/sssdoptions.py:520
 msgid "DNS service name for LDAP password change server"
 msgstr "DNS-tjänstenamn för LDAP-lösenordsändringsservern"
 
-#: src/config/SSSDConfig/sssdoptions.py:520
+#: src/config/SSSDConfig/sssdoptions.py:521
 msgid ""
 "Whether to update the ldap_user_shadow_last_change attribute after a "
 "password change"
@@ -1831,27 +1835,27 @@ msgstr ""
 "Om attributet ldap_user_shadow_last_change ska uppdateras efter ett "
 "lösenordsbyte"
 
-#: src/config/SSSDConfig/sssdoptions.py:524
+#: src/config/SSSDConfig/sssdoptions.py:525
 msgid "Base DN for sudo rules lookups"
 msgstr "Bas-DN för uppslagning av sudo-regler"
 
-#: src/config/SSSDConfig/sssdoptions.py:525
+#: src/config/SSSDConfig/sssdoptions.py:526
 msgid "Automatic full refresh period"
 msgstr "Intervall för automatisk fullständig uppdatering"
 
-#: src/config/SSSDConfig/sssdoptions.py:526
+#: src/config/SSSDConfig/sssdoptions.py:527
 msgid "Automatic smart refresh period"
 msgstr "Intervall för automatisk inkrementell uppdatering"
 
-#: src/config/SSSDConfig/sssdoptions.py:527
+#: src/config/SSSDConfig/sssdoptions.py:528
 msgid "Smart and full refresh random offset"
 msgstr "Slumpmässig förskjutning för inkrementell och fullständig uppdatering"
 
-#: src/config/SSSDConfig/sssdoptions.py:528
+#: src/config/SSSDConfig/sssdoptions.py:529
 msgid "Whether to filter rules by hostname, IP addresses and network"
 msgstr "Om regler ska filtreras efter värdnamn, IP-adresser och nätverk"
 
-#: src/config/SSSDConfig/sssdoptions.py:529
+#: src/config/SSSDConfig/sssdoptions.py:530
 msgid ""
 "Hostnames and/or fully qualified domain names of this machine to filter sudo "
 "rules"
@@ -1859,151 +1863,151 @@ msgstr ""
 "Värdnamn och/eller fullständigt kvalificerade domännamn på denna maskin för "
 "att filtrera sudo-regler"
 
-#: src/config/SSSDConfig/sssdoptions.py:530
+#: src/config/SSSDConfig/sssdoptions.py:531
 msgid "IPv4 or IPv6 addresses or network of this machine to filter sudo rules"
 msgstr ""
 "IPv4- eller IPv6-adresser eller -nätverk för denna maskin för att filtrera "
 "sudo-regler"
 
-#: src/config/SSSDConfig/sssdoptions.py:531
+#: src/config/SSSDConfig/sssdoptions.py:532
 msgid "Whether to include rules that contains netgroup in host attribute"
 msgstr "Om regler som innehåller en nätgrupp i värdattributet ska tas med"
 
-#: src/config/SSSDConfig/sssdoptions.py:532
+#: src/config/SSSDConfig/sssdoptions.py:533
 msgid ""
 "Whether to include rules that contains regular expression in host attribute"
 msgstr ""
 "Om regler som innehåller ett reguljärt uttryck i värdattributet ska tas med"
 
-#: src/config/SSSDConfig/sssdoptions.py:533
+#: src/config/SSSDConfig/sssdoptions.py:534
 msgid "Object class for sudo rules"
 msgstr "Objektklass för sudo-regler"
 
-#: src/config/SSSDConfig/sssdoptions.py:534
+#: src/config/SSSDConfig/sssdoptions.py:535
 msgid "Name of attribute that is used as object class for sudo rules"
 msgstr "Namn på attributet som används som objektklass för sudo-regler"
 
-#: src/config/SSSDConfig/sssdoptions.py:535
+#: src/config/SSSDConfig/sssdoptions.py:536
 msgid "Sudo rule name"
 msgstr "Namn på sudo-regel"
 
-#: src/config/SSSDConfig/sssdoptions.py:536
+#: src/config/SSSDConfig/sssdoptions.py:537
 msgid "Sudo rule command attribute"
 msgstr "Kommandoattribut för sudo-regel"
 
-#: src/config/SSSDConfig/sssdoptions.py:537
+#: src/config/SSSDConfig/sssdoptions.py:538
 msgid "Sudo rule host attribute"
 msgstr "Värdattribut för sudo-regel"
 
-#: src/config/SSSDConfig/sssdoptions.py:538
+#: src/config/SSSDConfig/sssdoptions.py:539
 msgid "Sudo rule user attribute"
 msgstr "Användarattribut för sudo-regel"
 
-#: src/config/SSSDConfig/sssdoptions.py:539
+#: src/config/SSSDConfig/sssdoptions.py:540
 msgid "Sudo rule option attribute"
 msgstr "Alternativattribut för sudo-regel"
 
-#: src/config/SSSDConfig/sssdoptions.py:540
+#: src/config/SSSDConfig/sssdoptions.py:541
 msgid "Sudo rule runas attribute"
 msgstr "Runas-attribut för sudo-regel"
 
-#: src/config/SSSDConfig/sssdoptions.py:541
+#: src/config/SSSDConfig/sssdoptions.py:542
 msgid "Sudo rule runasuser attribute"
 msgstr "Runasuser-attribut för sudo-regel"
 
-#: src/config/SSSDConfig/sssdoptions.py:542
+#: src/config/SSSDConfig/sssdoptions.py:543
 msgid "Sudo rule runasgroup attribute"
 msgstr "Runasgroup-attribut för sudo-regel"
 
-#: src/config/SSSDConfig/sssdoptions.py:543
+#: src/config/SSSDConfig/sssdoptions.py:544
 msgid "Sudo rule notbefore attribute"
 msgstr "Notbefore-attribut för sudo-regel"
 
-#: src/config/SSSDConfig/sssdoptions.py:544
+#: src/config/SSSDConfig/sssdoptions.py:545
 msgid "Sudo rule notafter attribute"
 msgstr "Notafter-attribut för sudo-regel"
 
-#: src/config/SSSDConfig/sssdoptions.py:545
+#: src/config/SSSDConfig/sssdoptions.py:546
 msgid "Sudo rule order attribute"
 msgstr "Order-attribut för sudo-regel"
 
-#: src/config/SSSDConfig/sssdoptions.py:548
+#: src/config/SSSDConfig/sssdoptions.py:549
 msgid "Object class for automounter maps"
 msgstr "Objektklass för automonteringskartor"
 
-#: src/config/SSSDConfig/sssdoptions.py:549
+#: src/config/SSSDConfig/sssdoptions.py:550
 msgid "Automounter map name attribute"
 msgstr "Namn-attribut för automonteringskarta"
 
-#: src/config/SSSDConfig/sssdoptions.py:550
+#: src/config/SSSDConfig/sssdoptions.py:551
 msgid "Object class for automounter map entries"
 msgstr "Objektklass för poster i automonteringskartor"
 
-#: src/config/SSSDConfig/sssdoptions.py:551
+#: src/config/SSSDConfig/sssdoptions.py:552
 msgid "Automounter map entry key attribute"
 msgstr "Nyckelattribut för post i automonteringskarta"
 
-#: src/config/SSSDConfig/sssdoptions.py:552
+#: src/config/SSSDConfig/sssdoptions.py:553
 msgid "Automounter map entry value attribute"
 msgstr "Värdeattribut för post i automonteringskarta"
 
-#: src/config/SSSDConfig/sssdoptions.py:553
+#: src/config/SSSDConfig/sssdoptions.py:554
 msgid "Base DN for automounter map lookups"
 msgstr "Bas-DN för uppslagning av automonteringskartor"
 
-#: src/config/SSSDConfig/sssdoptions.py:554
+#: src/config/SSSDConfig/sssdoptions.py:555
 msgid "The name of the automount master map in LDAP."
 msgstr "Namnet på huvudkartan för automatmontering i LDAP."
 
-#: src/config/SSSDConfig/sssdoptions.py:557
+#: src/config/SSSDConfig/sssdoptions.py:558
 msgid "Base DN for IP hosts lookups"
 msgstr "Bas-DN för uppslagning av IP-värdar"
 
-#: src/config/SSSDConfig/sssdoptions.py:558
+#: src/config/SSSDConfig/sssdoptions.py:559
 msgid "Object class for IP hosts"
 msgstr "Objektklass för IP-värdar"
 
-#: src/config/SSSDConfig/sssdoptions.py:559
+#: src/config/SSSDConfig/sssdoptions.py:560
 msgid "IP host name attribute"
 msgstr "IP-värdnamnsattribut"
 
-#: src/config/SSSDConfig/sssdoptions.py:560
+#: src/config/SSSDConfig/sssdoptions.py:561
 msgid "IP host number (address) attribute"
 msgstr "Adressattribut för IP-värd"
 
-#: src/config/SSSDConfig/sssdoptions.py:561
+#: src/config/SSSDConfig/sssdoptions.py:562
 msgid "IP host entryUSN attribute"
 msgstr "IP-värd-entryUSN-attribut"
 
-#: src/config/SSSDConfig/sssdoptions.py:562
+#: src/config/SSSDConfig/sssdoptions.py:563
 msgid "Base DN for IP networks lookups"
 msgstr "Bas-DN för uppslagning av IP-nätverk"
 
-#: src/config/SSSDConfig/sssdoptions.py:563
+#: src/config/SSSDConfig/sssdoptions.py:564
 msgid "Object class for IP networks"
 msgstr "Objektklass för IP-nätverk"
 
-#: src/config/SSSDConfig/sssdoptions.py:564
+#: src/config/SSSDConfig/sssdoptions.py:565
 msgid "IP network name attribute"
 msgstr "IP-nätverksnamnsattribut"
 
-#: src/config/SSSDConfig/sssdoptions.py:565
+#: src/config/SSSDConfig/sssdoptions.py:566
 msgid "IP network number (address) attribute"
 msgstr "Adressattribut för IP-nätverk"
 
-#: src/config/SSSDConfig/sssdoptions.py:566
+#: src/config/SSSDConfig/sssdoptions.py:567
 msgid "IP network entryUSN attribute"
 msgstr "IP-nätverks-entryUSN-attribut"
 
-#: src/config/SSSDConfig/sssdoptions.py:569
+#: src/config/SSSDConfig/sssdoptions.py:570
 msgid "Comma separated list of allowed users"
 msgstr "Kommaseparerad lista över tillåtna användare"
 
-#: src/config/SSSDConfig/sssdoptions.py:570
+#: src/config/SSSDConfig/sssdoptions.py:571
 msgid "Comma separated list of prohibited users"
 msgstr "Kommaseparerad lista över förbjudna användare"
 
-#: src/config/SSSDConfig/sssdoptions.py:571
+#: src/config/SSSDConfig/sssdoptions.py:572
 msgid ""
 "Comma separated list of groups that are allowed to log in. This applies only "
 "to groups within this SSSD domain. Local groups are not evaluated."
@@ -2011,7 +2015,7 @@ msgstr ""
 "Kommaseparerad lista över grupper som får logga in. Detta gäller endast "
 "grupper i denna SSSD-domän. Lokala grupper utvärderas inte."
 
-#: src/config/SSSDConfig/sssdoptions.py:573
+#: src/config/SSSDConfig/sssdoptions.py:574
 msgid ""
 "Comma separated list of groups that are explicitly denied access. This "
 "applies only to groups within this SSSD domain. Local groups are not "
@@ -2020,32 +2024,32 @@ msgstr ""
 "Kommaseparerad lista över grupper som uttryckligen nekas åtkomst. Detta "
 "gäller endast grupper i denna SSSD-domän. Lokala grupper utvärderas inte."
 
-#: src/config/SSSDConfig/sssdoptions.py:577
+#: src/config/SSSDConfig/sssdoptions.py:578
 msgid "The number of preforked proxy children."
 msgstr "Antalet förstartade underprocesser för proxyn."
 
-#: src/config/SSSDConfig/sssdoptions.py:580
+#: src/config/SSSDConfig/sssdoptions.py:581
 msgid "The name of the NSS library to use"
 msgstr "Namnet på NSS-biblioteket att använda"
 
-#: src/config/SSSDConfig/sssdoptions.py:581
+#: src/config/SSSDConfig/sssdoptions.py:582
 msgid "The name of the NSS library to use for hosts and networks lookups"
 msgstr ""
 "Namnet på NSS-biblioteket som används för värd- och nätverksuppslagningar"
 
-#: src/config/SSSDConfig/sssdoptions.py:582
+#: src/config/SSSDConfig/sssdoptions.py:583
 msgid "Whether to look up canonical group name from cache if possible"
 msgstr "Om kanoniskt gruppnamn ska slås upp från cachen om möjligt"
 
-#: src/config/SSSDConfig/sssdoptions.py:585
+#: src/config/SSSDConfig/sssdoptions.py:586
 msgid "PAM stack to use"
 msgstr "PAM-stack som ska användas"
 
-#: src/config/SSSDConfig/sssdoptions.py:588
+#: src/config/SSSDConfig/sssdoptions.py:589
 msgid "Path of passwd file sources."
 msgstr "Sökväg till lösenordsfilkällor."
 
-#: src/config/SSSDConfig/sssdoptions.py:589
+#: src/config/SSSDConfig/sssdoptions.py:590
 msgid "Path of group file sources."
 msgstr "Sökväg till gruppfilkällor."
 
@@ -2144,31 +2148,31 @@ msgstr "Ange miljövariabel (NYCKEL=VÄRDE)"
 msgid "Domain of the information provider (mandatory)"
 msgstr "Domän för informationsleverantören (obligatoriskt)"
 
-#: src/sss_client/common.c:1208
+#: src/sss_client/common.c:1209
 msgid "Socket has wrong ownership or permissions."
 msgstr "Socketen har fel ägare eller behörigheter."
 
-#: src/sss_client/common.c:1211
+#: src/sss_client/common.c:1212
 msgid "Unexpected format of the server credential message."
 msgstr "Oväntat format på serverns meddelande om autentiseringsuppgifter."
 
-#: src/sss_client/common.c:1214
+#: src/sss_client/common.c:1215
 msgid "SSSD is not run by trusted user."
 msgstr "SSSD körs inte av en betrodd användare."
 
-#: src/sss_client/common.c:1217
+#: src/sss_client/common.c:1218
 msgid "SSSD socket does not exist."
 msgstr "SSSD-socketen finns inte."
 
-#: src/sss_client/common.c:1220
+#: src/sss_client/common.c:1221
 msgid "Cannot get stat of SSSD socket."
 msgstr "Kan inte hämta information om SSSD-socketen."
 
-#: src/sss_client/common.c:1225
+#: src/sss_client/common.c:1226
 msgid "An error occurred, but no description can be found."
 msgstr "Ett fel uppstod, men ingen beskrivning hittades."
 
-#: src/sss_client/common.c:1231
+#: src/sss_client/common.c:1232
 msgid "Unexpected error while looking for an error description"
 msgstr "Oväntat fel vid sökning efter ett felmeddelande"
 
@@ -2309,6 +2313,16 @@ msgstr "Första faktorn (nuvarande lösenord): "
 #: src/sss_client/pam_sss.c:3111
 msgid "Current Password: "
 msgstr "Nuvarande lösenord: "
+
+#: src/sss_client/pam_sss.c:3186
+#, fuzzy
+msgid "Please insert smart card labeled\n"
+msgstr "Sätt (igen) in ett (annat) smartkort"
+
+#: src/sss_client/pam_sss.c:3187
+#, fuzzy
+msgid "Please insert smart card"
+msgstr "Sätt (igen) in ett (annat) smartkort"
 
 #: src/sss_client/pam_sss.c:3485
 msgid "Password expired. Change your password now."

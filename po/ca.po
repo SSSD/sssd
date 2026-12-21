@@ -15,7 +15,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: sssd-devel@lists.fedorahosted.org\n"
-"POT-Creation-Date: 2026-10-29 07:31+0000\n"
+"POT-Creation-Date: 2026-12-21 12:41+0000\n"
 "PO-Revision-Date: 2026-11-17 10:18+0000\n"
 "Last-Translator: David Medina <dmedinacpnl@gmail.com>\n"
 "Language-Team: Catalan <https://translate.fedoraproject.org/projects/sssd/"
@@ -962,12 +962,12 @@ msgstr ""
 "cap regla"
 
 #: src/config/SSSDConfig/sssdoptions.py:260
-#: src/config/SSSDConfig/sssdoptions.py:457
+#: src/config/SSSDConfig/sssdoptions.py:458
 msgid "Search base for SUBID ranges"
 msgstr "Base de cerca per als contenidors de la vista"
 
 #: src/config/SSSDConfig/sssdoptions.py:261
-#: src/config/SSSDConfig/sssdoptions.py:514
+#: src/config/SSSDConfig/sssdoptions.py:515
 msgid "Which rules should be used to evaluate access control"
 msgstr "Quines regles s'haurien d'utilitzar per avaluar el control d'accés"
 
@@ -1128,7 +1128,7 @@ msgstr ""
 "Habilita els llocs DNS - el descobriment del servei es basa en la ubicació"
 
 #: src/config/SSSDConfig/sssdoptions.py:303
-#: src/config/SSSDConfig/sssdoptions.py:512
+#: src/config/SSSDConfig/sssdoptions.py:513
 msgid "LDAP filter to determine access privileges"
 msgstr "Filtre LDAP per determinar els privilegis d'accés"
 
@@ -1496,10 +1496,14 @@ msgid "Disable Active Directory range retrieval"
 msgstr "Inhabilita la recuperació de l'interval de l'Active Directory"
 
 #: src/config/SSSDConfig/sssdoptions.py:402
+msgid "Maximum number of range retrieval steps (0 = unlimited)"
+msgstr ""
+
+#: src/config/SSSDConfig/sssdoptions.py:403
 msgid "Use the ppolicy extension"
 msgstr "Usa l'extensió de la ppolicy"
 
-#: src/config/SSSDConfig/sssdoptions.py:403
+#: src/config/SSSDConfig/sssdoptions.py:404
 msgid ""
 "Force a password change when remaining grace logins reach or go below this "
 "threshold"
@@ -1507,406 +1511,406 @@ msgstr ""
 "Força un canvi de contrasenya quan els inicis de sessió de gràcia restants "
 "arribin o vagin per sota d'aquest llindar"
 
-#: src/config/SSSDConfig/sssdoptions.py:406
+#: src/config/SSSDConfig/sssdoptions.py:407
 msgid "Length of time to wait for a search request"
 msgstr "Període de temps per esperar una petició de cerca"
 
-#: src/config/SSSDConfig/sssdoptions.py:407
+#: src/config/SSSDConfig/sssdoptions.py:408
 msgid "Length of time to wait for a enumeration request"
 msgstr "Període de temps per esperar una petició d'enumeració"
 
-#: src/config/SSSDConfig/sssdoptions.py:408
+#: src/config/SSSDConfig/sssdoptions.py:409
 msgid "Length of time between enumeration updates"
 msgstr "Període de temps entre les actualitzacions de les enumeracions"
 
-#: src/config/SSSDConfig/sssdoptions.py:409
+#: src/config/SSSDConfig/sssdoptions.py:410
 msgid "Maximum period deviation between enumeration updates"
 msgstr "Període de temps entre les actualitzacions de les enumeracions"
 
-#: src/config/SSSDConfig/sssdoptions.py:410
+#: src/config/SSSDConfig/sssdoptions.py:411
 msgid "Length of time between cache cleanups"
 msgstr "Període de temps entre les neteges de la memòria cau"
 
-#: src/config/SSSDConfig/sssdoptions.py:411
+#: src/config/SSSDConfig/sssdoptions.py:412
 msgid "Maximum time deviation between cache cleanups"
 msgstr "Període de temps entre les neteges de la memòria cau"
 
-#: src/config/SSSDConfig/sssdoptions.py:412
+#: src/config/SSSDConfig/sssdoptions.py:413
 msgid "Require TLS for ID lookups"
 msgstr "Requereix TLS per a la recerca d'id."
 
-#: src/config/SSSDConfig/sssdoptions.py:413
+#: src/config/SSSDConfig/sssdoptions.py:414
 msgid "Use ID-mapping of objectSID instead of pre-set IDs"
 msgstr ""
 "Utilitza l'assignació dels id. de l'objectSID en lloc dels id. pre-establerts"
 
-#: src/config/SSSDConfig/sssdoptions.py:414
+#: src/config/SSSDConfig/sssdoptions.py:415
 msgid "Base DN for user lookups"
 msgstr "DN base per a la recerca de l'usuari"
 
-#: src/config/SSSDConfig/sssdoptions.py:415
+#: src/config/SSSDConfig/sssdoptions.py:416
 msgid "Scope of user lookups"
 msgstr "Abast de la recerca de l'usuari"
 
-#: src/config/SSSDConfig/sssdoptions.py:416
+#: src/config/SSSDConfig/sssdoptions.py:417
 msgid "Filter for user lookups"
 msgstr "Filtre per a la recerca de l'usuari"
 
-#: src/config/SSSDConfig/sssdoptions.py:417
+#: src/config/SSSDConfig/sssdoptions.py:418
 msgid "Objectclass for users"
 msgstr "Objectclass per als usuaris"
 
-#: src/config/SSSDConfig/sssdoptions.py:418
+#: src/config/SSSDConfig/sssdoptions.py:419
 msgid "Username attribute"
 msgstr "L'atribut nom d'usuari"
 
-#: src/config/SSSDConfig/sssdoptions.py:419
+#: src/config/SSSDConfig/sssdoptions.py:420
 msgid "UID attribute"
 msgstr "L'atribut UID"
 
-#: src/config/SSSDConfig/sssdoptions.py:420
+#: src/config/SSSDConfig/sssdoptions.py:421
 msgid "Primary GID attribute"
 msgstr "L'atribut GID primari"
 
-#: src/config/SSSDConfig/sssdoptions.py:421
+#: src/config/SSSDConfig/sssdoptions.py:422
 msgid "GECOS attribute"
 msgstr "L'atribut GECOS"
 
-#: src/config/SSSDConfig/sssdoptions.py:422
+#: src/config/SSSDConfig/sssdoptions.py:423
 msgid "Home directory attribute"
 msgstr "L'atribut directori inicial"
 
-#: src/config/SSSDConfig/sssdoptions.py:423
+#: src/config/SSSDConfig/sssdoptions.py:424
 msgid "Shell attribute"
 msgstr "L'atribut shell"
 
-#: src/config/SSSDConfig/sssdoptions.py:424
+#: src/config/SSSDConfig/sssdoptions.py:425
 msgid "UUID attribute"
 msgstr "L'atribut UUID"
 
-#: src/config/SSSDConfig/sssdoptions.py:425
-#: src/config/SSSDConfig/sssdoptions.py:472
+#: src/config/SSSDConfig/sssdoptions.py:426
+#: src/config/SSSDConfig/sssdoptions.py:473
 msgid "objectSID attribute"
 msgstr "L'atribut objectSID"
 
-#: src/config/SSSDConfig/sssdoptions.py:426
+#: src/config/SSSDConfig/sssdoptions.py:427
 msgid "Active Directory primary group attribute for ID-mapping"
 msgstr "L'atribut grup primari de l'Active Directory per a l'assignació d'id."
 
-#: src/config/SSSDConfig/sssdoptions.py:427
+#: src/config/SSSDConfig/sssdoptions.py:428
 msgid "User principal attribute (for Kerberos)"
 msgstr "L'atribut usuari principal (per a Kerberos)"
 
-#: src/config/SSSDConfig/sssdoptions.py:428
+#: src/config/SSSDConfig/sssdoptions.py:429
 msgid "Full Name"
 msgstr "Nom complet"
 
-#: src/config/SSSDConfig/sssdoptions.py:429
+#: src/config/SSSDConfig/sssdoptions.py:430
 msgid "memberOf attribute"
 msgstr "L'atribut memberOf"
 
-#: src/config/SSSDConfig/sssdoptions.py:430
+#: src/config/SSSDConfig/sssdoptions.py:431
 msgid "Modification time attribute"
 msgstr "L'atribut data de modificació"
 
-#: src/config/SSSDConfig/sssdoptions.py:431
+#: src/config/SSSDConfig/sssdoptions.py:432
 msgid "shadowLastChange attribute"
 msgstr "L'atribut shadowLastChange"
 
-#: src/config/SSSDConfig/sssdoptions.py:432
+#: src/config/SSSDConfig/sssdoptions.py:433
 msgid "shadowMin attribute"
 msgstr "L'atribut shadowMin"
 
-#: src/config/SSSDConfig/sssdoptions.py:433
+#: src/config/SSSDConfig/sssdoptions.py:434
 msgid "shadowMax attribute"
 msgstr "L'atribut shadowMax"
 
-#: src/config/SSSDConfig/sssdoptions.py:434
+#: src/config/SSSDConfig/sssdoptions.py:435
 msgid "shadowWarning attribute"
 msgstr "L'atribut shadowWarning"
 
-#: src/config/SSSDConfig/sssdoptions.py:435
+#: src/config/SSSDConfig/sssdoptions.py:436
 msgid "shadowInactive attribute"
 msgstr "L'atribut shadowInactive"
 
-#: src/config/SSSDConfig/sssdoptions.py:436
+#: src/config/SSSDConfig/sssdoptions.py:437
 msgid "shadowExpire attribute"
 msgstr "L'atribut shadowExpire"
 
-#: src/config/SSSDConfig/sssdoptions.py:437
+#: src/config/SSSDConfig/sssdoptions.py:438
 msgid "shadowFlag attribute"
 msgstr "L'atribut shadowFlag"
 
-#: src/config/SSSDConfig/sssdoptions.py:438
+#: src/config/SSSDConfig/sssdoptions.py:439
 msgid "Attribute listing authorized PAM services"
 msgstr "L'atribut que llista els serveis PAM autoritzats"
 
-#: src/config/SSSDConfig/sssdoptions.py:439
+#: src/config/SSSDConfig/sssdoptions.py:440
 msgid "Attribute listing authorized server hosts"
 msgstr "L'atribut que llista els amfitrions dels servidors autoritzats"
 
-#: src/config/SSSDConfig/sssdoptions.py:440
+#: src/config/SSSDConfig/sssdoptions.py:441
 msgid "Attribute listing authorized server rhosts"
 msgstr "Llista d'atributs dels servidors servidors autoritzats"
 
-#: src/config/SSSDConfig/sssdoptions.py:441
+#: src/config/SSSDConfig/sssdoptions.py:442
 msgid "krbLastPwdChange attribute"
 msgstr "L'atribut krbLastPwdChange"
 
-#: src/config/SSSDConfig/sssdoptions.py:442
+#: src/config/SSSDConfig/sssdoptions.py:443
 msgid "krbPasswordExpiration attribute"
 msgstr "L'atribut krbPasswordExpiration"
 
-#: src/config/SSSDConfig/sssdoptions.py:443
+#: src/config/SSSDConfig/sssdoptions.py:444
 msgid "Attribute indicating that server side password policies are active"
 msgstr ""
 "L'atribut que indica l'activació de les polítiques de contrasenya de servidor"
 
-#: src/config/SSSDConfig/sssdoptions.py:444
+#: src/config/SSSDConfig/sssdoptions.py:445
 msgid "accountExpires attribute of AD"
 msgstr "L'atribut accountExpires de l'AD"
 
-#: src/config/SSSDConfig/sssdoptions.py:445
+#: src/config/SSSDConfig/sssdoptions.py:446
 msgid "userAccountControl attribute of AD"
 msgstr "L'atribut userAccountControl de l'AD"
 
-#: src/config/SSSDConfig/sssdoptions.py:446
+#: src/config/SSSDConfig/sssdoptions.py:447
 msgid "nsAccountLock attribute"
 msgstr "L'atribut nsAccountLock"
 
-#: src/config/SSSDConfig/sssdoptions.py:447
+#: src/config/SSSDConfig/sssdoptions.py:448
 msgid "loginDisabled attribute of NDS"
 msgstr "L'atribut loginDisabled del NDS"
 
-#: src/config/SSSDConfig/sssdoptions.py:448
+#: src/config/SSSDConfig/sssdoptions.py:449
 msgid "loginExpirationTime attribute of NDS"
 msgstr "L'atribut loginExpirationTime del NDS"
 
-#: src/config/SSSDConfig/sssdoptions.py:449
+#: src/config/SSSDConfig/sssdoptions.py:450
 msgid "loginAllowedTimeMap attribute of NDS"
 msgstr "L'atribut loginAllowedTimeMap del NDS"
 
-#: src/config/SSSDConfig/sssdoptions.py:450
+#: src/config/SSSDConfig/sssdoptions.py:451
 msgid "SSH public key attribute"
 msgstr "L'atribut clau pública SSH"
 
-#: src/config/SSSDConfig/sssdoptions.py:451
+#: src/config/SSSDConfig/sssdoptions.py:452
 msgid "attribute listing allowed authentication types for a user"
 msgstr "atribut que llista els tipus permesos d'autenticació per a un usuari"
 
-#: src/config/SSSDConfig/sssdoptions.py:452
+#: src/config/SSSDConfig/sssdoptions.py:453
 msgid "attribute containing the X509 certificate of the user"
 msgstr "atribut que conté el certificat X509 de l'usuari"
 
-#: src/config/SSSDConfig/sssdoptions.py:453
+#: src/config/SSSDConfig/sssdoptions.py:454
 msgid "attribute containing the email address of the user"
 msgstr "atribut que conté l'adreça de correu electrònic de l'usuari"
 
-#: src/config/SSSDConfig/sssdoptions.py:454
+#: src/config/SSSDConfig/sssdoptions.py:455
 msgid "attribute containing the passkey mapping data of the user"
 msgstr "atribut que conté el certificat X509 de l'usuari"
 
-#: src/config/SSSDConfig/sssdoptions.py:455
+#: src/config/SSSDConfig/sssdoptions.py:456
 msgid "A list of extra attributes to download along with the user entry"
 msgstr ""
 "Una llista dels atributs extres per baixar juntament amb l'entrada de "
 "l'usuari"
 
-#: src/config/SSSDConfig/sssdoptions.py:458
+#: src/config/SSSDConfig/sssdoptions.py:459
 msgid "The object class of an subid entry in LDAP."
 msgstr "La classe d'objecte d'una entrada de subid en LDAP."
 
-#: src/config/SSSDConfig/sssdoptions.py:459
+#: src/config/SSSDConfig/sssdoptions.py:460
 msgid "Subordinate user ID count attribute"
 msgstr "L'atribut user de la regla sudo"
 
-#: src/config/SSSDConfig/sssdoptions.py:460
+#: src/config/SSSDConfig/sssdoptions.py:461
 msgid "Subordinate group ID count attribute"
 msgstr "L'atribut option de la regla sudo"
 
-#: src/config/SSSDConfig/sssdoptions.py:461
+#: src/config/SSSDConfig/sssdoptions.py:462
 msgid "User ID range start value attribute"
 msgstr "L'atribut nom d'usuari"
 
-#: src/config/SSSDConfig/sssdoptions.py:462
+#: src/config/SSSDConfig/sssdoptions.py:463
 msgid "Group ID range start value attribute"
 msgstr "L'atribut UUID del grup"
 
-#: src/config/SSSDConfig/sssdoptions.py:463
+#: src/config/SSSDConfig/sssdoptions.py:464
 msgid "Owner of an entry"
 msgstr "Propietari d'una entrada"
 
-#: src/config/SSSDConfig/sssdoptions.py:465
+#: src/config/SSSDConfig/sssdoptions.py:466
 msgid "Base DN for group lookups"
 msgstr "DN base per a la recerca del grup"
 
-#: src/config/SSSDConfig/sssdoptions.py:466
+#: src/config/SSSDConfig/sssdoptions.py:467
 msgid "Objectclass for groups"
 msgstr "L'objectclass per als grups"
 
-#: src/config/SSSDConfig/sssdoptions.py:467
+#: src/config/SSSDConfig/sssdoptions.py:468
 msgid "Group name"
 msgstr "Nom del grup"
 
-#: src/config/SSSDConfig/sssdoptions.py:468
+#: src/config/SSSDConfig/sssdoptions.py:469
 msgid "Group password"
 msgstr "Contrasenya del grup"
 
-#: src/config/SSSDConfig/sssdoptions.py:469
+#: src/config/SSSDConfig/sssdoptions.py:470
 msgid "GID attribute"
 msgstr "L'atribut GID"
 
-#: src/config/SSSDConfig/sssdoptions.py:470
+#: src/config/SSSDConfig/sssdoptions.py:471
 msgid "Group member attribute"
 msgstr "L'atribut membre del grup"
 
-#: src/config/SSSDConfig/sssdoptions.py:471
+#: src/config/SSSDConfig/sssdoptions.py:472
 msgid "Group UUID attribute"
 msgstr "L'atribut UUID del grup"
 
-#: src/config/SSSDConfig/sssdoptions.py:473
+#: src/config/SSSDConfig/sssdoptions.py:474
 msgid "Modification time attribute for groups"
 msgstr "L'atribut data de modificació per als grups"
 
-#: src/config/SSSDConfig/sssdoptions.py:474
+#: src/config/SSSDConfig/sssdoptions.py:475
 msgid "Type of the group and other flags"
 msgstr "Tipus del grup i altres senyals"
 
-#: src/config/SSSDConfig/sssdoptions.py:475
+#: src/config/SSSDConfig/sssdoptions.py:476
 msgid "The LDAP group external member attribute"
 msgstr "L'atribut de membre extern del grup LDAP"
 
-#: src/config/SSSDConfig/sssdoptions.py:476
+#: src/config/SSSDConfig/sssdoptions.py:477
 msgid "Maximum nesting level SSSD will follow"
 msgstr "El nivell màxim d'imbricació SSSD seguirà"
 
-#: src/config/SSSDConfig/sssdoptions.py:477
+#: src/config/SSSDConfig/sssdoptions.py:478
 msgid "Filter for group lookups"
 msgstr "Filtre per a les cerques en grup"
 
-#: src/config/SSSDConfig/sssdoptions.py:478
+#: src/config/SSSDConfig/sssdoptions.py:479
 msgid "Scope of group lookups"
 msgstr "Àmbit de les cerques en grup"
 
-#: src/config/SSSDConfig/sssdoptions.py:480
+#: src/config/SSSDConfig/sssdoptions.py:481
 msgid "Base DN for netgroup lookups"
 msgstr "DN base per a la recerca del grup de xarxa"
 
-#: src/config/SSSDConfig/sssdoptions.py:481
+#: src/config/SSSDConfig/sssdoptions.py:482
 msgid "Objectclass for netgroups"
 msgstr "L'objectclass per als grups de xarxa"
 
-#: src/config/SSSDConfig/sssdoptions.py:482
+#: src/config/SSSDConfig/sssdoptions.py:483
 msgid "Netgroup name"
 msgstr "Nom de grup de xarxa"
 
-#: src/config/SSSDConfig/sssdoptions.py:483
+#: src/config/SSSDConfig/sssdoptions.py:484
 msgid "Netgroups members attribute"
 msgstr "L'atribut membres del grup de xarxa"
 
-#: src/config/SSSDConfig/sssdoptions.py:484
+#: src/config/SSSDConfig/sssdoptions.py:485
 msgid "Netgroup triple attribute"
 msgstr "L'atribut triple del grup de xarxa"
 
-#: src/config/SSSDConfig/sssdoptions.py:485
+#: src/config/SSSDConfig/sssdoptions.py:486
 msgid "Modification time attribute for netgroups"
 msgstr "L'atribut data de modificació per als grups de xarxa"
 
-#: src/config/SSSDConfig/sssdoptions.py:487
+#: src/config/SSSDConfig/sssdoptions.py:488
 msgid "Base DN for service lookups"
 msgstr "DN base per a la recerca del servei"
 
-#: src/config/SSSDConfig/sssdoptions.py:488
+#: src/config/SSSDConfig/sssdoptions.py:489
 msgid "Objectclass for services"
 msgstr "Objectclass per als serveis"
 
-#: src/config/SSSDConfig/sssdoptions.py:489
+#: src/config/SSSDConfig/sssdoptions.py:490
 msgid "Service name attribute"
 msgstr "L'atribut nom del servei"
 
-#: src/config/SSSDConfig/sssdoptions.py:490
+#: src/config/SSSDConfig/sssdoptions.py:491
 msgid "Service port attribute"
 msgstr "L'atribut port del servei"
 
-#: src/config/SSSDConfig/sssdoptions.py:491
+#: src/config/SSSDConfig/sssdoptions.py:492
 msgid "Service protocol attribute"
 msgstr "L'atribut protocol del servei"
 
-#: src/config/SSSDConfig/sssdoptions.py:493
+#: src/config/SSSDConfig/sssdoptions.py:494
 msgid "Lower bound for ID-mapping"
 msgstr "Límit inferior per a l'assignació d'id."
 
-#: src/config/SSSDConfig/sssdoptions.py:494
+#: src/config/SSSDConfig/sssdoptions.py:495
 msgid "Upper bound for ID-mapping"
 msgstr "Límit superior per a l'assignació d'id."
 
-#: src/config/SSSDConfig/sssdoptions.py:495
+#: src/config/SSSDConfig/sssdoptions.py:496
 msgid "Number of IDs for each slice when ID-mapping"
 msgstr "Nombres d'id. per cada porció en l'assignació d'id."
 
-#: src/config/SSSDConfig/sssdoptions.py:496
+#: src/config/SSSDConfig/sssdoptions.py:497
 msgid "Use autorid-compatible algorithm for ID-mapping"
 msgstr "Utilitza l'algoritme compatible d'autorid per a l'assignació d'id."
 
-#: src/config/SSSDConfig/sssdoptions.py:497
+#: src/config/SSSDConfig/sssdoptions.py:498
 msgid "Name of the default domain for ID-mapping"
 msgstr "Nom del domini per defecte per a l'assignació d'id."
 
-#: src/config/SSSDConfig/sssdoptions.py:498
+#: src/config/SSSDConfig/sssdoptions.py:499
 msgid "SID of the default domain for ID-mapping"
 msgstr "SID del domini per defecte per a l'assignació d'id."
 
-#: src/config/SSSDConfig/sssdoptions.py:499
+#: src/config/SSSDConfig/sssdoptions.py:500
 msgid "Number of secondary slices"
 msgstr "Nombre de talls secundaris"
 
-#: src/config/SSSDConfig/sssdoptions.py:501
+#: src/config/SSSDConfig/sssdoptions.py:502
 msgid "Whether to use Token-Groups"
 msgstr "Si s'utilitzen els grups amb testimonis"
 
-#: src/config/SSSDConfig/sssdoptions.py:502
+#: src/config/SSSDConfig/sssdoptions.py:503
 msgid "Set lower boundary for allowed IDs from the LDAP server"
 msgstr "Estableix el límit inferior per als id. permesos del servidor LDAP"
 
-#: src/config/SSSDConfig/sssdoptions.py:503
+#: src/config/SSSDConfig/sssdoptions.py:504
 msgid "Set upper boundary for allowed IDs from the LDAP server"
 msgstr "Estableix el límit superior per als id. permesos del servidor LDAP"
 
-#: src/config/SSSDConfig/sssdoptions.py:504
+#: src/config/SSSDConfig/sssdoptions.py:505
 msgid "DN for ppolicy queries"
 msgstr "DN per a les consultes ppolicy"
 
-#: src/config/SSSDConfig/sssdoptions.py:505
+#: src/config/SSSDConfig/sssdoptions.py:506
 msgid "How many maximum entries to fetch during a wildcard request"
 msgstr "Quantes entrades màximes a recuperar durant una sol·licitud de comodí"
 
-#: src/config/SSSDConfig/sssdoptions.py:506
+#: src/config/SSSDConfig/sssdoptions.py:507
 msgid "Set libldap debug level"
 msgstr "Estableix el nivell de depuració de libldap"
 
-#: src/config/SSSDConfig/sssdoptions.py:509
+#: src/config/SSSDConfig/sssdoptions.py:510
 msgid "Policy to evaluate the password expiration"
 msgstr "Política per avaluar el venciment de la contrasenya"
 
-#: src/config/SSSDConfig/sssdoptions.py:513
+#: src/config/SSSDConfig/sssdoptions.py:514
 msgid "Which attributes shall be used to evaluate if an account is expired"
 msgstr ""
 "Quins atributs s'haurien d'utilitzar per avaluar si el compte ha vençut"
 
-#: src/config/SSSDConfig/sssdoptions.py:517
+#: src/config/SSSDConfig/sssdoptions.py:518
 msgid "URI of an LDAP server where password changes are allowed"
 msgstr "URI d'un servidor LDAP on es permeten els canvis de contrasenya"
 
-#: src/config/SSSDConfig/sssdoptions.py:518
+#: src/config/SSSDConfig/sssdoptions.py:519
 msgid "URI of a backup LDAP server where password changes are allowed"
 msgstr ""
 "URI d'un servidor LDAP de reserva on es permeten els canvis de contrasenya"
 
-#: src/config/SSSDConfig/sssdoptions.py:519
+#: src/config/SSSDConfig/sssdoptions.py:520
 msgid "DNS service name for LDAP password change server"
 msgstr "Nom del servei DNS pel servidor LDAP de canvi de contrasenyes"
 
-#: src/config/SSSDConfig/sssdoptions.py:520
+#: src/config/SSSDConfig/sssdoptions.py:521
 msgid ""
 "Whether to update the ldap_user_shadow_last_change attribute after a "
 "password change"
@@ -1914,27 +1918,27 @@ msgstr ""
 "Si s'actualitza l'atribut ldap_user_shadow_last_change després d'un canvi de "
 "contrasenya"
 
-#: src/config/SSSDConfig/sssdoptions.py:524
+#: src/config/SSSDConfig/sssdoptions.py:525
 msgid "Base DN for sudo rules lookups"
 msgstr "DN base per a la recerca de les regles sudo"
 
-#: src/config/SSSDConfig/sssdoptions.py:525
+#: src/config/SSSDConfig/sssdoptions.py:526
 msgid "Automatic full refresh period"
 msgstr "Període d'actualització automàtica completa"
 
-#: src/config/SSSDConfig/sssdoptions.py:526
+#: src/config/SSSDConfig/sssdoptions.py:527
 msgid "Automatic smart refresh period"
 msgstr "Període d'actualització automàtica intel·ligent"
 
-#: src/config/SSSDConfig/sssdoptions.py:527
+#: src/config/SSSDConfig/sssdoptions.py:528
 msgid "Smart and full refresh random offset"
 msgstr "Desplaçament aleatori intel·ligent i complet de l'actualització"
 
-#: src/config/SSSDConfig/sssdoptions.py:528
+#: src/config/SSSDConfig/sssdoptions.py:529
 msgid "Whether to filter rules by hostname, IP addresses and network"
 msgstr "Si es filtren les regles per nom d'amfitrió, adreça IP i xarxa"
 
-#: src/config/SSSDConfig/sssdoptions.py:529
+#: src/config/SSSDConfig/sssdoptions.py:530
 msgid ""
 "Hostnames and/or fully qualified domain names of this machine to filter sudo "
 "rules"
@@ -1942,159 +1946,159 @@ msgstr ""
 "Noms d'amfitrió i/o noms de domini plenament qualificat d'aquesta màquina "
 "per filtrar les regles de sudo"
 
-#: src/config/SSSDConfig/sssdoptions.py:530
+#: src/config/SSSDConfig/sssdoptions.py:531
 msgid "IPv4 or IPv6 addresses or network of this machine to filter sudo rules"
 msgstr ""
 "Adreces IPv4 o IPv6 o xarxa d'aquesta màquina per filtrar regles de sudo"
 
-#: src/config/SSSDConfig/sssdoptions.py:531
+#: src/config/SSSDConfig/sssdoptions.py:532
 msgid "Whether to include rules that contains netgroup in host attribute"
 msgstr ""
 "Si s'inclouen les regles que contenen el grup de xarxa a l'atribut de "
 "l'amfitrió"
 
-#: src/config/SSSDConfig/sssdoptions.py:532
+#: src/config/SSSDConfig/sssdoptions.py:533
 msgid ""
 "Whether to include rules that contains regular expression in host attribute"
 msgstr ""
 "Si s'inclouen les regles que contenen expressions regulars a l'atribut de "
 "l'amfitrió"
 
-#: src/config/SSSDConfig/sssdoptions.py:533
+#: src/config/SSSDConfig/sssdoptions.py:534
 msgid "Object class for sudo rules"
 msgstr "Objectclass de les regles sudo"
 
-#: src/config/SSSDConfig/sssdoptions.py:534
+#: src/config/SSSDConfig/sssdoptions.py:535
 msgid "Name of attribute that is used as object class for sudo rules"
 msgstr ""
 "Nom de l'atribut que s'utilitza com a classe d'objecte per a les regles sudo"
 
-#: src/config/SSSDConfig/sssdoptions.py:535
+#: src/config/SSSDConfig/sssdoptions.py:536
 msgid "Sudo rule name"
 msgstr "Nom de la regla sudo"
 
-#: src/config/SSSDConfig/sssdoptions.py:536
+#: src/config/SSSDConfig/sssdoptions.py:537
 msgid "Sudo rule command attribute"
 msgstr "Attribut command de la regla sudo"
 
-#: src/config/SSSDConfig/sssdoptions.py:537
+#: src/config/SSSDConfig/sssdoptions.py:538
 msgid "Sudo rule host attribute"
 msgstr "L'atribut host de la regla sudo"
 
-#: src/config/SSSDConfig/sssdoptions.py:538
+#: src/config/SSSDConfig/sssdoptions.py:539
 msgid "Sudo rule user attribute"
 msgstr "L'atribut user de la regla sudo"
 
-#: src/config/SSSDConfig/sssdoptions.py:539
+#: src/config/SSSDConfig/sssdoptions.py:540
 msgid "Sudo rule option attribute"
 msgstr "L'atribut option de la regla sudo"
 
-#: src/config/SSSDConfig/sssdoptions.py:540
+#: src/config/SSSDConfig/sssdoptions.py:541
 msgid "Sudo rule runas attribute"
 msgstr "L'atribut runas de la regla sudo"
 
-#: src/config/SSSDConfig/sssdoptions.py:541
+#: src/config/SSSDConfig/sssdoptions.py:542
 msgid "Sudo rule runasuser attribute"
 msgstr "L'atribut runasuser de la regla sudo"
 
-#: src/config/SSSDConfig/sssdoptions.py:542
+#: src/config/SSSDConfig/sssdoptions.py:543
 msgid "Sudo rule runasgroup attribute"
 msgstr "L'atribut runasgroup de la regla sudo"
 
-#: src/config/SSSDConfig/sssdoptions.py:543
+#: src/config/SSSDConfig/sssdoptions.py:544
 msgid "Sudo rule notbefore attribute"
 msgstr "L'atribut notbefore de la regla sudo"
 
-#: src/config/SSSDConfig/sssdoptions.py:544
+#: src/config/SSSDConfig/sssdoptions.py:545
 msgid "Sudo rule notafter attribute"
 msgstr "L'atribut notafter de la regla sudo"
 
-#: src/config/SSSDConfig/sssdoptions.py:545
+#: src/config/SSSDConfig/sssdoptions.py:546
 msgid "Sudo rule order attribute"
 msgstr "L'atribut order de la regla sudo"
 
-#: src/config/SSSDConfig/sssdoptions.py:548
+#: src/config/SSSDConfig/sssdoptions.py:549
 msgid "Object class for automounter maps"
 msgstr "Objectclass per a les assignacions de l'eina de muntatge automàtic"
 
-#: src/config/SSSDConfig/sssdoptions.py:549
+#: src/config/SSSDConfig/sssdoptions.py:550
 msgid "Automounter map name attribute"
 msgstr "L'atribut nom de l'assignació de l'eina de muntatge automàtic"
 
-#: src/config/SSSDConfig/sssdoptions.py:550
+#: src/config/SSSDConfig/sssdoptions.py:551
 msgid "Object class for automounter map entries"
 msgstr ""
 "Objectclass per a les entrades de les assignacions de l'eina de muntatge "
 "automàtic"
 
-#: src/config/SSSDConfig/sssdoptions.py:551
+#: src/config/SSSDConfig/sssdoptions.py:552
 msgid "Automounter map entry key attribute"
 msgstr ""
 "L'atribut clau d'entrada de l'assignació de l'eina de muntatge automàtic"
 
-#: src/config/SSSDConfig/sssdoptions.py:552
+#: src/config/SSSDConfig/sssdoptions.py:553
 msgid "Automounter map entry value attribute"
 msgstr ""
 "L'atribut valor de l'entrada de l'assignació l'eina de muntatge automàtic"
 
-#: src/config/SSSDConfig/sssdoptions.py:553
+#: src/config/SSSDConfig/sssdoptions.py:554
 msgid "Base DN for automounter map lookups"
 msgstr ""
 "DN base per a la recerca de l'assignació de l'eina de muntatge automàtic"
 
-#: src/config/SSSDConfig/sssdoptions.py:554
+#: src/config/SSSDConfig/sssdoptions.py:555
 msgid "The name of the automount master map in LDAP."
 msgstr "El nom del mapa mestre de muntatge automàtic en LDAP."
 
-#: src/config/SSSDConfig/sssdoptions.py:557
+#: src/config/SSSDConfig/sssdoptions.py:558
 msgid "Base DN for IP hosts lookups"
 msgstr "Base DN per a cerques d'amfitrions IP"
 
-#: src/config/SSSDConfig/sssdoptions.py:558
+#: src/config/SSSDConfig/sssdoptions.py:559
 msgid "Object class for IP hosts"
 msgstr "Classe d'objecte per a servidors IP"
 
-#: src/config/SSSDConfig/sssdoptions.py:559
+#: src/config/SSSDConfig/sssdoptions.py:560
 msgid "IP host name attribute"
 msgstr "Atribut del nom de l'amfitrió IP"
 
-#: src/config/SSSDConfig/sssdoptions.py:560
+#: src/config/SSSDConfig/sssdoptions.py:561
 msgid "IP host number (address) attribute"
 msgstr "Atribut del número d'amfitrió IP (adreça)"
 
-#: src/config/SSSDConfig/sssdoptions.py:561
+#: src/config/SSSDConfig/sssdoptions.py:562
 msgid "IP host entryUSN attribute"
 msgstr "L'atribut IP host entryUSN"
 
-#: src/config/SSSDConfig/sssdoptions.py:562
+#: src/config/SSSDConfig/sssdoptions.py:563
 msgid "Base DN for IP networks lookups"
 msgstr "Base DN per a cerques de xarxes IP"
 
-#: src/config/SSSDConfig/sssdoptions.py:563
+#: src/config/SSSDConfig/sssdoptions.py:564
 msgid "Object class for IP networks"
 msgstr "Classe d'objecte per a xarxes IP"
 
-#: src/config/SSSDConfig/sssdoptions.py:564
+#: src/config/SSSDConfig/sssdoptions.py:565
 msgid "IP network name attribute"
 msgstr "Atribut de nom de xarxa IP"
 
-#: src/config/SSSDConfig/sssdoptions.py:565
+#: src/config/SSSDConfig/sssdoptions.py:566
 msgid "IP network number (address) attribute"
 msgstr "Atribut del número de xarxa IP (adreça)"
 
-#: src/config/SSSDConfig/sssdoptions.py:566
+#: src/config/SSSDConfig/sssdoptions.py:567
 msgid "IP network entryUSN attribute"
 msgstr "Atribut IP entryUSN"
 
-#: src/config/SSSDConfig/sssdoptions.py:569
+#: src/config/SSSDConfig/sssdoptions.py:570
 msgid "Comma separated list of allowed users"
 msgstr "Llista separada per comes dels usuaris autoritzats"
 
-#: src/config/SSSDConfig/sssdoptions.py:570
+#: src/config/SSSDConfig/sssdoptions.py:571
 msgid "Comma separated list of prohibited users"
 msgstr "Llista separada per comes dels usuaris no autoritzats"
 
-#: src/config/SSSDConfig/sssdoptions.py:571
+#: src/config/SSSDConfig/sssdoptions.py:572
 msgid ""
 "Comma separated list of groups that are allowed to log in. This applies only "
 "to groups within this SSSD domain. Local groups are not evaluated."
@@ -2102,7 +2106,7 @@ msgstr ""
 "Llista separada per comes de grups que poden iniciar sessió. Això només "
 "s'aplica als grups dins d'aquest domini SSSD. Els grups locals no s'avaluen."
 
-#: src/config/SSSDConfig/sssdoptions.py:573
+#: src/config/SSSDConfig/sssdoptions.py:574
 msgid ""
 "Comma separated list of groups that are explicitly denied access. This "
 "applies only to groups within this SSSD domain. Local groups are not "
@@ -2112,34 +2116,34 @@ msgstr ""
 "l'accés. Això només s'aplica als grups dins d'aquest domini SSSD. Els grups "
 "locals no s'avaluen."
 
-#: src/config/SSSDConfig/sssdoptions.py:577
+#: src/config/SSSDConfig/sssdoptions.py:578
 msgid "The number of preforked proxy children."
 msgstr "El nombre de fills proxy preforjats."
 
-#: src/config/SSSDConfig/sssdoptions.py:580
+#: src/config/SSSDConfig/sssdoptions.py:581
 msgid "The name of the NSS library to use"
 msgstr "El nom de la biblioteca NSS a utilitzar"
 
-#: src/config/SSSDConfig/sssdoptions.py:581
+#: src/config/SSSDConfig/sssdoptions.py:582
 msgid "The name of the NSS library to use for hosts and networks lookups"
 msgstr ""
 "El nom de la biblioteca NSS a utilitzar per a les cerques de servidors i "
 "xarxes"
 
-#: src/config/SSSDConfig/sssdoptions.py:582
+#: src/config/SSSDConfig/sssdoptions.py:583
 msgid "Whether to look up canonical group name from cache if possible"
 msgstr ""
 "Si se cerca el nom del grup canònic des de la memòria cau, si és possible"
 
-#: src/config/SSSDConfig/sssdoptions.py:585
+#: src/config/SSSDConfig/sssdoptions.py:586
 msgid "PAM stack to use"
 msgstr "Pila PAM a utilitzar"
 
-#: src/config/SSSDConfig/sssdoptions.py:588
+#: src/config/SSSDConfig/sssdoptions.py:589
 msgid "Path of passwd file sources."
 msgstr "Camí de les fonts de fitxers passwd."
 
-#: src/config/SSSDConfig/sssdoptions.py:589
+#: src/config/SSSDConfig/sssdoptions.py:590
 msgid "Path of group file sources."
 msgstr "Camí de les fonts dels fitxers de grup."
 
@@ -2239,31 +2243,31 @@ msgstr "Estableix la variable d'entorn (CLAU)VALOR)"
 msgid "Domain of the information provider (mandatory)"
 msgstr "Domini del proveïdor d'informació (obligatori)"
 
-#: src/sss_client/common.c:1208
+#: src/sss_client/common.c:1209
 msgid "Socket has wrong ownership or permissions."
 msgstr "El sòcol públic té malament els permisos o el propietari."
 
-#: src/sss_client/common.c:1211
+#: src/sss_client/common.c:1212
 msgid "Unexpected format of the server credential message."
 msgstr "Format inesperat del missatge de les credencials del servidor."
 
-#: src/sss_client/common.c:1214
+#: src/sss_client/common.c:1215
 msgid "SSSD is not run by trusted user."
 msgstr "L'SSSD no s'està executant com a root."
 
-#: src/sss_client/common.c:1217
+#: src/sss_client/common.c:1218
 msgid "SSSD socket does not exist."
 msgstr "El sòcol SSSD no existeix."
 
-#: src/sss_client/common.c:1220
+#: src/sss_client/common.c:1221
 msgid "Cannot get stat of SSSD socket."
 msgstr "No es pot obtenir l'estat del sòcol SSSD."
 
-#: src/sss_client/common.c:1225
+#: src/sss_client/common.c:1226
 msgid "An error occurred, but no description can be found."
 msgstr "S'ha produït un error però no s'ha pogut trobar cap descripció."
 
-#: src/sss_client/common.c:1231
+#: src/sss_client/common.c:1232
 msgid "Unexpected error while looking for an error description"
 msgstr "Error inesperat en cercar una descripció de l'error"
 
@@ -2407,6 +2411,16 @@ msgstr "Primer factor (contrasenya actual): "
 #: src/sss_client/pam_sss.c:3111
 msgid "Current Password: "
 msgstr "Contrasenya actual: "
+
+#: src/sss_client/pam_sss.c:3186
+#, fuzzy
+msgid "Please insert smart card labeled\n"
+msgstr "Si us plau (re)insereix (diferent) targeta intel·ligent"
+
+#: src/sss_client/pam_sss.c:3187
+#, fuzzy
+msgid "Please insert smart card"
+msgstr "Si us plau (re)insereix (diferent) targeta intel·ligent"
 
 #: src/sss_client/pam_sss.c:3485
 msgid "Password expired. Change your password now."
