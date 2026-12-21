@@ -1411,6 +1411,12 @@ void pam_reply(struct pam_auth_req *preq)
           "this result might be changed during processing\n",
           pd->pam_status, pam_strerror(NULL, pd->pam_status));
 
+    if (pd->cmd == SSS_PAM_PREAUTH && pd->pam_status == PAM_MODULE_UNKNOWN
+            && pd->service != NULL && pctx->json_services != NULL
+            && string_in_list(pd->service, pctx->json_services, false)) {
+        pd->pam_status = PAM_SUCCESS;
+    }
+
     if (preq->domain != NULL && preq->domain->name != NULL) {
         ret = pam_eval_local_auth_policy(cctx, pctx, pd, preq,
                                          &local_sc_auth_allow,
