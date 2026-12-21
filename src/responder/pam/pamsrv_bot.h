@@ -41,7 +41,11 @@ errno_t pam_bot_init(TALLOC_CTX *mem_ctx,
 
 int pam_bot_cmd_register(struct cli_ctx *cctx);
 
-/* Export bot identity and consume any available metadata on success. */
+/* Register a versioned claims payload from a privileged, verified producer. */
+errno_t pam_bot_register(struct pam_bot_ctx *ctx,
+                         const uint8_t *body, size_t body_len);
+
+/* Export bot identity and cached claims without consuming the entry. */
 errno_t pam_bot_export_env(struct pam_auth_req *preq,
                            struct pam_bot_ctx *ctx);
 

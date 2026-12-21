@@ -8,6 +8,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <talloc.h>
+#include "sss_client/sss_bot_protocol.h"
 #include "util/util_errors.h"
 
 #define SSS_IPA_CLAIM_VERSION "ipa://claim_version"
@@ -17,7 +18,7 @@
 #define SSS_IPA_CLAIM_SERVICE_REQUEST_ID "ipa://service_request_id"
 #define SSS_IPA_CLAIM_SERVICE_DATA "ipa://service_data/"
 #define SSS_IPA_CLAIMS_VERSION UINT64_C(1)
-#define SSS_IPA_CLAIMS_MAX_SIZE (1024 * 1024)
+#define SSS_IPA_CLAIMS_MAX_SIZE SSS_BOT_CLAIMS_MAX_SIZE
 #define SSS_IPA_CLAIMS_MAX_COUNT 4096
 
 struct sss_ipa_claims {

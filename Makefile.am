@@ -713,6 +713,7 @@ dist_noinst_HEADERS = \
     src/util/sss_bot.h \
     src/util/sss_bot_parser.h \
     src/util/sss_ipa_claims.h \
+    src/sss_client/sss_bot_protocol.h \
     src/tests/cmocka/sss_bot_test_data.h \
     src/tests/cmocka/sss_ipa_claims_test_data.h \
     src/util/sss_cli_cmd.h \
@@ -1521,6 +1522,7 @@ endif
 sssd_pam_SOURCES = \
     src/responder/pam/pamsrv.c \
     src/responder/pam/pamsrv_bot.c \
+    src/util/sss_ipa_claims.c \
     src/responder/pam/pamsrv_cmd.c \
     src/responder/pam/pamsrv_json.c \
     src/responder/pam/pamsrv_p11.c \
@@ -2492,7 +2494,10 @@ test_sbus_opath_LDADD = \
 if HAVE_CMOCKA
 
 if HAVE_IPA_PAC_CLAIMS
-non_interactive_cmocka_based_tests += test_sss_ipa_claims
+non_interactive_cmocka_based_tests += \
+    test_sss_ipa_claims \
+    test_sssd_krb5_authdata_bot \
+    test_pamsrv_bot
 endif
 
 TEST_MOCK_RESP_OBJ = \
@@ -2580,6 +2585,7 @@ pam_srv_tests_SOURCES = \
     src/tests/cmocka/common_utils.c \
     src/sss_client/pam_message.c \
     src/responder/pam/pamsrv_bot.c \
+    src/util/sss_ipa_claims.c \
     src/responder/pam/pamsrv_cmd.c \
     src/responder/pam/pamsrv_json.c \
     src/responder/pam/pamsrv_p11.c \
@@ -2633,6 +2639,7 @@ endif # BUILD_PASSKEY
 test_pamsrv_json_SOURCES = \
     $(TEST_MOCK_RESP_OBJ) \
     src/responder/pam/pamsrv_bot.c \
+    src/util/sss_ipa_claims.c \
     src/responder/pam/pamsrv_cmd.c \
     src/responder/pam/pamsrv_json.c \
     src/responder/pam/pamsrv_p11.c \
@@ -2699,6 +2706,47 @@ test_oidc_user_id_LDADD = \
     $(JANSSON_LIBS) \
     $(CRYPTO_LIBS) \
     $(NULL)
+
+test_pamsrv_bot_SOURCES = \
+    src/tests/cmocka/test_pamsrv_bot.c \
+    src/responder/pam/pamsrv_bot.c \
+    src/responder/common/responder_packet.c \
+    src/util/sss_ipa_claims.c \
+    src/util/sss_bot.c \
+    src/util/sss_bot_parser.c
+test_pamsrv_bot_CFLAGS = \
+    $(AM_CFLAGS) \
+    $(CMOCKA_CFLAGS) \
+    $(NDR_KRB5PAC_CFLAGS)
+test_pamsrv_bot_LDFLAGS = \
+    -Wl,-wrap,sss_resp_get_shell_override \
+    -Wl,-wrap,sss_cmd_send_error \
+    -Wl,-wrap,sss_cmd_send_empty \
+    -Wl,-wrap,sss_cmd_done \
+    -Wl,-wrap,tevent_timeval_current_ofs
+test_pamsrv_bot_LDADD = \
+    $(CMOCKA_LIBS) \
+    $(SSSD_LIBS) \
+    $(NDR_KRB5PAC_LIBS) \
+    $(SSSD_INTERNAL_LTLIBS) \
+    libsss_test_common.la
+
+test_sssd_krb5_authdata_bot_SOURCES = \
+    src/tests/cmocka/test_sssd_krb5_authdata_bot.c \
+    src/krb5_plugin/sssd_krb5_authdata_bot.c \
+    src/util/sss_bot_cli.c \
+    src/util/sss_bot_parser.c \
+    src/util/sss_ipa_claims.c
+test_sssd_krb5_authdata_bot_CFLAGS = \
+    $(AM_CFLAGS) \
+    $(CMOCKA_CFLAGS) \
+    $(KRB5_CFLAGS) \
+    $(NDR_KRB5PAC_CFLAGS)
+test_sssd_krb5_authdata_bot_LDADD = \
+    $(CMOCKA_LIBS) \
+    $(KRB5_LIBS) \
+    $(NDR_KRB5PAC_LIBS) \
+    $(TALLOC_LIBS)
 
 test_sss_ipa_claims_SOURCES = \
     src/tests/cmocka/test_sss_ipa_claims.c \

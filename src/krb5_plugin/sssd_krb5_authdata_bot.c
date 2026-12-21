@@ -1,386 +1,230 @@
 /*
-    Authors:
-        Pavel Březina <pbrezina@redhat.com>
-
-    Copyright (C) 2026 Red Hat
-
-    This program is free software; you can redistribute it and/or modify
-    it under the terms of the GNU Lesser General Public License as published by
-    the Free Software Foundation; either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU Lesser General Public License for more details.
-
-    You should have received a copy of the GNU Lesser General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-*/
-
+ * Copyright (C) 2026 Red Hat
+ * SPDX-License-Identifier: LGPL-3.0-or-later
+ */
 #include "config.h"
 
 #include <errno.h>
 #include <krb5/krb5.h>
 #include <security/pam_appl.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "sss_client/krb5_authdata_int.h"
+#include "sss_client/sss_bot_protocol.h"
 #include "sss_client/sss_cli.h"
 #include "shared/safealign.h"
 #include "util/sss_bot.h"
 
-/*
- * k5_authind_decode is exported from libkrb5 but declared in the
- * internal header k5-int.h which we cannot include. Declare it here.
- *
- * It decodes a single KRB5_AUTHDATA_AUTH_INDICATOR element (which
- * contains a DER-encoded SEQUENCE OF UTF8String) and appends the
- * decoded strings to the *indicators array, reallocating as needed.
- */
-extern krb5_error_code
-k5_authind_decode(const krb5_authdata *ad, krb5_data ***indicators);
-
-/**
- * @brief IMPORTANT This is work in progress.
- *
- * It currently reads metadata from auth indicators. This will be reworked
- * into a custom Kerberos container instead when we made significant progress
- * on the IPA part.
- */
-
- #define AD_CAMMAC_PROTECTED     0x20
-
 struct sssd_authdata_bot_context {
-    krb5_data **indicators;
+    krb5_data pac;
+    krb5_boolean duplicate;
 };
 
-static void
-sssd_authdata_bot_context_free_indicators(krb5_context kcontext,
-                                          struct sssd_authdata_bot_context *ctx)
-{
-    size_t i;
-
-    if (ctx == NULL) {
-        return;
-    }
-
-    if (ctx->indicators == NULL) {
-        return;
-    }
-
-    for (i = 0; ctx->indicators[i] != NULL; i++) {
-        krb5_free_data(kcontext, ctx->indicators[i]);
-    }
-    free(ctx->indicators);
-
-    ctx->indicators = NULL;
-}
-
-static void
-sssd_authdata_bot_context_free(krb5_context kcontext,
-                               struct sssd_authdata_bot_context *ctx)
-{
-    if (ctx == NULL) {
-        return;
-    }
-
-    sssd_authdata_bot_context_free_indicators(kcontext, ctx);
-    free(ctx);
-}
-
 static krb5_error_code
-sssd_authdata_bot_send_metadata(krb5_context kcontext,
-                                const krb5_ap_req *req,
-                                struct sssd_authdata_bot_context *ctx)
-{
-    struct sss_cli_req_data req_data;
-    struct sss_bot *bot = NULL;
-    char *princ_str = NULL;
-    uint8_t *body = NULL;
-    krb5_error_code kerr;
-    size_t bot_name_len;
-    size_t body_len;
-    size_t count;
-    size_t rp;
-    size_t i;
-    int errnop = 0;
-    int pam_status;
-    errno_t ret;
-
-    if (ctx->indicators == NULL) {
-        return EOK;
-    }
-
-    /* Count indicators. */
-    for (count = 0; ctx->indicators[count] != NULL; count++) {
-        /* just counting */
-    }
-
-    if (count == 0) {
-        return EOK;
-    }
-
-    /* Extract principal name and parse it to a bot account. */
-    kerr = krb5_unparse_name(kcontext, req->ticket->enc_part2->client,
-                             &princ_str);
-    if (kerr != 0) {
-        return kerr;
-    }
-
-    ret = sss_bot_cli_parse(princ_str, &bot);
-    if (ret == EINVAL) {
-        /* Not a bot account. */
-        ret = EOK;
-        goto done;
-    } else if (ret != EOK) {
-        /* Unable to parse the account. */
-        krb5_set_error_message(kcontext, KRB5KRB_ERR_GENERIC,
-                              "Failed to parse bot principal (%d): %s",
-                              ret, ssscli_err2string(ret));
-        goto done;
-    }
-
-    /*
-     * Body: [name\0][uint32 ind_len][indicator]...
-     */
-    bot_name_len = strlen(bot->name) + 1;
-    body_len = bot_name_len;
-    for (i = 0; i < count; i++) {
-        if (ctx->indicators[i]->length == 0) {
-            continue;
-        }
-
-        body_len += sizeof(uint32_t);
-        body_len += ctx->indicators[i]->length;
-    }
-
-    body = malloc(body_len);
-    if (body == NULL) {
-        ret = ENOMEM;
-        krb5_set_error_message(kcontext, KRB5KRB_ERR_GENERIC,
-                              "Failed to allocate bot metadata request "
-                              "(%d): %s", ret, ssscli_err2string(ret));
-        goto done;
-    }
-
-    rp = 0;
-    SAFEALIGN_SET_STRING(&body[rp], bot->name, bot_name_len, &rp);
-    for (i = 0; i < count; i++) {
-        if (ctx->indicators[i]->length == 0) {
-            continue;
-        }
-
-        SAFEALIGN_SET_UINT32(&body[rp], ctx->indicators[i]->length, &rp);
-        SAFEALIGN_SET_STRING(&body[rp], ctx->indicators[i]->data,
-                             ctx->indicators[i]->length, &rp);
-    }
-
-    req_data.len = body_len;
-    req_data.data = body;
-
-    /* Registration errors must fail authentication. */
-    pam_status = sss_pam_make_request(SSS_PAM_BOT_REGISTER, &req_data,
-                                      NULL, NULL, &errnop);
-    if (pam_status != PAM_SUCCESS || errnop != EOK) {
-        ret = errnop != EOK ? errnop : EIO;
-        krb5_set_error_message(kcontext, KRB5KRB_ERR_GENERIC,
-                              "Failed to register bot metadata with SSSD "
-                              "(PAM status %d, error %d: %s)",
-                              pam_status, errnop,
-                              errnop != EOK
-                                  ? ssscli_err2string(errnop)
-                                  : "no additional error information");
-        goto done;
-    }
-
-    ret = EOK;
-
-done:
-    krb5_free_unparsed_name(kcontext, princ_str);
-    sss_bot_cli_free(bot);
-    free(body);
-
-    if (ret != EOK) {
-        return KRB5KRB_ERR_GENERIC;
-    }
-
-    return 0;
-}
-
-static krb5_error_code
-sssd_authdata_bot_init(krb5_context kcontext,
-                       void **plugin_context)
+sssd_authdata_bot_init(krb5_context kcontext, void **plugin_context)
 {
     *plugin_context = NULL;
     return 0;
 }
 
 static void
-sssd_authdata_bot_flags(krb5_context kcontext,
-                        void *plugin_context,
-                        krb5_authdatatype ad_type,
-                        krb5_flags *flags)
+sssd_authdata_bot_flags(krb5_context kcontext, void *plugin_context,
+                       krb5_authdatatype ad_type, krb5_flags *flags)
 {
-    *flags = AD_CAMMAC_PROTECTED;
+    /* Read ticket authorization data, never client-supplied authenticator data. */
+    *flags = AD_USAGE_TGS_REQ;
 }
 
 static krb5_error_code
 sssd_authdata_bot_request_init(krb5_context kcontext,
-                               krb5_authdata_context context,
-                               void *plugin_context,
-                               void **request_context)
+                              krb5_authdata_context context,
+                              void *plugin_context, void **request_context)
 {
-    struct sssd_authdata_bot_context *ctx;
-
-    ctx = (struct sssd_authdata_bot_context *)calloc(1, sizeof(*ctx));
-    if (ctx == NULL) {
-        return ENOMEM;
-    }
-
-    *request_context = ctx;
-
-    return 0;
+    *request_context = calloc(1, sizeof(struct sssd_authdata_bot_context));
+    return *request_context == NULL ? ENOMEM : 0;
 }
 
 static void
 sssd_authdata_bot_request_fini(krb5_context kcontext,
-                               krb5_authdata_context context,
-                               void *plugin_context,
-                               void *request_context)
+                              krb5_authdata_context context,
+                              void *plugin_context, void *request_context)
 {
-    struct sssd_authdata_bot_context *ctx;
+    struct sssd_authdata_bot_context *ctx = request_context;
 
-    ctx = (struct sssd_authdata_bot_context *)request_context;
-
-    sssd_authdata_bot_context_free(kcontext, ctx);
+    if (ctx != NULL) {
+        krb5_free_data_contents(kcontext, &ctx->pac);
+        free(ctx);
+    }
 }
 
 static krb5_error_code
 sssd_authdata_bot_import_authdata(krb5_context kcontext,
-                                  krb5_authdata_context context,
-                                  void *plugin_context,
-                                  void *request_context,
-                                  krb5_authdata **authdata,
-                                  krb5_boolean kdc_issued,
-                                  krb5_const_principal kdc_issuer)
+                                 krb5_authdata_context context,
+                                 void *plugin_context, void *request_context,
+                                 krb5_authdata **authdata,
+                                 krb5_boolean kdc_issued,
+                                 krb5_const_principal kdc_issuer)
 {
-    struct sssd_authdata_bot_context *ctx;
-    krb5_error_code ret;
-    size_t i;
+    struct sssd_authdata_bot_context *ctx = request_context;
 
-    ctx = (struct sssd_authdata_bot_context *)request_context;
-
-    sssd_authdata_bot_context_free_indicators(kcontext, ctx);
-
-    for (i = 0; authdata != NULL && authdata[i] != NULL; i++) {
-        ret = k5_authind_decode(authdata[i], &ctx->indicators);
-        if (ret != 0) {
-            sssd_authdata_bot_context_free_indicators(kcontext, ctx);
-            return ret;
-        }
+    krb5_free_data_contents(kcontext, &ctx->pac);
+    memset(&ctx->pac, 0, sizeof(ctx->pac));
+    ctx->duplicate = FALSE;
+    if (authdata == NULL || authdata[0] == NULL) {
+        return 0;
     }
-
+    /* Defer validation until verify(), where the client identity is known. */
+    ctx->duplicate = authdata[1] != NULL;
+    if (authdata[0]->length == 0) {
+        return 0;
+    }
+    ctx->pac.data = malloc(authdata[0]->length);
+    if (ctx->pac.data == NULL) {
+        return ENOMEM;
+    }
+    memcpy(ctx->pac.data, authdata[0]->contents, authdata[0]->length);
+    ctx->pac.length = authdata[0]->length;
     return 0;
 }
 
 static krb5_error_code
-sssd_authdata_bot_verify(krb5_context kcontext,
-                         krb5_authdata_context context,
-                         void *plugin_context,
-                         void *request_context,
-                         const krb5_auth_context *auth_context,
-                         const krb5_keyblock *key,
-                         const krb5_ap_req *req)
+sssd_authdata_bot_verify(krb5_context kcontext, krb5_authdata_context context,
+                        void *plugin_context, void *request_context,
+                        const krb5_auth_context *auth_context,
+                        const krb5_keyblock *key, const krb5_ap_req *req)
 {
-    struct sssd_authdata_bot_context *ctx;
+    struct sssd_authdata_bot_context *ctx = request_context;
+    struct sss_cli_req_data req_data;
+    struct sss_bot *bot = NULL;
+    krb5_pac pac = NULL;
+    krb5_data claims = {0};
+    char *principal = NULL;
+    uint8_t *body = NULL;
+    size_t pos = 0;
+    size_t name_len;
+    krb5_error_code ret;
+    int pam_status;
+    int errnop = 0;
 
-    ctx = (struct sssd_authdata_bot_context *)request_context;
-
-    if (ctx == NULL) {
-        return 0;
+    ret = krb5_unparse_name(kcontext, req->ticket->enc_part2->client,
+                            &principal);
+    if (ret != 0) {
+        return ret;
+    }
+    ret = sss_bot_cli_parse(principal, &bot);
+    if (ret == EINVAL) {
+        ret = 0;
+        goto done;
+    } else if (ret != 0) {
+        goto done;
     }
 
-    return sssd_authdata_bot_send_metadata(kcontext, req, ctx);
+    if (ctx == NULL || ctx->pac.data == NULL || ctx->duplicate || key == NULL) {
+        ret = EINVAL;
+        goto done;
+    }
+    ret = krb5_pac_parse(kcontext, ctx->pac.data, ctx->pac.length, &pac);
+    if (ret != 0) {
+        goto done;
+    }
+    ret = krb5_pac_verify(kcontext, pac,
+                          req->ticket->enc_part2->times.authtime,
+                          req->ticket->enc_part2->client, key, NULL);
+    if (ret != 0) {
+        goto done;
+    }
+    ret = krb5_pac_get_buffer(kcontext, pac, KRB5_PAC_CLIENT_CLAIMS, &claims);
+    if (ret != 0) {
+        goto done;
+    }
+    if (claims.length == 0 || claims.length > SSS_BOT_CLAIMS_MAX_SIZE) {
+        ret = EINVAL;
+        goto done;
+    }
+
+    name_len = strlen(bot->name) + 1;
+    req_data.len = sizeof(uint32_t) * 2 + name_len + claims.length;
+    body = malloc(req_data.len);
+    if (body == NULL) {
+        ret = ENOMEM;
+        goto done;
+    }
+    SAFEALIGN_SET_UINT32(body + pos, SSS_BOT_REGISTER_VERSION, &pos);
+    SAFEALIGN_SET_STRING(body + pos, bot->name, name_len, &pos);
+    SAFEALIGN_SET_UINT32(body + pos, claims.length, &pos);
+    SAFEALIGN_SET_STRING(body + pos, claims.data, claims.length, &pos);
+    req_data.data = body;
+    pam_status = sss_pam_make_request(SSS_PAM_BOT_REGISTER, &req_data,
+                                     NULL, NULL, &errnop);
+    if (pam_status != PAM_SUCCESS || errnop != 0) {
+        ret = errnop != 0 ? errnop : EIO;
+        goto done;
+    }
+    ret = 0;
+
+done:
+    if (ret != 0) {
+        krb5_set_error_message(kcontext, ret,
+                               "Unable to register verified IPA workload claims");
+    }
+    krb5_free_data_contents(kcontext, &claims);
+    krb5_pac_free(kcontext, pac);
+    krb5_free_unparsed_name(kcontext, principal);
+    sss_bot_cli_free(bot);
+    free(body);
+    return ret;
 }
 
-/*
- * Indicators are transient: they are forwarded to the PAM responder
- * during verify() and not needed afterwards. Serialize an empty state
- * (just an indicator count of 0) so that size/externalize/internalize
- * are consistent and the context can be copied without issues.
- */
-
+/* Claims are transient and are never restored as trusted, verified context. */
 static krb5_error_code
-sssd_authdata_bot_size(krb5_context kcontext,
-                       krb5_authdata_context context,
-                       void *plugin_context,
-                       void *request_context,
-                       size_t *sizep)
+sssd_authdata_bot_size(krb5_context kcontext, krb5_authdata_context context,
+                      void *plugin_context, void *request_context, size_t *sizep)
 {
     *sizep += sizeof(krb5_int32);
-
     return 0;
 }
 
 static krb5_error_code
 sssd_authdata_bot_externalize(krb5_context kcontext,
-                              krb5_authdata_context context,
-                              void *plugin_context,
-                              void *request_context,
-                              krb5_octet **buffer,
-                              size_t *lenremain)
+                             krb5_authdata_context context,
+                             void *plugin_context, void *request_context,
+                             krb5_octet **buffer, size_t *lenremain)
 {
     return krb5_ser_pack_int32(0, buffer, lenremain);
 }
 
 static krb5_error_code
 sssd_authdata_bot_internalize(krb5_context kcontext,
-                              krb5_authdata_context context,
-                              void *plugin_context,
-                              void *request_context,
-                              krb5_octet **buffer,
-                              size_t *lenremain)
+                             krb5_authdata_context context,
+                             void *plugin_context, void *request_context,
+                             krb5_octet **buffer, size_t *lenremain)
 {
+    struct sssd_authdata_bot_context *ctx = request_context;
     krb5_int32 count;
-    krb5_error_code code;
+    krb5_error_code ret;
 
-    code = krb5_ser_unpack_int32(&count, buffer, lenremain);
-    if (code != 0) {
-        return code;
-    }
-
-    if (count != 0) {
-        return EINVAL;
-    }
-
-    return 0;
+    krb5_free_data_contents(kcontext, &ctx->pac);
+    memset(&ctx->pac, 0, sizeof(ctx->pac));
+    ctx->duplicate = FALSE;
+    ret = krb5_ser_unpack_int32(&count, buffer, lenremain);
+    return ret != 0 ? ret : count == 0 ? 0 : EINVAL;
 }
 
 static krb5_authdatatype sssd_authdata_bot_ad_types[] = {
-    KRB5_AUTHDATA_AUTH_INDICATOR,
-    0
+    KRB5_AUTHDATA_WIN2K_PAC, 0
 };
 
 krb5plugin_authdata_client_ftable_v0 authdata_client_0 = {
-    "sssd_authdata_bot",
-    sssd_authdata_bot_ad_types,
-    sssd_authdata_bot_init,
-    NULL,
-    sssd_authdata_bot_flags,
-    sssd_authdata_bot_request_init,
-    sssd_authdata_bot_request_fini,
-    NULL,
-    NULL,
-    NULL,
-    NULL,
-    NULL,
-    sssd_authdata_bot_import_authdata,
-    NULL,
-    NULL,
-    sssd_authdata_bot_verify,
-    sssd_authdata_bot_size,
-    sssd_authdata_bot_externalize,
-    sssd_authdata_bot_internalize,
-    NULL
+    .name = "sssd_authdata_bot",
+    .ad_type_list = sssd_authdata_bot_ad_types,
+    .init = sssd_authdata_bot_init,
+    .flags = sssd_authdata_bot_flags,
+    .request_init = sssd_authdata_bot_request_init,
+    .request_fini = sssd_authdata_bot_request_fini,
+    .import_authdata = sssd_authdata_bot_import_authdata,
+    .verify = sssd_authdata_bot_verify,
+    .size = sssd_authdata_bot_size,
+    .externalize = sssd_authdata_bot_externalize,
+    .internalize = sssd_authdata_bot_internalize,
 };

@@ -28,6 +28,7 @@
 
 #include "util/util.h"
 #include "util/sss_bot_parser.h"
+#include "util/sss_ipa_claims.h"
 #include "util/sss_ptr_hash.h"
 #include "responder/common/responder_packet.h"
 #include "responder/pam/pamsrv.h"
@@ -35,21 +36,9 @@
 
 #define PAM_BOT_METADATA_TIMEOUT 300
 
-#define PAM_BOT_AGENT      "mcp-bot-agent:"
-#define PAM_BOT_MODEL      "mcp-bot-model:"
-#define PAM_BOT_TOOL       "mcp-bot-tool:"
-#define PAM_BOT_REQUEST_ID "mcp-bot-request-id:"
-
-struct pam_bot_metadata {
-    char *agent;
-    char *model;
-    char *tool;
-    char *request_id;
-};
-
 struct pam_bot_entry {
     char *name;
-    struct pam_bot_metadata metadata;
+    struct sss_ipa_claims *claims;
     struct tevent_timer *timer;
 };
 
@@ -83,60 +72,6 @@ errno_t pam_bot_init(TALLOC_CTX *mem_ctx,
     return EOK;
 }
 
-/*
- * Metadata currently comes from authentication indicators. Keep their
- * interpretation separate from the cache so a custom container can replace
- * them without changing entry ownership or expiration.
- */
-static errno_t pam_bot_parse_indicator(struct pam_bot_entry *entry,
-                                       const uint8_t *indicator,
-                                       size_t len)
-{
-    char **field;
-    char *value;
-    size_t prefix_len;
-
-    if (len >= sizeof(PAM_BOT_AGENT) - 1
-            && memcmp(indicator, PAM_BOT_AGENT,
-                      sizeof(PAM_BOT_AGENT) - 1) == 0) {
-        field = &entry->metadata.agent;
-        prefix_len = sizeof(PAM_BOT_AGENT) - 1;
-    } else if (len >= sizeof(PAM_BOT_MODEL) - 1
-            && memcmp(indicator, PAM_BOT_MODEL,
-                      sizeof(PAM_BOT_MODEL) - 1) == 0) {
-        field = &entry->metadata.model;
-        prefix_len = sizeof(PAM_BOT_MODEL) - 1;
-    } else if (len >= sizeof(PAM_BOT_TOOL) - 1
-            && memcmp(indicator, PAM_BOT_TOOL,
-                      sizeof(PAM_BOT_TOOL) - 1) == 0) {
-        field = &entry->metadata.tool;
-        prefix_len = sizeof(PAM_BOT_TOOL) - 1;
-    } else if (len >= sizeof(PAM_BOT_REQUEST_ID) - 1
-            && memcmp(indicator, PAM_BOT_REQUEST_ID,
-                      sizeof(PAM_BOT_REQUEST_ID) - 1) == 0) {
-        field = &entry->metadata.request_id;
-        prefix_len = sizeof(PAM_BOT_REQUEST_ID) - 1;
-    } else {
-        /* Other authentication indicators are not bot metadata. */
-        return EOK;
-    }
-
-    if (memchr(indicator + prefix_len, '\0', len - prefix_len) != NULL) {
-        return EINVAL;
-    }
-
-    value = talloc_strndup(entry, (const char *)indicator + prefix_len,
-                          len - prefix_len);
-    if (value == NULL) {
-        return ENOMEM;
-    }
-
-    /* Preserve the PoC's last-value-wins behavior for duplicate fields. */
-    talloc_free(*field);
-    *field = value;
-    return EOK;
-}
-
 static errno_t pam_bot_parse(TALLOC_CTX *mem_ctx,
                              const uint8_t *body,
                              size_t body_len,
@@ -145,20 +80,26 @@ static errno_t pam_bot_parse(TALLOC_CTX *mem_ctx,
     struct sss_bot_parser_data bot;
     struct pam_bot_entry *entry;
     const uint8_t *name_end;
-    uint32_t indicator_len;
-    size_t pos;
+    uint32_t version;
+    uint32_t claims_len;
+    size_t pos = 0;
     errno_t ret;
 
-    if (body == NULL || body_len == 0) {
+    if (body == NULL || body_len < sizeof(uint32_t) * 2 + 1
+            || body_len > SSS_BOT_REGISTER_MAX_PACKET_SIZE) {
         return EINVAL;
     }
 
-    name_end = memchr(body, '\0', body_len);
+    SAFEALIGN_COPY_UINT32(&version, body + pos, &pos);
+    if (version != SSS_BOT_REGISTER_VERSION) {
+        return EINVAL;
+    }
+    name_end = memchr(body + pos, '\0', body_len - pos);
     if (name_end == NULL) {
         return EINVAL;
     }
 
-    ret = sss_bot_parse_const((const char *)body, &bot);
+    ret = sss_bot_parse_const((const char *)body + pos, &bot);
     if (ret != EOK) {
         return ret;
     }
@@ -173,32 +114,26 @@ static errno_t pam_bot_parse(TALLOC_CTX *mem_ctx,
         return ENOMEM;
     }
 
-    entry->name = talloc_strdup(entry, (const char *)body);
+    entry->name = talloc_strdup(entry, (const char *)body + pos);
     if (entry->name == NULL) {
         ret = ENOMEM;
         goto done;
     }
 
-    /* Body: [name\0][native uint32 length][indicator bytes]... */
     pos = (size_t)(name_end - body) + 1;
-    while (pos < body_len) {
-        if (body_len - pos < sizeof(uint32_t)) {
-            ret = EINVAL;
-            goto done;
-        }
-
-        SAFEALIGN_COPY_UINT32(&indicator_len, body + pos, &pos);
-        if (indicator_len > body_len - pos) {
-            ret = EINVAL;
-            goto done;
-        }
-
-        ret = pam_bot_parse_indicator(entry, body + pos, indicator_len);
-        if (ret != EOK) {
-            goto done;
-        }
-
-        pos += indicator_len;
+    if (body_len - pos < sizeof(uint32_t)) {
+        ret = EINVAL;
+        goto done;
+    }
+    SAFEALIGN_COPY_UINT32(&claims_len, body + pos, &pos);
+    if (claims_len == 0 || claims_len > SSS_BOT_CLAIMS_MAX_SIZE
+            || claims_len != body_len - pos) {
+        ret = EINVAL;
+        goto done;
+    }
+    ret = sss_ipa_claims_decode(entry, body + pos, claims_len, &entry->claims);
+    if (ret != EOK) {
+        goto done;
     }
 
     *_entry = entry;
@@ -225,8 +160,8 @@ static void pam_bot_expire(struct tevent_context *ev,
 }
 
 /* Takes ownership of entry, freeing it on failure. */
-static errno_t pam_bot_register(struct pam_bot_ctx *ctx,
-                                struct pam_bot_entry *entry)
+static errno_t pam_bot_store(struct pam_bot_ctx *ctx,
+                             struct pam_bot_entry *entry)
 {
     struct timeval expires;
     errno_t ret;
@@ -260,11 +195,26 @@ done:
     return ret;
 }
 
+errno_t pam_bot_register(struct pam_bot_ctx *ctx,
+                         const uint8_t *body, size_t body_len)
+{
+    struct pam_bot_entry *entry;
+    errno_t ret;
+
+    if (ctx == NULL) {
+        return EIO;
+    }
+    ret = pam_bot_parse(ctx, body, body_len, &entry);
+    if (ret != EOK) {
+        return ret;
+    }
+    return pam_bot_store(ctx, entry);
+}
+
 int pam_bot_cmd_register(struct cli_ctx *cctx)
 {
     struct cli_protocol *protocol;
     struct pam_ctx *pctx;
-    struct pam_bot_entry *entry;
     uint8_t *body;
     size_t body_len;
     errno_t ret;
@@ -272,13 +222,14 @@ int pam_bot_cmd_register(struct cli_ctx *cctx)
     protocol = talloc_get_type(cctx->protocol_ctx, struct cli_protocol);
     pctx = talloc_get_type(cctx->rctx->pvt_ctx, struct pam_ctx);
 
-    sss_packet_get_body(protocol->creq->in, &body, &body_len);
-    ret = pam_bot_parse(protocol->creq, body, body_len, &entry);
-    if (ret != EOK) {
+    /* Unprivileged clients must not inject purportedly verified claims. */
+    if (!cctx->priv) {
+        ret = EPERM;
         goto done;
     }
 
-    ret = pam_bot_register(pctx->bot_ctx, entry);
+    sss_packet_get_body(protocol->creq->in, &body, &body_len);
+    ret = pam_bot_register(pctx->bot_ctx, body, body_len);
 
 done:
     if (ret != EOK) {
@@ -381,25 +332,8 @@ errno_t pam_bot_export_env(struct pam_auth_req *preq,
     }
 
     ret = pam_bot_add_env(preq->pd, tmp_ctx,
-                          "SSS_BOT_AGENT", entry->metadata.agent);
-    if (ret != EOK) {
-        goto done;
-    }
-
-    ret = pam_bot_add_env(preq->pd, tmp_ctx,
-                          "SSS_BOT_MODEL", entry->metadata.model);
-    if (ret != EOK) {
-        goto done;
-    }
-
-    ret = pam_bot_add_env(preq->pd, tmp_ctx,
-                          "SSS_BOT_TOOL", entry->metadata.tool);
-    if (ret != EOK) {
-        goto done;
-    }
-
-    ret = pam_bot_add_env(preq->pd, tmp_ctx,
-                          "SSS_BOT_REQUEST_ID", entry->metadata.request_id);
+                          "SSS_BOT_REQUEST_ID",
+                          entry->claims->service_request_id);
     if (ret != EOK) {
         goto done;
     }
