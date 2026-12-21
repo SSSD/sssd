@@ -136,6 +136,10 @@ static int add_string_other_name_to_san_list(TALLOC_CTX *mem_ctx,
     int len;
     unsigned char *p;
 
+    if (other_name == NULL) {
+        return EINVAL;
+    }
+
     len = OBJ_obj2txt(oid_buf, sizeof(oid_buf), other_name->type_id, 1);
     if (len <= 0) {
         return EINVAL;
@@ -191,7 +195,11 @@ static int add_nt_princ_to_san_list(TALLOC_CTX *mem_ctx,
     int ret;
     OTHERNAME *other_name = current->d.otherName;
 
-    if (ASN1_TYPE_get(other_name->value) != V_ASN1_UTF8STRING) {
+    if (other_name == NULL
+        || other_name->value == NULL
+        || ASN1_TYPE_get(other_name->value) != V_ASN1_UTF8STRING
+        || other_name->value->value.utf8string == NULL) {
+
         return EINVAL;
     }
 
@@ -240,6 +248,14 @@ static int add_pkinit_princ_to_san_list(TALLOC_CTX *mem_ctx,
     const ASN1_STRING *oct;
     ASN1_GENERALSTRING *name_comp;
 
+    if (current->d.otherName == NULL
+        || current->d.otherName->value == NULL
+        || ASN1_TYPE_get(current->d.otherName->value) != V_ASN1_SEQUENCE
+        || current->d.otherName->value->value.sequence == NULL) {
+
+        return EINVAL;
+    }
+
     oct = current->d.otherName->value->value.sequence;
     p = ASN1_STRING_get0_data(oct);
     princ = d2i_KRB5PrincipalName(NULL, &p, ASN1_STRING_length(oct));
@@ -283,6 +299,13 @@ static int add_pkinit_princ_to_san_list(TALLOC_CTX *mem_ctx,
 
         name_comp = sk_ASN1_GENERALSTRING_value(
                                          princ->principal_name->name_string, c);
+        if (name_comp == NULL) {
+            DEBUG(SSSDBG_CRIT_FAILURE,
+                  "Failed to obtain name string [%zu]!\n", c);
+            ret = EINVAL;
+            goto done;
+        }
+
         i->val = talloc_strndup_append(i->val,
                                 (const char *) ASN1_STRING_get0_data(name_comp),
                                 ASN1_STRING_length(name_comp));
