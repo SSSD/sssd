@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: sssd-devel@lists.fedorahosted.org\n"
-"POT-Creation-Date: 2026-11-04 18:47+0000\n"
+"POT-Creation-Date: 2026-12-21 17:40+0000\n"
 "PO-Revision-Date: 2026-04-15 14:58+0000\n"
 "Last-Translator: Weblate Translation Memory <noreply-mt-weblate-translation-"
 "memory@weblate.org>\n"
@@ -2190,32 +2190,32 @@ msgstr ""
 msgid "Domain of the information provider (mandatory)"
 msgstr "Dominio del provider di informazioni (obbligatorio)"
 
-#: src/sss_client/common.c:1208
+#: src/sss_client/common.c:1209
 msgid "Socket has wrong ownership or permissions."
 msgstr "Il socket ha proprietario o permessi non validi."
 
-#: src/sss_client/common.c:1211
+#: src/sss_client/common.c:1212
 msgid "Unexpected format of the server credential message."
 msgstr "Formato inatteso del messaggio di credenziali del server."
 
-#: src/sss_client/common.c:1214
+#: src/sss_client/common.c:1215
 msgid "SSSD is not run by trusted user."
 msgstr "SSSD non è eseguito da un utente fidato."
 
-#: src/sss_client/common.c:1217
+#: src/sss_client/common.c:1218
 msgid "SSSD socket does not exist."
 msgstr "Il socket SSSD non esiste."
 
-#: src/sss_client/common.c:1220
+#: src/sss_client/common.c:1221
 msgid "Cannot get stat of SSSD socket."
 msgstr "Impossibile ottenere lo stat del socket SSSD."
 
-#: src/sss_client/common.c:1225
+#: src/sss_client/common.c:1226
 msgid "An error occurred, but no description can be found."
 msgstr ""
 "Si è verificato un errore, ma non è possibile trovare alcuna descrizione."
 
-#: src/sss_client/common.c:1231
+#: src/sss_client/common.c:1232
 msgid "Unexpected error while looking for an error description"
 msgstr "Errore inatteso durante la ricerca di una descrizione dell'errore"
 
@@ -2356,6 +2356,16 @@ msgstr "Primo Fattore (Password attuale): "
 #: src/sss_client/pam_sss.c:3081
 msgid "Current Password: "
 msgstr "Password corrente: "
+
+#: src/sss_client/pam_sss.c:3156
+#, fuzzy
+msgid "Please insert smart card labeled\n"
+msgstr "Per favore (re)inserisci (un'altra) Smartcard"
+
+#: src/sss_client/pam_sss.c:3157
+#, fuzzy
+msgid "Please insert smart card"
+msgstr "Per favore (re)inserisci (un'altra) Smartcard"
 
 #: src/sss_client/pam_sss.c:3455
 msgid "Password expired. Change your password now."

@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: sssd-devel@lists.fedorahosted.org\n"
-"POT-Creation-Date: 2026-11-04 18:47+0000\n"
+"POT-Creation-Date: 2026-12-21 17:40+0000\n"
 "PO-Revision-Date: 2023-06-10 12:20+0000\n"
 "Last-Translator: Ludek Janda <ljanda@redhat.com>\n"
 "Language-Team: Japanese <https://translate.fedoraproject.org/projects/sssd/"
@@ -2102,33 +2102,33 @@ msgstr ""
 msgid "Domain of the information provider (mandatory)"
 msgstr "情報プロバイダーのドメイン (必須)"
 
-#: src/sss_client/common.c:1208
+#: src/sss_client/common.c:1209
 #, fuzzy
 msgid "Socket has wrong ownership or permissions."
 msgstr "公開ソケットの所有者またはパーミッションが誤っています。"
 
-#: src/sss_client/common.c:1211
+#: src/sss_client/common.c:1212
 msgid "Unexpected format of the server credential message."
 msgstr "サーバーのクレデンシャルメッセージの予期しない形式です。"
 
-#: src/sss_client/common.c:1214
+#: src/sss_client/common.c:1215
 #, fuzzy
 msgid "SSSD is not run by trusted user."
 msgstr "SSSD は root により実行されません。"
 
-#: src/sss_client/common.c:1217
+#: src/sss_client/common.c:1218
 msgid "SSSD socket does not exist."
 msgstr "SSSD ソケットは存在しません。"
 
-#: src/sss_client/common.c:1220
+#: src/sss_client/common.c:1221
 msgid "Cannot get stat of SSSD socket."
 msgstr "SSSD ソケットの統計を取得できません。"
 
-#: src/sss_client/common.c:1225
+#: src/sss_client/common.c:1226
 msgid "An error occurred, but no description can be found."
 msgstr "エラーが発生しましたが、説明がありませんでした。"
 
-#: src/sss_client/common.c:1231
+#: src/sss_client/common.c:1232
 msgid "Unexpected error while looking for an error description"
 msgstr "エラーの説明を検索中に予期しないエラーが発生しました"
 
@@ -2265,6 +2265,16 @@ msgstr "1 番目の要素 (現在のパスワード): "
 #: src/sss_client/pam_sss.c:3081
 msgid "Current Password: "
 msgstr "現在のパスワード: "
+
+#: src/sss_client/pam_sss.c:3156
+#, fuzzy
+msgid "Please insert smart card labeled\n"
+msgstr "(別の)スマートカードを挿入(し直)してください"
+
+#: src/sss_client/pam_sss.c:3157
+#, fuzzy
+msgid "Please insert smart card"
+msgstr "(別の)スマートカードを挿入(し直)してください"
 
 #: src/sss_client/pam_sss.c:3455
 msgid "Password expired. Change your password now."

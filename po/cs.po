@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: sssd-devel@lists.fedorahosted.org\n"
-"POT-Creation-Date: 2026-11-04 18:47+0000\n"
+"POT-Creation-Date: 2026-12-21 17:40+0000\n"
 "PO-Revision-Date: 2026-02-22 08:58+0000\n"
 "Last-Translator: Pavel Borecki <pavel.borecki@gmail.com>\n"
 "Language-Team: Czech <https://translate.fedoraproject.org/projects/sssd/sssd-"
@@ -2168,31 +2168,31 @@ msgstr ""
 msgid "Domain of the information provider (mandatory)"
 msgstr "Doména poskytovatele informace (povinné)"
 
-#: src/sss_client/common.c:1208
+#: src/sss_client/common.c:1209
 msgid "Socket has wrong ownership or permissions."
 msgstr "Soket má nesprávné vlastnictví nebo oprávnění."
 
-#: src/sss_client/common.c:1211
+#: src/sss_client/common.c:1212
 msgid "Unexpected format of the server credential message."
 msgstr "Neočekávaný formát zprávy o pověřeních serveru."
 
-#: src/sss_client/common.c:1214
+#: src/sss_client/common.c:1215
 msgid "SSSD is not run by trusted user."
 msgstr "SSSD není spouštěno důvěryhodným uživatelským účtem."
 
-#: src/sss_client/common.c:1217
+#: src/sss_client/common.c:1218
 msgid "SSSD socket does not exist."
 msgstr "SSSD soket neexistuje."
 
-#: src/sss_client/common.c:1220
+#: src/sss_client/common.c:1221
 msgid "Cannot get stat of SSSD socket."
 msgstr "Nedaří se získat stav SSSD soketu."
 
-#: src/sss_client/common.c:1225
+#: src/sss_client/common.c:1226
 msgid "An error occurred, but no description can be found."
 msgstr "Došlo k chybě, ale nedaří se najít popis."
 
-#: src/sss_client/common.c:1231
+#: src/sss_client/common.c:1232
 msgid "Unexpected error while looking for an error description"
 msgstr "Neočekávaná chyba při hledání popisu chyby"
 
@@ -2335,6 +2335,16 @@ msgstr "Hlavní faktor (stávající heslo): "
 #: src/sss_client/pam_sss.c:3081
 msgid "Current Password: "
 msgstr "Stávající heslo: "
+
+#: src/sss_client/pam_sss.c:3156
+#, fuzzy
+msgid "Please insert smart card labeled\n"
+msgstr "(Znovu) vložte (jinou?) Smartcard kartu"
+
+#: src/sss_client/pam_sss.c:3157
+#, fuzzy
+msgid "Please insert smart card"
+msgstr "(Znovu) vložte (jinou?) Smartcard kartu"
 
 #: src/sss_client/pam_sss.c:3455
 msgid "Password expired. Change your password now."
