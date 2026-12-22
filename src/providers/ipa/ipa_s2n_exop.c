@@ -2926,30 +2926,31 @@ static errno_t ipa_s2n_save_objects(struct sss_domain_info *dom,
             goto done;
     }
 
-    ret = sysdb_attrs_get_string(attrs->sysdb_attrs, SYSDB_SID_STR, &sid_str);
-    if (ret != EOK) {
-        DEBUG(SSSDBG_CRIT_FAILURE,
-              "Cannot find SID of object.\n");
-        if (name != NULL) {
-            DEBUG(SSSDBG_CRIT_FAILURE,
-                  "Object [%s] has no SID, please check the "
-                  "ipaNTSecurityIdentifier attribute on the server-side.\n",
-                  name);
-        }
-        goto done;
-    }
-
-    ret = sysdb_search_object_by_sid(tmp_ctx, dom, sid_str, NULL, &res);
-    if (ret != EOK) {
-        DEBUG(SSSDBG_CRIT_FAILURE,
-              "Cannot find object with override with SID [%s].\n", sid_str);
-        goto done;
-    }
-
     if (!is_default_view(view_name)) {
         /* For the default view the data return by the extdom plugin already
          * contains all needed data and it is not expected to have a separate
          * override object. */
+        ret = sysdb_attrs_get_string(attrs->sysdb_attrs, SYSDB_SID_STR,
+                                     &sid_str);
+        if (ret != EOK) {
+            DEBUG(SSSDBG_CRIT_FAILURE,
+                  "Cannot find SID of object.\n");
+            if (name != NULL) {
+                DEBUG(SSSDBG_CRIT_FAILURE,
+                      "Object [%s] has no SID, please check the "
+                      "ipaNTSecurityIdentifier attribute on the server-side.\n",
+                      name);
+            }
+            goto done;
+        }
+
+        ret = sysdb_search_object_by_sid(tmp_ctx, dom, sid_str, NULL, &res);
+        if (ret != EOK) {
+            DEBUG(SSSDBG_CRIT_FAILURE,
+                  "Cannot find object with override with SID [%s].\n", sid_str);
+            goto done;
+        }
+
         ret = sysdb_store_override(dom,
                                    view_name,
                                    type,

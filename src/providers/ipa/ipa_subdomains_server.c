@@ -1235,6 +1235,17 @@ static errno_t ipa_server_create_trusts_step(struct tevent_req *req)
 
         /* Newly detected trust */
         if (trust_iter == NULL) {
+            if (state->domiter->forest_root != NULL
+                    && state->domiter->forest_root->trust_type == IPA_TRUST_IPA
+                    && (state->domiter->forest_root->trust_direction
+                        & LSA_TRUST_DIRECTION_MASK) == LSA_TRUST_DIRECTION_OUTBOUND) {
+                DEBUG(SSSDBG_TRACE_FUNC,
+                      "Skipping outbound-only IPA trust [%s]: remote realm "
+                      "trusts us, no local trust keytab is needed.\n",
+                      state->domiter->name);
+                continue;
+            }
+
             subreq = ipa_server_trusted_dom_setup_send(state,
                                                        state->ev,
                                                        state->be_ctx,
@@ -1283,18 +1294,32 @@ static void ipa_server_create_trusts_done(struct tevent_req *subreq)
     errno_t ret;
     struct tevent_req *req = tevent_req_callback_data(subreq,
                                                       struct tevent_req);
+    struct ipa_server_create_trusts_state *state =
+        tevent_req_data(req, struct ipa_server_create_trusts_state);
 
     ret = ipa_server_trusted_dom_setup_recv(subreq);
     talloc_zfree(subreq);
     if (ret != EOK) {
-        tevent_req_error(req, ret);
-        return;
-    }
-
-    ret = ipa_server_create_trusts_ctx(req);
-    if (ret != EOK) {
-        tevent_req_error(req, ret);
-        return;
+        if (ret == ENOMEM) {
+            tevent_req_error(req, ret);
+            return;
+        }
+        DEBUG(SSSDBG_OP_FAILURE,
+              "Failed to set up trusted domain [%s] [%d]: %s. "
+              "Continuing with remaining domains.\n",
+              state->domiter->name, ret, sss_strerror(ret));
+    } else {
+        ret = ipa_server_create_trusts_ctx(req);
+        if (ret != EOK) {
+            if (ret == ENOMEM) {
+                tevent_req_error(req, ret);
+                return;
+            }
+            DEBUG(SSSDBG_OP_FAILURE,
+                  "Failed to create trust context for [%s] [%d]: %s. "
+                  "Continuing with remaining domains.\n",
+                  state->domiter->name, ret, sss_strerror(ret));
+        }
     }
 
     ret = ipa_server_create_trusts_step(req);

@@ -245,9 +245,11 @@ errno_t sssd_domain_init(TALLOC_CTX *mem_ctx,
 }
 
 static void
-sss_krb5_touch_config(void)
+sss_krb5_touch_config(const char *mapping_file, bool has_subdomains)
 {
     const char *config = NULL;
+    char *new_config = NULL;
+    size_t len;
     errno_t ret;
 
     config = getenv("KRB5_CONFIG");
@@ -261,6 +263,24 @@ sss_krb5_touch_config(void)
         DEBUG(ret == EACCES ? SSSDBG_MINOR_FAILURE : SSSDBG_CRIT_FAILURE,
               "Unable to change mtime of \"%s\" [%d]: %s\n",
               config, ret, strerror(ret));
+        if ((ret == EACCES || ret == EPERM)
+                && mapping_file != NULL && has_subdomains) {
+            len = strlen(mapping_file);
+            if (!(strncmp(config, mapping_file, len) == 0
+                  && (config[len] == '\0' || config[len] == ':'))) {
+                new_config = talloc_asprintf(NULL, "%s:%s",
+                                             mapping_file, config);
+                if (new_config != NULL) {
+                    if (setenv("KRB5_CONFIG", new_config, 1) == 0) {
+                        DEBUG(SSSDBG_TRACE_FUNC,
+                              "Updated KRB5_CONFIG to [%s] so libkrb5 "
+                              "reloads domain mappings.\n",
+                              new_config);
+                    }
+                    talloc_free(new_config);
+                }
+            }
+        }
     }
 }
 
@@ -525,7 +545,7 @@ sss_write_domain_mappings(struct sss_domain_info *domain)
     ret = EOK;
 done:
     if (ret == EOK) {
-        sss_krb5_touch_config();
+        sss_krb5_touch_config(mapping_file, domain->subdomains != NULL);
     }
 
     if (fstream) {
@@ -865,7 +885,7 @@ errno_t sss_write_krb5_conf_snippet(const char *path, bool canonicalize,
 
 done:
     if (ret == EOK) {
-        sss_krb5_touch_config();
+        sss_krb5_touch_config(NULL, false);
     }
 
     return ret;
