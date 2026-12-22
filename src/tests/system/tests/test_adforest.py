@@ -14,6 +14,7 @@ import re
 import time
 
 import pytest
+from sssd_test_framework.markers import require_sssd_version
 from sssd_test_framework.roles.ad import AD, ADGroup, ADUser
 from sssd_test_framework.roles.client import Client
 from sssd_test_framework.topology import KnownTopology
@@ -1696,6 +1697,10 @@ def test_adforest__ad_enabled_domains_disables_removed_subdomains(
 @pytest.mark.topology(KnownTopology.ADForest)
 @pytest.mark.importance("high")
 @pytest.mark.ticket(bz=1913284, jira=["SSSD-3092", "RHEL-4974"])
+@pytest.mark.require(
+    require_sssd_version("2.10.0", distro_shortnames=("rhel",)),
+    "Needs sssd >= 2.10.0 on RHEL for non-root keytab readability (RHEL-4974)",
+)
 @pytest.mark.require(
     lambda client: client.features.get("non-privileged", False),
     "SSSD was built without support for running under non-root",
