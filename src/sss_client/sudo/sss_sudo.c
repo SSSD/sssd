@@ -85,6 +85,9 @@ static int sss_sudo_send_recv_generic(enum sss_cli_command command,
         if (_error != NULL) {
             *_error = (uint32_t)errnop;
         }
+        /* The API promises an errno here; errnop can be 0 if the socket
+         * closed mid-reply, which must not read as success. */
+        ret = (errnop != 0) ? errnop : EIO;
         goto done;
     }
 
