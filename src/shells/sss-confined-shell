@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+
+fields=(
+    SSS_BOT_NAME
+    SSS_BOT_ORIGINAL_USER
+    SSS_BOT_ORIGINAL_SHELL
+    SSS_BOT_CLAIM_VERSION
+    SSS_BOT_OBO_PRINCIPAL
+    SSS_BOT_OBO_USERNAME
+    SSS_BOT_SERVICE_PRINCIPAL
+    SSS_BOT_SERVICE_REQUEST_ID
+)
+
+for field in "${fields[@]}"; do
+    printf '%s=%s\n' "$field" "${!field}"
+done
+
+# Request identifiers and arguments can contain newlines. Use single-line
+# shell-escaped journal values so they cannot introduce extra journal fields.
+{
+    printf 'MESSAGE=BOT [%q] on behalf of [%q] via [%q], request [%q]: %q' \
+        "$SSS_BOT_NAME" "$SSS_BOT_OBO_PRINCIPAL" "$SSS_BOT_SERVICE_PRINCIPAL" \
+        "$SSS_BOT_SERVICE_REQUEST_ID" "$SSS_BOT_ORIGINAL_SHELL"
+    for argument in "$@"; do
+        printf ' %q' "$argument"
+    done
+    printf '\nSYSLOG_IDENTIFIER=sss-confined-shell\nPRIORITY=6\n'
+    for field in "${fields[@]}"; do
+        printf '%s=%q\n' "$field" "${!field}"
+    done
+} | logger --journald
+
+exec "$SSS_BOT_ORIGINAL_SHELL" "$@"

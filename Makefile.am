@@ -43,9 +43,7 @@ endif
 if BUILD_KRB5_LOCALAUTH_PLUGIN
 krb5localauth_plugindir = @appmodpath@
 endif
-if BUILD_PAC_RESPONDER
 krb5authdata_plugindir = @krb5authdatapluginpath@
-endif
 if BUILD_CIFS_IDMAP_PLUGIN
 cifsplugindir = @cifspluginpath@
 endif
@@ -325,6 +323,8 @@ if HAVE_CMOCKA
         test_sss_pam_data \
         test_pamsrv_json \
         test_oidc_user_id \
+        test_sss_bot \
+        test_sss_bot_cli \
         $(NULL)
 
 
@@ -436,8 +436,11 @@ krb5localauth_plugin_LTLIBRARIES = \
     sssd_krb5_localauth_plugin.la
 endif
 
-if BUILD_PAC_RESPONDER
 krb5authdata_plugin_LTLIBRARIES = \
+    sssd_krb5_authdata_bot.la
+
+if BUILD_PAC_RESPONDER
+krb5authdata_plugin_LTLIBRARIES += \
     sssd_pac_plugin.la
 endif
 
@@ -464,6 +467,10 @@ py3exec_LTLIBRARIES = \
     _py3sss_nss_idmap.la \
     $(NULL)
 endif
+
+dist_bin_SCRIPTS = \
+    src/shells/sss-confined-shell \
+    $(NULL)
 
 sbin_SCRIPTS = \
 	src/tools/wrappers/sss_debuglevel \
@@ -585,6 +592,7 @@ SSSD_CACHE_REQ_OBJ = \
 	src/responder/common/cache_req/plugins/cache_req_group_by_filter.c \
 	src/responder/common/cache_req/plugins/cache_req_initgroups_by_name.c \
 	src/responder/common/cache_req/plugins/cache_req_initgroups_by_upn.c \
+	src/responder/common/cache_req/plugins/cache_req_initgroups_by_uid.c \
 	src/responder/common/cache_req/plugins/cache_req_object_by_sid.c \
 	src/responder/common/cache_req/plugins/cache_req_object_by_name.c \
 	src/responder/common/cache_req/plugins/cache_req_object_by_id.c \
@@ -619,6 +627,8 @@ SSSD_RESPONDER_OBJ = \
     src/responder/common/responder_utils.c \
     src/providers/data_provider_req.c \
     src/util/session_recording.c \
+    src/util/sss_bot.c \
+    src/util/sss_bot_parser.c \
     $(SSSD_RESPONDER_IFACE_OBJ) \
     $(SSSD_CACHE_REQ_OBJ) \
     $(NULL)
@@ -700,6 +710,12 @@ dist_noinst_HEADERS = \
     src/util/strtonum.h \
     src/util/client_envs.h \
     src/util/sss_client_envs.h \
+    src/util/sss_bot.h \
+    src/util/sss_bot_parser.h \
+    src/util/sss_ipa_claims.h \
+    src/sss_client/sss_bot_protocol.h \
+    src/tests/cmocka/sss_bot_test_data.h \
+    src/tests/cmocka/sss_ipa_claims_test_data.h \
     src/util/sss_cli_cmd.h \
     src/util/sss_chain_id_tevent.h \
     src/util/sss_chain_id.h \
@@ -740,6 +756,7 @@ dist_noinst_HEADERS = \
     src/responder/common/cache_req/cache_req_plugin.h \
     src/responder/common/cache_req/cache_req_private.h \
     src/responder/pam/pamsrv.h \
+    src/responder/pam/pamsrv_bot.h \
     src/responder/pam/pam_helpers.h \
     src/responder/pam/pamsrv_json.h \
     src/responder/pam/pamsrv_passkey.h \
@@ -1383,6 +1400,8 @@ libsss_nss_idmap_la_SOURCES = \
     src/sss_client/nss_group.c \
     src/sss_client/nss_mc_initgr.c \
     src/sss_client/nss_mc_common.c \
+    src/util/sss_bot_cli.c \
+    src/util/sss_bot_parser.c \
     src/util/strtonum.c \
     src/util/murmurhash3.c \
     src/util/io.c \
@@ -1392,6 +1411,7 @@ libsss_nss_idmap_la_LIBADD = \
     $(CLIENT_LIBS) \
     -lpthread \
     $(NULL)
+libsss_nss_idmap_la_CFLAGS = $(AM_CFLAGS)
 libsss_nss_idmap_la_LDFLAGS = \
     -Wl,--version-script,$(srcdir)/src/sss_client/idmap/sss_nss_idmap.exports \
     -version-info 7:0:7
@@ -1501,6 +1521,8 @@ endif
 
 sssd_pam_SOURCES = \
     src/responder/pam/pamsrv.c \
+    src/responder/pam/pamsrv_bot.c \
+    src/util/sss_ipa_claims.c \
     src/responder/pam/pamsrv_cmd.c \
     src/responder/pam/pamsrv_json.c \
     src/responder/pam/pamsrv_p11.c \
@@ -2471,6 +2493,13 @@ test_sbus_opath_LDADD = \
 
 if HAVE_CMOCKA
 
+if HAVE_IPA_PAC_CLAIMS
+non_interactive_cmocka_based_tests += \
+    test_sss_ipa_claims \
+    test_sssd_krb5_authdata_bot \
+    test_pamsrv_bot
+endif
+
 TEST_MOCK_RESP_OBJ = \
      src/tests/cmocka/common_mock_resp.c \
      src/tests/cmocka/common_mock_resp_dp.c \
@@ -2481,6 +2510,8 @@ TEST_MOCK_RESP_OBJ = \
      src/responder/common/responder_common.c \
      src/responder/common/responder_utils.c \
      src/util/session_recording.c \
+     src/util/sss_bot.c \
+     src/util/sss_bot_parser.c \
      $(SSSD_CACHE_REQ_OBJ) \
      $(SSSD_RESPONDER_IFACE_OBJ) \
      $(NULL)
@@ -2553,6 +2584,8 @@ pam_srv_tests_SOURCES = \
     src/tests/cmocka/test_pam_srv.c \
     src/tests/cmocka/common_utils.c \
     src/sss_client/pam_message.c \
+    src/responder/pam/pamsrv_bot.c \
+    src/util/sss_ipa_claims.c \
     src/responder/pam/pamsrv_cmd.c \
     src/responder/pam/pamsrv_json.c \
     src/responder/pam/pamsrv_p11.c \
@@ -2605,6 +2638,8 @@ endif # BUILD_PASSKEY
 
 test_pamsrv_json_SOURCES = \
     $(TEST_MOCK_RESP_OBJ) \
+    src/responder/pam/pamsrv_bot.c \
+    src/util/sss_ipa_claims.c \
     src/responder/pam/pamsrv_cmd.c \
     src/responder/pam/pamsrv_json.c \
     src/responder/pam/pamsrv_p11.c \
@@ -2670,6 +2705,95 @@ test_oidc_user_id_LDADD = \
     $(POPT_LIBS) \
     $(JANSSON_LIBS) \
     $(CRYPTO_LIBS) \
+    $(NULL)
+
+test_pamsrv_bot_SOURCES = \
+    src/tests/cmocka/test_pamsrv_bot.c \
+    src/responder/pam/pamsrv_bot.c \
+    src/responder/common/responder_packet.c \
+    src/util/sss_ipa_claims.c \
+    src/util/sss_bot.c \
+    src/util/sss_bot_parser.c
+test_pamsrv_bot_CFLAGS = \
+    $(AM_CFLAGS) \
+    $(CMOCKA_CFLAGS) \
+    $(NDR_KRB5PAC_CFLAGS)
+test_pamsrv_bot_LDFLAGS = \
+    -Wl,-wrap,sss_resp_get_shell_override \
+    -Wl,-wrap,sss_cmd_send_error \
+    -Wl,-wrap,sss_cmd_send_empty \
+    -Wl,-wrap,sss_cmd_done \
+    -Wl,-wrap,tevent_timeval_current_ofs
+test_pamsrv_bot_LDADD = \
+    $(CMOCKA_LIBS) \
+    $(SSSD_LIBS) \
+    $(NDR_KRB5PAC_LIBS) \
+    $(SSSD_INTERNAL_LTLIBS) \
+    libsss_test_common.la
+
+test_sssd_krb5_authdata_bot_SOURCES = \
+    src/tests/cmocka/test_sssd_krb5_authdata_bot.c \
+    src/krb5_plugin/sssd_krb5_authdata_bot.c \
+    src/util/sss_bot_cli.c \
+    src/util/sss_bot_parser.c \
+    src/util/sss_ipa_claims.c
+test_sssd_krb5_authdata_bot_CFLAGS = \
+    $(AM_CFLAGS) \
+    $(CMOCKA_CFLAGS) \
+    $(KRB5_CFLAGS) \
+    $(NDR_KRB5PAC_CFLAGS)
+test_sssd_krb5_authdata_bot_LDADD = \
+    $(CMOCKA_LIBS) \
+    $(KRB5_LIBS) \
+    $(NDR_KRB5PAC_LIBS) \
+    $(TALLOC_LIBS)
+
+test_sss_ipa_claims_SOURCES = \
+    src/tests/cmocka/test_sss_ipa_claims.c \
+    src/util/sss_ipa_claims.c
+test_sss_ipa_claims_CFLAGS = \
+    $(AM_CFLAGS) \
+    $(CMOCKA_CFLAGS) \
+    $(NDR_KRB5PAC_CFLAGS)
+test_sss_ipa_claims_LDADD = \
+    $(CMOCKA_LIBS) \
+    $(NDR_KRB5PAC_LIBS) \
+    $(TALLOC_LIBS)
+
+test_sss_bot_SOURCES = \
+    src/tests/cmocka/test_sss_bot.c \
+    src/util/sss_bot.c \
+    src/util/sss_bot_parser.c \
+    src/util/util.c \
+    src/util/util_ext.c \
+    $(NULL)
+test_sss_bot_CFLAGS = \
+    $(AM_CFLAGS) \
+    $(CMOCKA_CFLAGS) \
+    $(TALLOC_CFLAGS) \
+    $(POPT_CFLAGS) \
+    $(DHASH_CFLAGS) \
+    $(NULL)
+test_sss_bot_LDADD = \
+    $(TALLOC_LIBS) \
+    $(CMOCKA_LIBS) \
+    $(DHASH_LIBS) \
+    $(POPT_LIBS) \
+    libsss_test_common.la \
+    libsss_debug.la \
+    $(NULL)
+
+test_sss_bot_cli_SOURCES = \
+    src/tests/cmocka/test_sss_bot_cli.c \
+    src/util/sss_bot_cli.c \
+    src/util/sss_bot_parser.c \
+    $(NULL)
+test_sss_bot_cli_CFLAGS = \
+    $(AM_CFLAGS) \
+    $(CMOCKA_CFLAGS) \
+    $(NULL)
+test_sss_bot_cli_LDADD = \
+    $(CMOCKA_LIBS) \
     $(NULL)
 
 test_sss_pam_data_SOURCES = \
@@ -4111,6 +4235,8 @@ if BUILD_KRB5_LOCALAUTH_PLUGIN
 test_sssd_krb5_localauth_plugin_SOURCES = \
     src/tests/cmocka/test_sssd_krb5_localauth_plugin.c \
     src/krb5_plugin/sssd_krb5_localauth_plugin.c \
+    src/util/sss_bot_cli.c \
+    src/util/sss_bot_parser.c \
     $(NULL)
 test_sssd_krb5_localauth_plugin_CFLAGS = \
     $(AM_CFLAGS) \
@@ -4145,9 +4271,13 @@ libnss_sss_la_SOURCES = \
     src/sss_client/nss_mc_passwd.c \
     src/sss_client/nss_mc_group.c \
     src/sss_client/nss_mc_initgr.c \
-    src/sss_client/nss_mc.h
+    src/sss_client/nss_mc.h \
+    src/util/sss_bot_cli.c \
+    src/util/sss_bot_parser.c \
+    $(NULL)
 libnss_sss_la_LIBADD = \
     $(CLIENT_LIBS)
+libnss_sss_la_CFLAGS = $(AM_CFLAGS)
 libnss_sss_la_LDFLAGS = \
     -module \
     -version-info 2:0:0 \
@@ -4163,6 +4293,8 @@ sss_la_SOURCES = \
     src/sss_client/nss_mc_passwd.c \
     src/sss_client/nss_mc_group.c \
     src/sss_client/nfs/sss_nfs_client.c \
+    src/util/sss_bot_cli.c \
+    src/util/sss_bot_parser.c \
     $(NULL)
 sss_la_CFLAGS = $(AM_CFLAGS)
 sss_la_LIBADD = \
@@ -4183,6 +4315,8 @@ test_nfsidmap_SOURCES = \
     src/sss_client/nss_mc_passwd.c \
     src/sss_client/nss_mc_group.c \
     src/sss_client/nfs/sss_nfs_client.c \
+    src/util/sss_bot_cli.c \
+    src/util/sss_bot_parser.c \
     $(NULL)
 test_nfsidmap_CFLAGS = \
     $(AM_CFLAGS) \
@@ -5011,7 +5145,9 @@ sssd_krb5_localauth_plugin_la_SOURCES = \
     src/sss_client/common.c \
     src/sss_client/nss_mc_common.c \
     src/sss_client/nss_mc_passwd.c \
-    src/sss_client/nss_passwd.c
+    src/sss_client/nss_passwd.c \
+    src/util/sss_bot_cli.c \
+    src/util/sss_bot_parser.c
 sssd_krb5_localauth_plugin_la_CFLAGS = \
     $(AM_CFLAGS) \
     $(KRB5_CFLAGS)
@@ -5021,6 +5157,21 @@ sssd_krb5_localauth_plugin_la_LDFLAGS = \
     -avoid-version \
     -module
 endif
+
+sssd_krb5_authdata_bot_la_SOURCES = \
+    src/krb5_plugin/sssd_krb5_authdata_bot.c \
+    src/sss_client/common.c \
+    src/util/sss_bot_cli.c \
+    src/util/sss_bot_parser.c
+sssd_krb5_authdata_bot_la_CFLAGS = \
+    $(AM_CFLAGS) \
+    $(KRB5_CFLAGS)
+sssd_krb5_authdata_bot_la_LIBADD = \
+    $(CLIENT_LIBS) \
+    $(KRB5_LIBS)
+sssd_krb5_authdata_bot_la_LDFLAGS = \
+    -avoid-version \
+    -module
 
 krb5_plugindir = @appmodpath@
 dist_krb5snippets_DATA = contrib/enable_sssd_conf_dir
