@@ -45,6 +45,25 @@
  * necessary. */
 #define KERBEROS_PWEXPIRE_WARNING_TIME (7 * 24 * 60 * 60)
 
+/* Convert the string to upper case in place. Only ASCII letters are
+ * converted so that the result does not depend on the current locale.
+ * This is header-only so that it can be used in the krb5 plugins without
+ * linking additional libraries. */
+static inline void sss_krb5_realm_toupper(char *realm)
+{
+    char *c;
+
+    if (realm == NULL) {
+        return;
+    }
+
+    for (c = realm; *c != '\0'; c++) {
+        if (*c >= 'a' && *c <= 'z') {
+            *c = *c - 'a' + 'A';
+        }
+    }
+}
+
 const char *sss_printable_keytab_name(krb5_context ctx, const char *keytab_name);
 
 #if defined HAVE_KRB5_CC_CACHE_MATCH && defined HAVE_KRB5_CC_GET_FULL_NAME

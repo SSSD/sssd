@@ -76,6 +76,7 @@ struct krb5_service {
     char *name;
     char *realm;
     bool write_kdcinfo;
+    bool upper_case_realm;
     size_t lookahead_primary;
     size_t lookahead_backup;
     bool removal_callback_available;
@@ -189,6 +190,9 @@ struct krb5_service *krb5_service_new(TALLOC_CTX *mem_ctx,
                                       bool use_kdcinfo,
                                       size_t n_lookahead_primary,
                                       size_t n_lookahead_backup);
+
+void krb5_service_set_upper_case_realm(struct krb5_service *service,
+                                       bool upper_case);
 
 int krb5_service_init(TALLOC_CTX *memctx, struct be_ctx *ctx,
                       const char *service_name,

@@ -360,6 +360,23 @@
                             upper-case realm.
                         </para>
                         <para>
+                            The realm is also converted to upper case in the
+                            names of the kdcinfo and kpasswdinfo files read by
+                            the SSSD Kerberos locator plugin, see
+                            <citerefentry>
+                                <refentrytitle>sssd_krb5_locator_plugin</refentrytitle>
+                                <manvolnum>8</manvolnum>
+                            </citerefentry>.
+                            This applies to the AD and IPA providers (including
+                            trusted domains; this option defaults to true for
+                            AD and IPA) and to the LDAP provider when using
+                            SASL GSSAPI (kdcinfo only). It does not apply to
+                            the plain krb5 authentication or password-change
+                            provider. Existing files for the same service and
+                            realm differing only in case are removed when a
+                            new file is written.
+                        </para>
+                        <para>
                             Default: false
                         </para>
                     </listitem>

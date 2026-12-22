@@ -27,6 +27,7 @@
 #include <netdb.h>
 #include <arpa/inet.h>
 #include <ctype.h>
+#include <dirent.h>
 
 #include "providers/backend.h"
 #include "providers/krb5/krb5_common.h"
@@ -439,6 +440,20 @@ static int remove_info_files_destructor(void *p)
     return 0;
 }
 
+/* Realm as used in the kdcinfo and kpasswdinfo file names */
+static char *krb5_service_info_realm(TALLOC_CTX *mem_ctx,
+                                     struct krb5_service *krb5_service)
+{
+    char *realm;
+
+    realm = talloc_strdup(mem_ctx, krb5_service->realm);
+    if (realm != NULL && krb5_service->upper_case_realm) {
+        sss_krb5_realm_toupper(realm);
+    }
+
+    return realm;
+}
+
 static errno_t
 krb5_add_krb5info_offline_callback(struct krb5_service *krb5_service)
 {
@@ -465,9 +480,9 @@ krb5_add_krb5info_offline_callback(struct krb5_service *krb5_service)
         return ENOMEM;
     }
 
-    ctx->realm = talloc_strdup(ctx, krb5_service->realm);
+    ctx->realm = krb5_service_info_realm(ctx, krb5_service);
     if (ctx->realm == NULL) {
-        DEBUG(SSSDBG_CRIT_FAILURE, "talloc_strdup failed!\n");
+        DEBUG(SSSDBG_CRIT_FAILURE, "krb5_service_info_realm failed!\n");
         ret = ENOMEM;
         goto done;
     }
@@ -501,6 +516,54 @@ done:
     return ret;
 }
 
+/* Remove info files which differ from krb5info_name only by the case of the
+ * realm, e. g. leftovers written before ldap_force_upper_case_realm was
+ * set. This is not critical, we can live with leftovers so all
+ * errors are minor. */
+static void remove_krb5info_files_other_case(const char *krb5info_name)
+{
+    DIR *dir;
+    struct dirent *entry;
+    const char *file_name;
+    char *path;
+
+    file_name = strrchr(krb5info_name, '/');
+    if (file_name == NULL) {
+        return;
+    }
+    file_name++;
+
+    dir = opendir(PUBCONF_PATH);
+    if (dir == NULL) {
+        DEBUG(SSSDBG_MINOR_FAILURE, "Failed to open directory [%s].\n",
+              PUBCONF_PATH);
+        return;
+    }
+
+    while ((entry = readdir(dir)) != NULL) {
+        if (strcasecmp(entry->d_name, file_name) != 0
+                || strcmp(entry->d_name, file_name) == 0) {
+            /* different realm or the uppercase/correct one */
+            continue;
+        }
+
+        path = talloc_asprintf(NULL, PUBCONF_PATH"/%s", entry->d_name);
+        if (path == NULL) {
+            DEBUG(SSSDBG_MINOR_FAILURE, "talloc_asprintf failed.\n");
+            break;
+        }
+
+        DEBUG(SSSDBG_TRACE_FUNC, "Removing obsolete [%s].\n", path);
+        if (unlink(path) == -1) {
+            DEBUG(SSSDBG_MINOR_FAILURE, "Failed to remove [%s] [%d]: %s\n",
+                  path, errno, sss_strerror(errno));
+        }
+        talloc_free(path);
+    }
+
+    closedir(dir);
+}
+
 static errno_t write_krb5info_file_contents(struct krb5_service *krb5_service,
                                             const char *contents,
                                             const char *service)
@@ -509,6 +572,7 @@ static errno_t write_krb5info_file_contents(struct krb5_service *krb5_service,
     int fd = -1;
     char *tmp_name = NULL;
     char *krb5info_name = NULL;
+    char *info_realm = NULL;
     TALLOC_CTX *tmp_ctx = NULL;
     const char *name_tmpl = NULL;
     size_t server_len;
@@ -554,7 +618,14 @@ static errno_t write_krb5info_file_contents(struct krb5_service *krb5_service,
         goto done;
     }
 
-    krb5info_name = talloc_asprintf(tmp_ctx, name_tmpl, krb5_service->realm);
+    info_realm = krb5_service_info_realm(tmp_ctx, krb5_service);
+    if (info_realm == NULL) {
+        DEBUG(SSSDBG_CRIT_FAILURE, "krb5_service_info_realm failed.\n");
+        ret = ENOMEM;
+        goto done;
+    }
+
+    krb5info_name = talloc_asprintf(tmp_ctx, name_tmpl, info_realm);
     if (krb5info_name == NULL) {
         DEBUG(SSSDBG_CRIT_FAILURE, "talloc_asprintf failed.\n");
         ret = ENOMEM;
@@ -608,6 +679,10 @@ static errno_t write_krb5info_file_contents(struct krb5_service *krb5_service,
         DEBUG(SSSDBG_CRIT_FAILURE,
               "rename failed [%d][%s].\n", ret, strerror(ret));
         goto done;
+    }
+
+    if (krb5_service->upper_case_realm) {
+        remove_krb5info_files_other_case(krb5info_name);
     }
 
     ret = krb5_add_krb5info_offline_callback(krb5_service);
@@ -1032,6 +1107,20 @@ struct krb5_service *krb5_service_new(TALLOC_CTX *mem_ctx,
 
     service->be_ctx = be_ctx;
     return service;
+}
+
+void krb5_service_set_upper_case_realm(struct krb5_service *service,
+                                       bool upper_case)
+{
+    if (service == NULL) {
+        return;
+    }
+
+    service->upper_case_realm = upper_case;
+    if (upper_case) {
+        DEBUG(SSSDBG_CONF_SETTINGS, "Using upper case realm in info file "
+              "names for krb5 service [%s].\n", service->name);
+    }
 }
 
 int krb5_service_init(TALLOC_CTX *memctx, struct be_ctx *ctx,
