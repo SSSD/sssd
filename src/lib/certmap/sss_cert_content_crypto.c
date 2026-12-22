@@ -834,7 +834,8 @@ static int get_extended_key_usage_oids(TALLOC_CTX *mem_ctx,
         len = OBJ_obj2txt(oid_buf, sizeof(oid_buf),
                           sk_ASN1_OBJECT_value(extusage, c), 1);
         if (len < 0) {
-            return EIO;
+            ret = EIO;
+            goto done;
         }
 
         oids_list[c] = talloc_strndup(oids_list, oid_buf, len);
