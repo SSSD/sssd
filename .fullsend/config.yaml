@@ -13,9 +13,24 @@ tracker:
 runtime: codex
 roles:
     - review
+status_notifications:
+    comment:
+        start: disabled
+        completion: disabled
+    reaction:
+        start: enabled
+        completion: enabled
 allowed_remote_resources:
     - https://raw.githubusercontent.com/fullsend-ai/fullsend/
     - https://raw.githubusercontent.com/fullsend-ai/agents/
 agents:
   - name: review
     model: openai/gpt-6.1-sol
+    harness:
+      env:
+        runner:
+          REVIEW_FINDING_SEVERITY_THRESHOLD: medium
+          REVIEW_RISK_ASSESSMENT_ENABLED: "false"
+        sandbox:
+          REVIEW_FINDING_SEVERITY_THRESHOLD: medium
+          REVIEW_RISK_ASSESSMENT_ENABLED: "false"
