@@ -57,6 +57,8 @@ struct sdap_connect_state {
     struct sdap_handle *sh;
     const char *uri;
     bool use_start_tls;
+    bool ldap_referrals;
+    bool ldap_starttls_referrals;
 
     struct sdap_op *op;
 
@@ -155,7 +157,7 @@ static void sdap_sys_connect_done(struct tevent_req *subreq)
     int lret = 0;
     int ret = EOK;
     int msgid;
-    bool ldap_referrals;
+    bool use_referrals;
     const char *ldap_deref;
     int ldap_deref_val;
     struct sdap_rebind_proc_params *rebind_proc_params;
@@ -232,17 +234,25 @@ static void sdap_sys_connect_done(struct tevent_req *subreq)
         goto fail;
     }
 
-    /* Set Referral chasing */
-    ldap_referrals = dp_opt_get_bool(state->opts->basic, SDAP_REFERRALS);
+    state->ldap_referrals = dp_opt_get_bool(state->opts->basic, SDAP_REFERRALS);
+    state->ldap_starttls_referrals = dp_opt_get_bool(state->opts->basic,
+                                                     SDAP_STARTTLS_REFERRALS);
+
+    /* Referrals during StartTLS exop are insecure, we disallow them by default */
+    use_referrals = state->ldap_referrals;
+    if (state->use_start_tls && !state->ldap_starttls_referrals) {
+        use_referrals = false;
+    }
+
     lret = ldap_set_option(state->sh->ldap, LDAP_OPT_REFERRALS,
-                           (ldap_referrals ? LDAP_OPT_ON : LDAP_OPT_OFF));
+                           (use_referrals ? LDAP_OPT_ON : LDAP_OPT_OFF));
     if (lret != LDAP_OPT_SUCCESS) {
         DEBUG(SSSDBG_CRIT_FAILURE, "Failed to set referral chasing to %s\n",
-                  (ldap_referrals ? "LDAP_OPT_ON" : "LDAP_OPT_OFF"));
+              (use_referrals ? "LDAP_OPT_ON" : "LDAP_OPT_OFF"));
         goto fail;
     }
 
-    if (ldap_referrals) {
+    if (state->ldap_referrals) {
         rebind_proc_params = talloc_zero(state->sh,
                                          struct sdap_rebind_proc_params);
         if (rebind_proc_params == NULL) {
@@ -403,22 +413,37 @@ static void sdap_connect_done(struct sdap_op *op,
               sss_ldap_err2string(state->result), state->result, errmsg);
     ldap_memfree(errmsg);
 
-    if (ldap_tls_inplace(state->sh->ldap)) {
-        DEBUG(SSSDBG_TRACE_ALL, "SSL/TLS handler already in place.\n");
-        tevent_req_done(req);
+    if (state->result != LDAP_SUCCESS) {
+        tevent_req_error(req, ERR_SERVER_FAILURE);
         return;
     }
 
-/* FIXME: take care that ldap_install_tls might block */
-    ret = ldap_install_tls(state->sh->ldap);
-    if (ret != LDAP_SUCCESS) {
-        sss_ldap_error_debug(SSSDBG_MINOR_FAILURE, "ldap_install_tls failed",
-                             state->sh->ldap, ret);
-        sss_log(SSS_LOG_ERR, "Could not start TLS encryption.");
-        state->result = ret;
-        tevent_req_error(req, ret == LDAP_TIMEOUT ? ERR_TLS_HANDSHAKE_INTERRUPTED
-                                                  : ERR_SERVER_FAILURE);
+    if (ldap_tls_inplace(state->sh->ldap)) {
+        DEBUG(SSSDBG_TRACE_ALL, "SSL/TLS handler already in place.\n");
+    } else {
+        /* FIXME: take care that ldap_install_tls might block */
+        ret = ldap_install_tls(state->sh->ldap);
+        if (ret != LDAP_SUCCESS) {
+            sss_ldap_error_debug(SSSDBG_MINOR_FAILURE,
+                                 "ldap_install_tls failed", state->sh->ldap,
+                                 ret);
+            sss_log(SSS_LOG_ERR, "Could not start TLS encryption.");
+            state->result = ret;
+            tevent_req_error(req, ret == LDAP_TIMEOUT
+                                      ? ERR_TLS_HANDSHAKE_INTERRUPTED
+                                      : ERR_SERVER_FAILURE);
 
+            return;
+        }
+    }
+
+    /* we are connected, set referral chasing */
+    ret = ldap_set_option(state->sh->ldap, LDAP_OPT_REFERRALS,
+                         state->ldap_referrals ? LDAP_OPT_ON : LDAP_OPT_OFF);
+    if (ret != LDAP_OPT_SUCCESS) {
+        DEBUG(SSSDBG_CRIT_FAILURE, "Failed to set referral chasing to %s\n",
+              (state->ldap_referrals ? "LDAP_OPT_ON" : "LDAP_OPT_OFF"));
+        tevent_req_error(req, ERR_SERVER_FAILURE);
         return;
     }
 
