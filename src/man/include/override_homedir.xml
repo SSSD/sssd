@@ -72,7 +72,10 @@
         </variablelist>
     </para>
     <para>
-        This option can also be set per-domain.
+        This option can be configured globally in the
+        <quote>[nss]</quote> section or individually in a domain section.
+        If both values are configured, the domain-specific value takes
+        precedence.
     </para>
     <para>
         example:

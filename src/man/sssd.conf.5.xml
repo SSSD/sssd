@@ -4188,8 +4188,9 @@ subdomain_inherit = ldap_purge_cache_timeout
                             </variablelist>
                         </para>
                         <para>
-                            The value can be overridden by
-                            <emphasis>override_homedir</emphasis> option.
+			                The value specified by this option can be overridden by
+			                <emphasis>override_homedir</emphasis>. For more information,
+			                see the <emphasis>override_homedir</emphasis> option.
                         </para>
                         <para>
                             Default: <filename>/home/%d/%u</filename>
