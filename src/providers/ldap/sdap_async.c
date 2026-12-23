@@ -2171,10 +2171,10 @@ sdap_get_generic_ext_send_next_range(TALLOC_CTX *ctx,
     if (next_subreq) {
         talloc_steal(next_subreq, range_list[0].attrs);
         talloc_steal(next_subreq, filter);
+        new_state = tevent_req_data(next_subreq,
+                                    struct sdap_get_generic_ext_state);
+        new_state->range_steps = state->range_steps + 1;
         if (range_count > 1) {
-            new_state = tevent_req_data(next_subreq,
-                                        struct sdap_get_generic_ext_state);
-            new_state->range_steps = state->range_steps + 1;
             new_state->range_max_steps = state->range_max_steps;
             new_state->pending_ranges = talloc_array(next_subreq,
                                                      struct sdap_range_ctx,
