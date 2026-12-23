@@ -34,11 +34,19 @@
 
 /* ==Connect-to-LDAP-Server=============================================== */
 
+struct sdap_starttls_request {
+    struct sdap_starttls_request *prev;
+    struct sdap_starttls_request *next;
+    int msgid;
+};
+
 struct sdap_rebind_proc_params {
     struct sdap_options *opts;
     struct sdap_handle *sh;
     bool use_start_tls;
+    bool ldap_starttls_referrals;
     bool use_ppolicy;
+    struct sdap_starttls_request *starttls_requests;
 };
 
 enum sdap_rootdse_read_opts {
@@ -57,6 +65,8 @@ struct sdap_connect_state {
     struct sdap_handle *sh;
     const char *uri;
     bool use_start_tls;
+    bool ldap_referrals;
+    bool ldap_starttls_referrals;
 
     struct sdap_op *op;
 
@@ -155,7 +165,7 @@ static void sdap_sys_connect_done(struct tevent_req *subreq)
     int lret = 0;
     int ret = EOK;
     int msgid;
-    bool ldap_referrals;
+    bool use_referrals;
     const char *ldap_deref;
     int ldap_deref_val;
     struct sdap_rebind_proc_params *rebind_proc_params;
@@ -232,17 +242,25 @@ static void sdap_sys_connect_done(struct tevent_req *subreq)
         goto fail;
     }
 
-    /* Set Referral chasing */
-    ldap_referrals = dp_opt_get_bool(state->opts->basic, SDAP_REFERRALS);
+    state->ldap_referrals = dp_opt_get_bool(state->opts->basic, SDAP_REFERRALS);
+    state->ldap_starttls_referrals = dp_opt_get_bool(state->opts->basic,
+                                                     SDAP_STARTTLS_REFERRALS);
+
+    /* Referrals during StartTLS exop are insecure, we disallow them by default */
+    use_referrals = state->ldap_referrals;
+    if (state->use_start_tls && !state->ldap_starttls_referrals) {
+        use_referrals = false;
+    }
+
     lret = ldap_set_option(state->sh->ldap, LDAP_OPT_REFERRALS,
-                           (ldap_referrals ? LDAP_OPT_ON : LDAP_OPT_OFF));
+                           (use_referrals ? LDAP_OPT_ON : LDAP_OPT_OFF));
     if (lret != LDAP_OPT_SUCCESS) {
         DEBUG(SSSDBG_CRIT_FAILURE, "Failed to set referral chasing to %s\n",
-                  (ldap_referrals ? "LDAP_OPT_ON" : "LDAP_OPT_OFF"));
+              (use_referrals ? "LDAP_OPT_ON" : "LDAP_OPT_OFF"));
         goto fail;
     }
 
-    if (ldap_referrals) {
+    if (state->ldap_referrals) {
         rebind_proc_params = talloc_zero(state->sh,
                                          struct sdap_rebind_proc_params);
         if (rebind_proc_params == NULL) {
@@ -254,6 +272,8 @@ static void sdap_sys_connect_done(struct tevent_req *subreq)
         rebind_proc_params->opts = state->opts;
         rebind_proc_params->sh = state->sh;
         rebind_proc_params->use_start_tls = state->use_start_tls;
+        rebind_proc_params->ldap_starttls_referrals =
+            state->ldap_starttls_referrals;
         rebind_proc_params->use_ppolicy = dp_opt_get_bool(state->opts->basic,
                                                           SDAP_USE_PPOLICY);
 
@@ -403,22 +423,37 @@ static void sdap_connect_done(struct sdap_op *op,
               sss_ldap_err2string(state->result), state->result, errmsg);
     ldap_memfree(errmsg);
 
-    if (ldap_tls_inplace(state->sh->ldap)) {
-        DEBUG(SSSDBG_TRACE_ALL, "SSL/TLS handler already in place.\n");
-        tevent_req_done(req);
+    if (state->result != LDAP_SUCCESS) {
+        tevent_req_error(req, ERR_SERVER_FAILURE);
         return;
     }
 
-/* FIXME: take care that ldap_install_tls might block */
-    ret = ldap_install_tls(state->sh->ldap);
-    if (ret != LDAP_SUCCESS) {
-        sss_ldap_error_debug(SSSDBG_MINOR_FAILURE, "ldap_install_tls failed",
-                             state->sh->ldap, ret);
-        sss_log(SSS_LOG_ERR, "Could not start TLS encryption.");
-        state->result = ret;
-        tevent_req_error(req, ret == LDAP_TIMEOUT ? ERR_TLS_HANDSHAKE_INTERRUPTED
-                                                  : ERR_SERVER_FAILURE);
+    if (ldap_tls_inplace(state->sh->ldap)) {
+        DEBUG(SSSDBG_TRACE_ALL, "SSL/TLS handler already in place.\n");
+    } else {
+        /* FIXME: take care that ldap_install_tls might block */
+        ret = ldap_install_tls(state->sh->ldap);
+        if (ret != LDAP_SUCCESS) {
+            sss_ldap_error_debug(SSSDBG_MINOR_FAILURE,
+                                 "ldap_install_tls failed", state->sh->ldap,
+                                 ret);
+            sss_log(SSS_LOG_ERR, "Could not start TLS encryption.");
+            state->result = ret;
+            tevent_req_error(req, ret == LDAP_TIMEOUT
+                                      ? ERR_TLS_HANDSHAKE_INTERRUPTED
+                                      : ERR_SERVER_FAILURE);
 
+            return;
+        }
+    }
+
+    /* we are connected, set referral chasing */
+    ret = ldap_set_option(state->sh->ldap, LDAP_OPT_REFERRALS,
+                         state->ldap_referrals ? LDAP_OPT_ON : LDAP_OPT_OFF);
+    if (ret != LDAP_OPT_SUCCESS) {
+        DEBUG(SSSDBG_CRIT_FAILURE, "Failed to set referral chasing to %s\n",
+              (state->ldap_referrals ? "LDAP_OPT_ON" : "LDAP_OPT_OFF"));
+        tevent_req_error(req, ERR_SERVER_FAILURE);
         return;
     }
 
@@ -2365,21 +2400,31 @@ sdap_cli_resolve_and_connect_recv(struct tevent_req *req,
     return EOK;
 }
 
-static int synchronous_tls_setup(LDAP *ldap)
+static int synchronous_tls_setup(LDAP *ldap, struct sdap_rebind_proc_params *p)
 {
     int lret;
     int ldaperr;
-    int msgid;
     char *errmsg = NULL;
     LDAPMessage *result = NULL;
-    TALLOC_CTX *tmp_ctx;
+    struct sdap_starttls_request *tls_req;
+
+    if (ldap_tls_inplace(ldap)) {
+        DEBUG(SSSDBG_TRACE_ALL, "SSL/TLS handler already in place.\n");
+        return LDAP_SUCCESS;
+    }
 
     DEBUG(SSSDBG_CONF_SETTINGS, "Executing START TLS\n");
 
-    tmp_ctx = talloc_new(NULL);
-    if (!tmp_ctx) return LDAP_NO_MEMORY;
+    tls_req = talloc_zero(NULL, struct sdap_starttls_request);
+    if (tls_req == NULL) {
+        return LDAP_NO_MEMORY;
+    }
 
-    lret = ldap_start_tls(ldap, NULL, NULL, &msgid);
+    /* ldap_result() may process unrelated replies and recursively enter
+     * the rebind callback. Keep each active StartTLS request identifiable. */
+    DLIST_ADD(p->starttls_requests, tls_req);
+
+    lret = ldap_start_tls(ldap, NULL, NULL, &tls_req->msgid);
     if (lret != LDAP_SUCCESS) {
         sss_ldap_error_debug(SSSDBG_MINOR_FAILURE, "ldap_start_tls failed",
                              ldap, lret);
@@ -2387,7 +2432,7 @@ static int synchronous_tls_setup(LDAP *ldap)
         goto done;
     }
 
-    lret = ldap_result(ldap, msgid, 1, NULL, &result);
+    lret = ldap_result(ldap, tls_req->msgid, 1, NULL, &result);
     if (lret != LDAP_RES_EXTENDED) {
         DEBUG(SSSDBG_OP_FAILURE,
               "Unexpected ldap_result, expected [%lu] got [%d].\n",
@@ -2400,7 +2445,7 @@ static int synchronous_tls_setup(LDAP *ldap)
                              0);
     if (lret != LDAP_SUCCESS) {
         DEBUG(SSSDBG_OP_FAILURE,
-              "ldap_parse_result failed (%d) [%d][%s]\n", msgid, lret,
+              "ldap_parse_result failed (%d) [%d][%s]\n", tls_req->msgid, lret,
                   sss_ldap_err2string(lret));
         goto done;
     }
@@ -2408,9 +2453,8 @@ static int synchronous_tls_setup(LDAP *ldap)
     DEBUG(SSSDBG_MINOR_FAILURE, "START TLS result: %s(%d), %s\n",
               sss_ldap_err2string(ldaperr), ldaperr, errmsg);
 
-    if (ldap_tls_inplace(ldap)) {
-        DEBUG(SSSDBG_TRACE_ALL, "SSL/TLS handler already in place.\n");
-        lret = LDAP_SUCCESS;
+    if (ldaperr != LDAP_SUCCESS) {
+        lret = ldaperr;
         goto done;
     }
 
@@ -2424,9 +2468,10 @@ static int synchronous_tls_setup(LDAP *ldap)
 
     lret = LDAP_SUCCESS;
 done:
+    DLIST_REMOVE(p->starttls_requests, tls_req);
     if (result) ldap_msgfree(result);
     if (errmsg) ldap_memfree(errmsg);
-    talloc_zfree(tmp_ctx);
+    talloc_free(tls_req);
     return lret;
 }
 
@@ -2442,6 +2487,7 @@ static int sdap_rebind_proc(LDAP *ldap, LDAP_CONST char *url, ber_tag_t request,
     LDAPControl *ctrls[2] = { NULL, NULL };
     TALLOC_CTX *tmp_ctx = NULL;
     struct sasl_bind_state *sasl_bind_state;
+    struct sdap_starttls_request *tls_req;
     int ret;
 
     if (ldap == NULL) {
@@ -2451,7 +2497,20 @@ static int sdap_rebind_proc(LDAP *ldap, LDAP_CONST char *url, ber_tag_t request,
     }
 
     if (p->use_start_tls) {
-        ret = synchronous_tls_setup(ldap);
+        /* libldap chases referrals before returning the StartTLS result. Reject
+         * authentication here without changing the shared referral policy. */
+        if (!p->ldap_starttls_referrals) {
+            DLIST_FOR_EACH(tls_req, p->starttls_requests) {
+                if (msgid == tls_req->msgid) {
+                    DEBUG(SSSDBG_CRIT_FAILURE,
+                          "Refusing referral from START TLS request [%d].\n",
+                          msgid);
+                    return LDAP_UNWILLING_TO_PERFORM;
+                }
+            }
+        }
+
+        ret = synchronous_tls_setup(ldap, p);
         if (ret != LDAP_SUCCESS) {
             DEBUG(SSSDBG_CRIT_FAILURE, "synchronous_tls_setup failed.\n");
             return ret;
