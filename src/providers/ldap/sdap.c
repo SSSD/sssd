@@ -1131,6 +1131,12 @@ errno_t sdap_setup_libldap_global_options(struct dp_option *basic_opts)
         return ret;
     }
 
+    if (dp_opt_get_bool(basic_opts, SDAP_STARTTLS_REFERRALS)) {
+        DEBUG(SSSDBG_IMPORTANT_INFO,
+              "ldap_starttls_referrals is enabled. StartTLS referrals are "
+              "insecure and may expose LDAP credentials.\n");
+    }
+
     done = true;
     return EOK;
 }
