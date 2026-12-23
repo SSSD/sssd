@@ -848,10 +848,18 @@ json_format_mechanisms(struct auth_data *auth_data, json_t **_list_mech)
         }
 
         for (int i = 0; auth_data->sc->names[i] != NULL; i++) {
+            const char *sc_pin = talloc_asprintf(auth_data, "%s for %s",
+                                  auth_data->sc->pin_prompts[i],
+                                  auth_data->sc->names[i]);
+
+            if (sc_pin == NULL) {
+                sc_pin = auth_data->sc->pin_prompts[i];
+            }
+
             json_cert = json_pack("{s:s,s:s,s:s,s:s,s:s,s:s}",
                                   "tokenName", auth_data->sc->names[i],
                                   "certInstruction", auth_data->sc->cert_instructions[i],
-                                  "pinPrompt", auth_data->sc->pin_prompts[i],
+                                  "pinPrompt", sc_pin,
                                   "moduleName", auth_data->sc->module_names[i],
                                   "keyId", auth_data->sc->key_ids[i],
                                   "label", auth_data->sc->labels[i]);
