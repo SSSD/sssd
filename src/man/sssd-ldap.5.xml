@@ -456,7 +456,7 @@
                             <emphasis>subdomain_inherit</emphasis>.
                         </para>
                         <para>
-                            Default: True for AD and IPA otherwise False.
+                            Default: true for AD and IPA otherwise false.
                         </para>
                     </listitem>
                 </varlistentry>
@@ -724,7 +724,7 @@
                             some requests being denied.
                         </para>
                         <para>
-                            Default: False
+                            Default: false
                         </para>
                     </listitem>
                 </varlistentry>
@@ -753,7 +753,7 @@
                             parameter.
                         </para>
                         <para>
-                            Default: False
+                            Default: false
                         </para>
                     </listitem>
                 </varlistentry>
@@ -912,7 +912,7 @@
                             reasons.
                         </para>
                         <para>
-                            Default: False
+                            Default: false
                         </para>
                     </listitem>
                 </varlistentry>
@@ -1441,7 +1441,7 @@ host/*
                             it.
                         </para>
                         <para>
-                            Default: False
+                            Default: false
                         </para>
                     </listitem>
                 </varlistentry>

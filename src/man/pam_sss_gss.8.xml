@@ -48,7 +48,7 @@
             then the user will be authenticated.
         </para>
         <para>
-            If <option>pam_gssapi_check_upn</option> is True (default) then SSSD
+            If <option>pam_gssapi_check_upn</option> is true (default) then SSSD
             requires that the credentials used to obtain the service tickets can
             be associated with the user. This means that the principal that owns
             the Kerberos credentials must match with the user principal name as

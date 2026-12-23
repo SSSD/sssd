@@ -103,7 +103,7 @@
         </para>
         <para>
 <programlisting>
-ldap_id_mapping = True
+ldap_id_mapping = true
 ldap_schema = ad
 </programlisting>
         </para>
@@ -247,7 +247,7 @@ ldap_schema = ad
                             consistently allocated to slice zero.
                         </para>
                         <para>
-                            Default: False
+                            Default: false
                         </para>
                     </listitem>
                 </varlistentry>

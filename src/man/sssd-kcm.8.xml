@@ -291,7 +291,7 @@ systemctl restart sssd-kcm.service
                         Enables TGT renewals functionality.
                     </para>
                     <para>
-                        Default: False (Automatic renewals disabled)
+                        Default: false (Automatic renewals disabled)
                     </para>
                 </listitem>
             </varlistentry>
