@@ -30,5 +30,7 @@ agents:
       env:
         runner:
           REVIEW_FINDING_SEVERITY_THRESHOLD: medium
+          REVIEW_RISK_ASSESSMENT_ENABLED: "false"
         sandbox:
           REVIEW_FINDING_SEVERITY_THRESHOLD: medium
+          REVIEW_RISK_ASSESSMENT_ENABLED: "false"
