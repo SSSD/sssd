@@ -692,15 +692,14 @@ def test_sudo__ldap_sudo_provider_disabled_not_emits_warning(client: Client, lda
     :steps:
         1. Resolve "user-1" to trigger LDAP connection
         2. Check the domain log does not contain the security warning
-        3. Check the system journal does not contain the security warning
+        3. Check the journal for the current sssd_be does not contain the security warning
     :expectedresults:
         1. User is resolved successfully
         2. Domain log not contains the security warning about the missing ldap_sudo_search_base
-        3. Journal not contains an ALERT-level message about the missing ldap_sudo_search_base
+        3. Journal for the current sssd_be does not contain the alert
     :customerscenario: True
     """
     ldap.user("user-1").add()
-    client.journald.clear()
     client.sssd.domain["sudo_provider"] = "none"
     client.sssd.start()
     result = client.tools.id("user-1")
@@ -713,11 +712,15 @@ def test_sudo__ldap_sudo_provider_disabled_not_emits_warning(client: Client, lda
     assert (
         "SSSD will search the entire directory tree" not in log
     ), "Domain log must not contain directory tree warning when sudo provider is disabled"
-    # Do not pass grep= to journalctl: with --since, journalctl --grep can return
-    # matches from outside the time window on some systemd versions.
-    journal = client.journald.journalctl(unit="sssd")
+    # Temporary: journalctl --since is unreliable after clock-skew tests (old
+    # sssd_be alerts / "Backend is offline" leak in). Scope to the live PID.
+    be_pids = client.host.conn.run("pidof sssd_be", raise_on_error=False).stdout.split()
+    journal = "\n".join(
+        client.journald.journalctl(current=False, unit="sssd", args=[f"_PID={pid}"]).stdout
+        for pid in be_pids
+    )
     assert (
-        "`ldap_sudo_search_base` is not set" not in journal.stdout
+        "`ldap_sudo_search_base` is not set" not in journal
     ), "Journal must not contain alert when sudo_provider is disabled"
 
 
