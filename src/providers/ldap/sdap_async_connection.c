@@ -34,11 +34,18 @@
 
 /* ==Connect-to-LDAP-Server=============================================== */
 
+struct sdap_starttls_request {
+    struct sdap_starttls_request *prev;
+    struct sdap_starttls_request *next;
+    int msgid;
+};
+
 struct sdap_rebind_proc_params {
     struct sdap_options *opts;
     struct sdap_handle *sh;
     bool use_start_tls;
     bool use_ppolicy;
+    struct sdap_starttls_request *starttls_requests;
 };
 
 enum sdap_rootdse_read_opts {
@@ -2390,21 +2397,26 @@ sdap_cli_resolve_and_connect_recv(struct tevent_req *req,
     return EOK;
 }
 
-static int synchronous_tls_setup(LDAP *ldap)
+static int synchronous_tls_setup(LDAP *ldap, struct sdap_rebind_proc_params *p)
 {
     int lret;
     int ldaperr;
-    int msgid;
     char *errmsg = NULL;
     LDAPMessage *result = NULL;
-    TALLOC_CTX *tmp_ctx;
+    struct sdap_starttls_request *tls_req;
 
     DEBUG(SSSDBG_CONF_SETTINGS, "Executing START TLS\n");
 
-    tmp_ctx = talloc_new(NULL);
-    if (!tmp_ctx) return LDAP_NO_MEMORY;
+    tls_req = talloc_zero(NULL, struct sdap_starttls_request);
+    if (tls_req == NULL) {
+        return LDAP_NO_MEMORY;
+    }
 
-    lret = ldap_start_tls(ldap, NULL, NULL, &msgid);
+    /* ldap_result() may process unrelated replies and recursively enter
+     * the rebind callback. Keep each active StartTLS request identifiable. */
+    DLIST_ADD(p->starttls_requests, tls_req);
+
+    lret = ldap_start_tls(ldap, NULL, NULL, &tls_req->msgid);
     if (lret != LDAP_SUCCESS) {
         sss_ldap_error_debug(SSSDBG_MINOR_FAILURE, "ldap_start_tls failed",
                              ldap, lret);
@@ -2412,7 +2424,7 @@ static int synchronous_tls_setup(LDAP *ldap)
         goto done;
     }
 
-    lret = ldap_result(ldap, msgid, 1, NULL, &result);
+    lret = ldap_result(ldap, tls_req->msgid, 1, NULL, &result);
     if (lret != LDAP_RES_EXTENDED) {
         DEBUG(SSSDBG_OP_FAILURE,
               "Unexpected ldap_result, expected [%lu] got [%d].\n",
@@ -2425,7 +2437,7 @@ static int synchronous_tls_setup(LDAP *ldap)
                              0);
     if (lret != LDAP_SUCCESS) {
         DEBUG(SSSDBG_OP_FAILURE,
-              "ldap_parse_result failed (%d) [%d][%s]\n", msgid, lret,
+              "ldap_parse_result failed (%d) [%d][%s]\n", tls_req->msgid, lret,
                   sss_ldap_err2string(lret));
         goto done;
     }
@@ -2449,9 +2461,10 @@ static int synchronous_tls_setup(LDAP *ldap)
 
     lret = LDAP_SUCCESS;
 done:
+    DLIST_REMOVE(p->starttls_requests, tls_req);
     if (result) ldap_msgfree(result);
     if (errmsg) ldap_memfree(errmsg);
-    talloc_zfree(tmp_ctx);
+    talloc_free(tls_req);
     return lret;
 }
 
@@ -2476,7 +2489,7 @@ static int sdap_rebind_proc(LDAP *ldap, LDAP_CONST char *url, ber_tag_t request,
     }
 
     if (p->use_start_tls) {
-        ret = synchronous_tls_setup(ldap);
+        ret = synchronous_tls_setup(ldap, p);
         if (ret != LDAP_SUCCESS) {
             DEBUG(SSSDBG_CRIT_FAILURE, "synchronous_tls_setup failed.\n");
             return ret;
