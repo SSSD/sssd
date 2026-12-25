@@ -17,7 +17,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: sssd-devel@lists.fedorahosted.org\n"
 "POT-Creation-Date: 2026-12-21 12:41+0000\n"
-"PO-Revision-Date: 2026-11-09 04:47+0000\n"
+"PO-Revision-Date: 2026-12-25 06:54+0000\n"
 "Last-Translator: Luna Jernberg <droidbittin@gmail.com>\n"
 "Language-Team: Swedish <https://translate.fedoraproject.org/projects/sssd/"
 "sssd-master/sv/>\n"
@@ -26,7 +26,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.11.1\n"
+"X-Generator: Weblate 2026.12.2\n"
 
 #: src/config/SSSDConfig/sssdoptions.py:16
 #: src/config/SSSDConfig/sssdoptions.py:17
@@ -1419,7 +1419,7 @@ msgstr "Inaktivera intervallhämtning i Active Directory"
 
 #: src/config/SSSDConfig/sssdoptions.py:402
 msgid "Maximum number of range retrieval steps (0 = unlimited)"
-msgstr ""
+msgstr "Maximalt antal steg för hämtning av intervall (0 = obegränsat)"
 
 #: src/config/SSSDConfig/sssdoptions.py:403
 msgid "Use the ppolicy extension"
@@ -2315,14 +2315,12 @@ msgid "Current Password: "
 msgstr "Nuvarande lösenord: "
 
 #: src/sss_client/pam_sss.c:3186
-#, fuzzy
 msgid "Please insert smart card labeled\n"
-msgstr "Sätt (igen) in ett (annat) smartkort"
+msgstr "Vänligen sätt i smartkortet märkt\n"
 
 #: src/sss_client/pam_sss.c:3187
-#, fuzzy
 msgid "Please insert smart card"
-msgstr "Sätt (igen) in ett (annat) smartkort"
+msgstr "Vänligen sätt i smartkort"
 
 #: src/sss_client/pam_sss.c:3485
 msgid "Password expired. Change your password now."

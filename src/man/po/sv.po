@@ -7,8 +7,8 @@ msgstr ""
 "Project-Id-Version: sssd-docs 2.3.0\n"
 "Report-Msgid-Bugs-To: sssd-devel@redhat.com\n"
 "POT-Creation-Date: 2026-12-21 17:22+0000\n"
-"PO-Revision-Date: 2026-11-24 13:23+0000\n"
-"Last-Translator: Daniel Nylander <po@danielnylander.se>\n"
+"PO-Revision-Date: 2026-12-25 06:54+0000\n"
+"Last-Translator: Luna Jernberg <droidbittin@gmail.com>\n"
 "Language-Team: Swedish <https://translate.fedoraproject.org/projects/sssd/"
 "sssd-manpage-master/sv/>\n"
 "Language: sv\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.11.2\n"
+"X-Generator: Weblate 2026.12.2\n"
 
 #. type: Content of: <reference><title>
 #: sssd.conf.5.xml:10 sssd-ldap.5.xml:5 pam_sss.8.xml:5 pam_sss_gss.8.xml:5
@@ -206,14 +206,6 @@ msgstr "LEVERANTÖRSTILLHANDAHÅLLEN KONFIGURATION"
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd.conf.5.xml:111
-#, fuzzy
-#| msgid ""
-#| "The vendor provided configuration file is installed in "
-#| "<filename>&sssd_vendor_dir;/sssd.conf</filename>, but this file must not "
-#| "be directly edited. It can be completely masked by creating the system "
-#| "specific configuration file <filename>&sssd_conf_dir;/sssd.conf</"
-#| "filename>, or partly overriden by creating config snippets in "
-#| "<filename>&sssd_conf_dir;/conf.d</filename> directory."
 msgid ""
 "The vendor provided configuration file is installed in "
 "<filename>&sssd_vendor_dir;/sssd.conf</filename>, but this file must not be "
@@ -222,9 +214,9 @@ msgid ""
 "overridden by creating config snippets in <filename>&sssd_conf_dir;/conf.d</"
 "filename> directory."
 msgstr ""
-"Den leverantörstillhandahållna konfigurationsfilen installeras i "
-"<filename>&sssd_vendor_dir;/sssd.conf</filename>, men filen får inte "
-"redigeras direkt. Den kan helt maskeras genom att skapa den systemspecifika "
+"Den leverantörstillhandahållna konfigurationsfilen installeras i <filename>"
+"&sssd_vendor_dir;/sssd.conf</filename>, men filen får inte redigeras direkt. "
+"Den kan helt maskeras genom att skapa den systemspecifika "
 "konfigurationsfilen <filename>&sssd_conf_dir;/sssd.conf</filename>, eller "
 "delvis åsidosättas genom att skapa konfigurationsfragment i katalogen "
 "<filename>&sssd_conf_dir;/conf.d</filename>."
@@ -1035,20 +1027,6 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:649
-#, fuzzy
-#| msgid ""
-#| "Please, note that when this option is set the output format of all "
-#| "commands is always fully-qualified even when using short names for "
-#| "input.  In case the administrator wants the output not fully-qualified, "
-#| "the full_name_format option can be used as shown below: "
-#| "<quote>full_name_format=%1$s</quote> However, keep in mind that during "
-#| "login, login applications often canonicalize the username by calling "
-#| "<citerefentry> <refentrytitle>getpwnam</refentrytitle> <manvolnum>3</"
-#| "manvolnum> </citerefentry> which, if a shortname is returned for a "
-#| "qualified input (while trying to reach a user which exists in multiple "
-#| "domains) might re-route the login attempt into the domain which uses "
-#| "shortnames, making this workaround totally not recommended in cases where "
-#| "usernames may overlap between domains."
 msgid ""
 "Please note that when this option is set the output format of all commands "
 "is always fully-qualified even when using short names for input.  In case "
@@ -1064,7 +1042,7 @@ msgid ""
 msgstr ""
 "Observera att när detta alternativ är angivet är utdataformatet från alla "
 "kommandon alltid fullständigt kvalificerat, även när kortnamn används som "
-"indata. Om administratören vill att utdata inte ska vara fullständigt "
+"indata.  Om administratören vill att utdata inte ska vara fullständigt "
 "kvalificerade kan alternativet full_name_format användas enligt nedan: "
 "<quote>full_name_format=%1$s</quote>. Kom dock ihåg att inloggningsprogram "
 "under inloggningen ofta kanoniserar användarnamnet genom att anropa "
@@ -1124,6 +1102,10 @@ msgid ""
 "etc. Setting the option in a service section overrides the global value for "
 "that service."
 msgstr ""
+"Detta kan också ställas in globalt i <quote>[sssd]</quote> sektionen, eller "
+"för en specifik tjänst eller svarare, <quote>[nss]</quote>,<quote>[kcm]</"
+"quote>, etc. Att ange alternativet i ett tjänsteavsnitt åsidosätter det "
+"globala värdet för den tjänsten."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:711
@@ -1131,6 +1113,8 @@ msgid ""
 "Take a note that <quote>sssd_kcm</quote> reads only its own <quote>[kcm]</"
 "quote> section and always ignores the global setting."
 msgstr ""
+"Notera att <quote>ssd_kcm</quote> endast läser dess egen <quote>[kcm]</"
+"quote> sektion och ignorerar alltid den globala inställningen."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:716
@@ -1624,28 +1608,15 @@ msgstr "override_shell (sträng)"
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1038
-#, fuzzy
-#| msgid ""
-#| "Override the login shell for all users. This option supersedes any other "
-#| "shell options if it takes effect and can be set either in the [nss] "
-#| "section or per-domain."
 msgid ""
 "Override the login shell for all users. This option can be set either in the "
 "[nss] section or per-domain."
 msgstr ""
-"Åsidosätt inloggningsskalet för alla användare. Detta alternativ går före "
-"alla andra skalalternativ om det har effekt och kan sättas antingen i "
-"sektionen [nss] eller per domän."
+"Åsidosätt inloggningsskalet för alla användare. Detta alternativ kan ställas "
+"in antingen i [nss]-sektionen eller per domän."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1042
-#, fuzzy
-#| msgid ""
-#| "Please note, the home directory from a specific override for the user, "
-#| "either locally (see <citerefentry><refentrytitle>sss_override</"
-#| "refentrytitle> <manvolnum>8</manvolnum></citerefentry>) or centrally "
-#| "managed IPA id-overrides, has a higher precedence and will be used "
-#| "instead of the value given by override_homedir."
 msgid ""
 "Please note, the login shell from a specific override for the user, either "
 "locally (see <citerefentry><refentrytitle>sss_override</refentrytitle> "
@@ -1653,11 +1624,11 @@ msgid ""
 "overrides, has a higher precedence and will be used instead of the value "
 "given by override_shell."
 msgstr ""
-"Observera att hemkatalogen från ett specifikt användaråsidosättande, "
-"antingen lokalt, se <citerefentry><refentrytitle>sss_override</"
-"refentrytitle> <manvolnum>8</manvolnum></citerefentry>, eller från centralt "
-"hanterade IPA ID-åsidosättanden, har högre prioritet och används i stället "
-"för värdet från override_homedir."
+"Observera att loginskal från ett specifikt användaråsidosättande, antingen "
+"lokalt, se <citerefentry><refentrytitle>sss_override</refentrytitle> "
+"<manvolnum>8</manvolnum></citerefentry>, eller från centralt hanterade IPA "
+"ID-åsidosättanden, har högre prioritet och används i stället för värdet från "
+"override_shell."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1050
@@ -1707,19 +1678,15 @@ msgstr "Jokertecknet (*) kan användas för att tillåta valfritt skal."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1079
-#, fuzzy
-#| msgid ""
-#| "The (*) is useful if you want to use shell_fallback in case that user's "
-#| "shell is not in <quote>/etc/shells</quote> and maintaining list of all "
-#| "allowed shells in allowed_shells would be to much overhead."
 msgid ""
 "The (*) is useful if you want to use shell_fallback in case that user's "
 "shell is not in <quote>/etc/shells</quote> and maintaining list of all "
 "allowed shells in allowed_shells would be too much overhead."
 msgstr ""
 "(*) är användbart om du vill använda shell_fallback när användarens skal "
-"inte finns i <quote>/etc/shells</quote> och det skulle innebära för mycket "
-"underhåll att hålla en lista över alla tillåtna skal i allowed_shells."
+"inte finns i <quote>/etc/shells</quote> och att underhålla en lista över "
+"alla tillåtna skal i allowed_shells skulle innebära för stor administrativ "
+"börda."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1086
@@ -1956,16 +1923,12 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1292
-#, fuzzy
-#| msgid ""
-#| "To make configuration more easy the NSS responder will check the InfoPipe "
-#| "option if it is not set for the NSS responder."
 msgid ""
 "To make configuration easier the NSS responder will check the InfoPipe "
 "option if it is not set for the NSS responder."
 msgstr ""
-"För att förenkla konfigurationen kontrollerar NSS-svararen InfoPipe-"
-"alternativet om det inte är angivet för NSS-svararen."
+"För att göra konfigurationen enklare kommer NSS-svararen att kontrollera "
+"InfoPipe-alternativet om det inte är inställt för NSS-svararen."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1297
@@ -2106,16 +2069,12 @@ msgstr "pam_verbosity (heltal)"
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1394
-#, fuzzy
-#| msgid ""
-#| "Controls what kind of messages are shown to the user during "
-#| "authentication. The higher the number to more messages are displayed."
 msgid ""
 "Controls what kind of messages are shown to the user during authentication. "
 "The higher the number, the more messages are displayed."
 msgstr ""
-"Styr vilken sorts meddelanden som visas för användaren under autentisering. "
-"Ju högre tal desto fler meddelanden visas."
+"Styr vilken typ av meddelanden som visas för användaren under autentisering. "
+"Ju högre siffra, desto fler meddelanden visas."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1399
@@ -2379,16 +2338,12 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1579
-#, fuzzy
-#| msgid ""
-#| "none (Untrusted users are not allowed to access any domains PAM in "
-#| "responder.)"
 msgid ""
 "none (Untrusted users are not allowed to access any domains in PAM "
 "responder.)"
 msgstr ""
-"none (Ej betrodda användare tillåts inte att komma åt några domäner i PAM-"
-"respondenten.)"
+"(Icke betrodda användare tillåts inte komma åt några domäner i PAM-"
+"responder.)"
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1583 sssd.conf.5.xml:1608 sssd.conf.5.xml:1627
@@ -4055,12 +4010,6 @@ msgstr "enumerate (boolesk)"
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:2740
-#, fuzzy
-#| msgid ""
-#| "Determines if a domain can be enumerated, that is, whether the domain can "
-#| "list all the users and group it contains. Note that it is not required to "
-#| "enable enumeration in order for secondary groups to be displayed. This "
-#| "parameter can have one of the following values:"
 msgid ""
 "Determines if a domain can be enumerated, that is, whether the domain can "
 "list all the users and groups it contains. Note that it is not required to "
@@ -4758,34 +4707,27 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:3238
-#, fuzzy
-#| msgid ""
-#| "Default: FALSE (TRUE for trusted domain/sub-domains or if "
-#| "default_domain_suffix is used)"
 msgid ""
 "Default: FALSE (TRUE for trusted domain/sub-domains or if "
 "default_domain_suffix is used<phrase condition=\"with_idp_provider\"> or if "
 "id_provider = idp</phrase>)"
 msgstr ""
 "Standard: FALSE (TRUE för betrodda domäner/underdomäner eller om "
-"default_domain_suffix används)"
+"default_domain_suffix används <phrase condition=\"with_idp_provider\"> eller "
+"om id_provider = idp</phrase>)"
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:3244
-#, fuzzy
-#| msgid ""
-#| "For a detailed syntax reference, refer to the <quote>FILE FORMAT</quote> "
-#| "section of the <citerefentry> <refentrytitle>sssd.conf</refentrytitle> "
-#| "<manvolnum>5</manvolnum> </citerefentry> manual page."
 msgid ""
 "For details about fully qualified names with the IdP provider, see the "
 "<quote>FULLY QUALIFIED NAMES</quote> section of <citerefentry> "
 "<refentrytitle>sssd-idp</refentrytitle> <manvolnum>5</manvolnum> </"
 "citerefentry>."
 msgstr ""
-"En detaljerad syntaxreferens finns i avsnittet <quote>FILE FORMAT</quote> i "
-"manualsidan <citerefentry> <refentrytitle>sssd.conf</refentrytitle> "
-"<manvolnum>5</manvolnum> </citerefentry>."
+"För mer information om fullständigt kvalificerade namn hos IdP-leverantören, "
+"se <quote>FULLSTÄNDIGT KVALIFICERADE NAMN</quote> avsnittet av <citerefentry>"
+"<refentrytitle>sssd-idp</refentrytitle><manvolnum>5</manvolnum></"
+"citerefentry>."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><term>
 #: sssd.conf.5.xml:3255
@@ -6055,16 +5997,6 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:4254
-#, fuzzy
-#| msgid ""
-#| "There are three possible values for this option: match, only, enable. "
-#| "<quote>match</quote> is used to match offline and online states for "
-#| "Kerberos methods. <quote>only</quote> ignores the online methods and only "
-#| "offer the local ones. enable allows explicitly defining the methods for "
-#| "local authentication. As an example, <quote>enable:passkey</quote>, only "
-#| "enables passkey for local authentication. Multiple enable values should "
-#| "be comma-separated, such as <quote>enable:passkey, enable:smartcard</"
-#| "quote>"
 msgid ""
 "There are three possible values for this option: match, only, enable. "
 "<quote>match</quote> is used to match offline and online states for Kerberos "
@@ -6451,20 +6383,6 @@ msgstr "Programdomäner"
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><para>
 #: sssd.conf.5.xml:4506
-#, fuzzy
-#| msgid ""
-#| "SSSD, with its D-Bus interface (see <citerefentry> <refentrytitle>sssd-"
-#| "ifp</refentrytitle> <manvolnum>5</manvolnum> </citerefentry>) is "
-#| "appealing to applications as a gateway to an LDAP directory where users "
-#| "and groups are stored. However, contrary to the traditional SSSD "
-#| "deployment where all users and groups either have POSIX attributes or "
-#| "those attributes can be inferred from the Windows SIDs, in many cases the "
-#| "users and groups in the application support scenario have no POSIX "
-#| "attributes.  Instead of setting a <quote>[domain/<replaceable>NAME</"
-#| "replaceable>]</quote> section, the administrator can set up an "
-#| "<quote>[application/<replaceable>NAME</replaceable>]</quote> section that "
-#| "internally represents a domain with type <quote>application</quote> "
-#| "optionally inherits settings from a tradition SSSD domain."
 msgid ""
 "SSSD, with its D-Bus interface (see <citerefentry> <refentrytitle>sssd-ifp</"
 "refentrytitle> <manvolnum>5</manvolnum> </citerefentry>) is appealing to "
@@ -6486,10 +6404,10 @@ msgstr ""
 "användare och grupper antingen har POSIX-attribut eller kan få dem härledda "
 "från Windows-SID:er, saknar användare och grupper i programscenariot ofta "
 "POSIX-attribut. I stället för en sektion <quote>[domain/<replaceable>NAME</"
-"replaceable>]</quote> kan administratören skapa en sektion "
-"<quote>[application/<replaceable>NAME</replaceable>]</quote> som internt "
+"replaceable>]</quote> kan administratören skapa en sektion <quote>"
+"[application/<replaceable>NAME</replaceable>]</quote> som internt "
 "representerar en domän av typen <quote>application</quote> och som valfritt "
-"ärver inställningar från en traditionell SSSD-domän."
+"ärver inställningarna från en traditionell SSSD-domän."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><para>
 #: sssd.conf.5.xml:4526
@@ -7108,11 +7026,6 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd.conf.5.xml:4908
-#, fuzzy
-#| msgid ""
-#| "It is possible to add a subsection for specific PAM services, e.g. "
-#| "<quote>[prompting/password/sshd]</quote> to individual change the "
-#| "prompting for this service."
 msgid ""
 "It is possible to add a subsection for specific PAM services, e.g. "
 "<quote>[prompting/password/sshd]</quote> to individually change the "
@@ -8119,16 +8032,6 @@ msgstr "Avaktivera Active Directory intervallhämtning."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap.5.xml:739
-#, fuzzy
-#| msgid ""
-#| "Active Directory limits the number of members that can be retrieved in a "
-#| "single lookup using the MaxValRange policy, which defaults to 1500 "
-#| "members. If a group contains more than 1500 members, the reply includes "
-#| "an AD-specific range extension. When enabled, this option prevents SSSD "
-#| "from parsing the range extension. As a result large groups will appear as "
-#| "they have no members.  This option does not enable SSSD to read "
-#| "subsequent ranges. To retrieve all members of a group, you must increase "
-#| "the MaxValRange setting in Active Directory."
 msgid ""
 "Active Directory limits the number of members that can be retrieved in a "
 "single lookup using the MaxValRange policy, which defaults to 1500 members. "
@@ -8142,10 +8045,7 @@ msgstr ""
 "en grupp innehåller fler än 1500 medlemmar innehåller svaret en AD-specifik "
 "intervallförlängning. När detta alternativ är aktiverat förhindrar den SSSD "
 "från att analysera intervallförlängningen. Som ett resultat kommer stora "
-"grupper att visas som om de inte har några medlemmar.  Detta alternativ gör "
-"det inte möjligt för SSSD att läsa efterföljande intervall. För att hämta "
-"alla medlemmar i en grupp måste du öka inställningen MaxValRange i Active "
-"Directory."
+"grupper att visas som om de inte har några medlemmar."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap.5.xml:749
@@ -8154,13 +8054,14 @@ msgid ""
 "to complete information.  The maximum number of queries is controlled by the "
 "<emphasis>ldap_range_retrieval_max_steps</emphasis> parameter."
 msgstr ""
+"Som standard, SSSD utför ytterligare frågor för att hämta efterföljande "
+"intervall och komplettera informationen.   Det maximala antalet frågor styrs "
+"av parametern <emphasis>ldap_range_retrieval_max_steps</emphasis>."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><term>
 #: sssd-ldap.5.xml:762
-#, fuzzy
-#| msgid "idmap_range_max (integer)"
 msgid "ldap_range_retrieval_max_steps (integer)"
-msgstr "idmap_range_max (heltal)"
+msgstr "ldap_range_retrieval_max_steps (heltal)"
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap.5.xml:765
@@ -8168,6 +8069,9 @@ msgid ""
 "Maximum number of range retrieval steps SSSD will perform when fetching "
 "multi-valued attributes that exceed the Active Directory MaxValRange limit."
 msgstr ""
+"Maximalt antal steg för hämtning av intervall som SSSD utför vid hämtning av "
+"attribut med flera värden som överskrider gränsen MaxValRange i Active "
+"Directory."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap.5.xml:770
@@ -8177,6 +8081,9 @@ msgid ""
 "suggesting to increase this value. Setting this option to 0 disables the "
 "limit."
 msgstr ""
+"Varje steg hämtar ytterligare en sats värden.  Om gränsen nås innan alla "
+"värden har hämtats loggar SSSD ett kritiskt felmeddelande med en uppmaning "
+"att öka detta värde. Om alternativet sätts till 0 inaktiveras gränsen."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><term>
 #: sssd-ldap.5.xml:783
@@ -8492,10 +8399,8 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap.5.xml:1066
-#, fuzzy
-#| msgid "Default: True (False for AD provider)"
 msgid "Default: true, false for the AD and IPA provider"
-msgstr "Standard: True (False för AD-leverantören)"
+msgstr "Standard: true, false för AD eller IP leverantör"
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><term>
 #: sssd-ldap.5.xml:1073
@@ -15827,10 +15732,8 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><title>
 #: sssd-sudo.5.xml:130
-#, fuzzy
-#| msgid "SPECIAL SECTIONS"
 msgid "SECURITY CONSIDERATIONS"
-msgstr "SPECIALSEKTIONER"
+msgstr "SÄKERHETSÖVERVÄGANDEN"
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-sudo.5.xml:132
@@ -15876,6 +15779,9 @@ msgid ""
 "(cn=sudo,$SUFFIX), whose content is protected by the IPA access control. "
 "Overriding it with a broader search base weakens this protection."
 msgstr ""
+"Med IPA-leverantören är standardsökningsbasen IPA:s inbyggda sudo-träd "
+"(cn=sudo,$SUFFIX), vars innehåll skyddas av IPA:s åtkomstkontroll. Att "
+"åsidosätta detta med en mer omfattande sökningsbas försvagar skyddet."
 
 #. type: Content of: <reference><refentry><refsect1><title>
 #: sssd-sudo.5.xml:171
@@ -16031,10 +15937,6 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-sudo.5.xml:270
-#, fuzzy
-#| msgid ""
-#| "2. <emphasis>Set ldap_sudo_search_base</emphasis>. Set the search base to "
-#| "the container that holds the sudo rules to limit the scope of the lookup."
 msgid ""
 "2. <emphasis>Set ldap_sudo_search_base</emphasis>. Set the search base to "
 "the container that holds the sudo rules to limit the scope of the lookup. "
@@ -16043,7 +15945,8 @@ msgid ""
 msgstr ""
 "2. <emphasis>Ange ldap_sudo_search_base</emphasis>. Ange sökbasen som den "
 "behållare som innehåller sudo-reglerna för att begränsa uppslagningens "
-"omfattning."
+"omfattning. Detta är också viktigt för säkerheten; se avsnittet <quote>"
+"SÄKERHETSÖVERVÄGANDEN</quote>."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-sudo.5.xml:276
@@ -16136,7 +16039,7 @@ msgstr ""
 #. type: Content of: <reference><refentry><refsect1><title>
 #: sssd-idp.5.xml:54
 msgid "FULLY QUALIFIED NAMES"
-msgstr ""
+msgstr "FULLSTÄNDIGT KVALIFICERADE NAMN"
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-idp.5.xml:56
