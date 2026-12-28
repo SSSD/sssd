@@ -49,6 +49,7 @@ sss_dp_get_account_filter(TALLOC_CTX *mem_ctx,
             break;
         case SSS_DP_GROUP:
         case SSS_DP_WILDCARD_GROUP:
+        case SSS_DP_GROUPS_BY_EXT_MEMBER:
             entry_type = BE_REQ_GROUP;
             break;
         case SSS_DP_INITGROUPS:
@@ -84,6 +85,10 @@ sss_dp_get_account_filter(TALLOC_CTX *mem_ctx,
                 break;
             case SSS_DP_CERT:
                 filter = talloc_asprintf(mem_ctx, "%s=%s", DP_CERT,
+                                         opt_name);
+                break;
+            case SSS_DP_GROUPS_BY_EXT_MEMBER:
+                filter = talloc_asprintf(mem_ctx, "%s=%s", DP_EXT_MEMBER,
                                          opt_name);
                 break;
             case SSS_DP_WILDCARD_USER:

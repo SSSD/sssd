@@ -1626,6 +1626,7 @@ ifp_users_user_get_groups(TALLOC_CTX *mem_ctx,
 {
     TALLOC_CTX *tmp_ctx;
     struct sss_domain_info *domain;
+    struct sss_domain_info *grp_dom;
     const char *username;
     struct ldb_message *user;
     struct ldb_result *res;
@@ -1667,6 +1668,14 @@ ifp_users_user_get_groups(TALLOC_CTX *mem_ctx,
         goto done;
     }
 
+    /* Groups of other domains the user is a foreign member of. Additional
+     * information only, so errors are not fatal. */
+    ret = sss_initgroups_add_foreign_groups(ifp_ctx->rctx, domain, res);
+    if (ret != EOK) {
+        DEBUG(SSSDBG_MINOR_FAILURE, "Unable to add foreign groups [%d]: %s\n",
+              ret, sss_strerror(ret));
+    }
+
     out = talloc_zero_array(tmp_ctx, const char *, res->count + 1);
     if (out == NULL) {
         DEBUG(SSSDBG_CRIT_FAILURE, "talloc_zero_array() failed\n");
@@ -1676,14 +1685,20 @@ ifp_users_user_get_groups(TALLOC_CTX *mem_ctx,
 
     num_groups = 0;
     for (i = 0; i < res->count; i++) {
-        gid = sss_view_ldb_msg_find_attr_as_uint64(domain, res->msgs[i],
+        /* The group may belong to another domain than the user */
+        grp_dom = find_domain_by_msg(ifp_ctx->rctx->domains, res->msgs[i]);
+        if (grp_dom == NULL) {
+            grp_dom = domain;
+        }
+
+        gid = sss_view_ldb_msg_find_attr_as_uint64(grp_dom, res->msgs[i],
                                                    SYSDB_GIDNUM, 0);
-        if (gid == 0 && domain->type == DOM_TYPE_POSIX) {
+        if (gid == 0 && grp_dom->type == DOM_TYPE_POSIX) {
             continue;
         }
 
         out[num_groups] = ifp_groups_build_path_from_msg(out,
-                                                         domain,
+                                                         grp_dom,
                                                          res->msgs[i]);
         if (out[num_groups] == NULL) {
             DEBUG(SSSDBG_CRIT_FAILURE, "ifp_groups_build_path() failed\n");

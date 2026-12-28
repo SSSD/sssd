@@ -350,7 +350,9 @@ sss_nss_protocol_resolve_initgr_group(struct sss_nss_ctx *nss_ctx,
     gid_t gid;
     const char *grp_name;
 
-    grp_dom = find_domain_by_msg(domain, msg);
+    /* The group can belong to any domain, e.g. if the user is a foreign
+     * member of it, so search all of them. */
+    grp_dom = find_domain_by_msg(nss_ctx->rctx->domains, msg);
     if (grp_dom == NULL) {
         DEBUG(SSSDBG_MINOR_FAILURE,
               "Could not determine domain for group [%s], skipping.\n",
