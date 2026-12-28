@@ -2,6 +2,14 @@
 
 %global verify_signature 0
 
+# Build the systemd userdb (varlink) provider (PoC). Requires libsystemd >= 257
+# (sd-varlink), so it is built only on distributions that ship it.
+%if 0%{?fedora} >= 42 || 0%{?rhel} >= 10
+%global build_userdb_varlink 1
+%else
+%global build_userdb_varlink 0
+%endif
+
 # Defer expansion of the verifier macro until it is used in the prep section.
 %if 0%{?fedora} >= 45 || 0%{?rhel} >= 11
 %global sigverify_package openpgpverify
@@ -136,6 +144,10 @@ BuildRequires: samba-winbind
 BuildRequires: selinux-policy-targeted
 BuildRequires: bc
 BuildRequires: systemd-devel
+%if %{build_userdb_varlink}
+# sd-varlink / sd-json public API
+BuildRequires: systemd-devel >= 257
+%endif
 BuildRequires: systemtap-sdt-devel
 BuildRequires: systemtap-sdt-dtrace
 BuildRequires: uid_wrapper
@@ -534,6 +546,9 @@ autoreconf -ivf
 %if ! %{build_idp}
     --with-id-provider-idp=no \
 %endif
+%if %{build_userdb_varlink}
+    --with-userdb-varlink \
+%endif
     %{nil}
 
 %make_build all docs runstatedir=%{_rundir}
@@ -692,6 +707,11 @@ install -D -p -m 0644 %{SOURCE1} %{buildroot}%{_sysusersdir}/sssd.conf
 %{_unitdir}/sssd-ssh.service
 %{_unitdir}/sssd-sudo.socket
 %{_unitdir}/sssd-sudo.service
+%if %{build_userdb_varlink}
+%{_libexecdir}/%{servicename}/sssd_userdb
+%{_unitdir}/io.sssd.userdb.socket
+%{_unitdir}/io.sssd.userdb@.service
+%endif
 
 %{_tmpfilesdir}/%{name}.conf
 
@@ -982,6 +1002,11 @@ install -D -p -m 0644 %{SOURCE1} %{buildroot}%{_sysusersdir}/sssd.conf
 %systemd_post sssd-pam.socket
 %systemd_post sssd-ssh.socket
 %systemd_post sssd-sudo.socket
+%if %{build_userdb_varlink}
+# No enabling preset is shipped, so the distro default (disable) keeps the
+# socket off until an admin runs 'systemctl enable --now io.sssd.userdb.socket'.
+%systemd_post io.sssd.userdb.socket
+%endif
 %__rm -f %{mcpath}/passwd
 %__rm -f %{mcpath}/group
 %__rm -f %{mcpath}/initgroups
@@ -1002,6 +1027,9 @@ install -D -p -m 0644 %{SOURCE1} %{buildroot}%{_sysusersdir}/sssd.conf
 %systemd_preun sssd-pam.socket
 %systemd_preun sssd-ssh.socket
 %systemd_preun sssd-sudo.socket
+%if %{build_userdb_varlink}
+%systemd_preun io.sssd.userdb.socket
+%endif
 
 %postun common
 %__rm -f %{mcpath}/passwd
@@ -1014,6 +1042,9 @@ install -D -p -m 0644 %{SOURCE1} %{buildroot}%{_sysusersdir}/sssd.conf
 %systemd_postun_with_restart sssd-pam.socket
 %systemd_postun_with_restart sssd-ssh.socket
 %systemd_postun_with_restart sssd-sudo.socket
+%if %{build_userdb_varlink}
+%systemd_postun_with_restart io.sssd.userdb.socket
+%endif
 
 # Services have RefuseManualStart=true, therefore we can't request restart.
 %systemd_postun sssd-autofs.service

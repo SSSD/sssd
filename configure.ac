@@ -194,6 +194,7 @@ WITH_SSSD_USER
 SSSD_RUNSTATEDIR
 WITH_SECRETS_DB_PATH
 WITH_KCM
+WITH_USERDB_VARLINK
 WITH_OIDC_CHILD
 WITH_ID_PROVIDER_IDP
 WITH_TMPFILES_DIR
@@ -259,6 +260,11 @@ use --with-oidc-child=no configure option.])
 
 AS_IF([test x$with_kcm = xyes], [
     m4_include([src/external/libuuid.m4])
+])
+
+m4_include([src/external/sd-varlink.m4])
+AS_IF([test x$with_userdb_varlink = xyes], [
+    AM_CHECK_SD_VARLINK
 ])
 
 m4_include([src/external/libunistring.m4])

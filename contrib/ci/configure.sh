@@ -30,6 +30,7 @@ declare -a CONFIGURE_ARG_LIST=(
     "--enable-systemtap"
     "--with-subid"
     "--with-passkey"
+    "--with-userdb-varlink"
 )
 
 declare -r -a CONFIGURE_ARG_LIST

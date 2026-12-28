@@ -1,0 +1,17 @@
+[Unit]
+Description=SSSD systemd userdb (varlink) provider socket
+Documentation=https://systemd.io/USER_GROUP_API/
+# Ordering only: the provider needs sssd_nss to answer, but is intentionally
+# not bound to the SSSD monitor lifecycle and cannot be enabled via sssd.conf.
+After=sssd.service
+
+[Socket]
+# Discovered by the systemd userdb multiplexer; the basename is the varlink
+# "service" name clients must send.
+ListenStream=/run/systemd/userdb/io.sssd
+# One short-lived instance per connection, so blocking NSS lookups in one
+# connection never stall another.
+Accept=yes
+
+[Install]
+WantedBy=sockets.target
