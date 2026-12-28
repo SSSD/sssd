@@ -118,6 +118,7 @@
 #define BE_FILTER_CERT 6
 #define BE_FILTER_WILDCARD 7
 #define BE_FILTER_ADDR 8
+#define BE_FILTER_EXT_MEMBER 9
 
 #define DP_SEC_ID "secid"
 #define DP_CERT "cert"
@@ -125,6 +126,10 @@
  * length */
 #define DP_SEC_ID_LEN (sizeof(DP_SEC_ID) - 1)
 #define DP_CERT_LEN (sizeof(DP_CERT) - 1)
+
+/* Groups that have the given SID as an external member, e.g. a Foreign
+ * Security Principal */
+#define DP_EXT_MEMBER "extmember"
 
 #define DP_WILDCARD "wildcard"
 #define DP_WILDCARD_LEN (sizeof(DP_WILDCARD) - 1)
