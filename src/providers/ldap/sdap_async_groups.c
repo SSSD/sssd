@@ -1709,6 +1709,7 @@ struct sdap_get_groups_state {
     int timeout;
     enum sdap_entry_lookup_type lookup_type;
     bool no_members;
+    const char *ext_member;
 
     char *higher_usn;
     struct sysdb_attrs **groups;
@@ -1728,6 +1729,67 @@ struct sdap_get_groups_state {
 
 static errno_t sdap_get_groups_next_base(struct tevent_req *req);
 static void sdap_get_groups_ldap_connect_done(struct tevent_req *subreq);
+
+/* The groups were found because they have the given external member, for
+ * instance a Foreign Security Principal. Remember it, as nothing else is
+ * known about it. The groups that had it but were not found are not its
+ * parents any more. */
+static errno_t sdap_update_ext_member(struct sss_domain_info *dom,
+                                      struct sdap_options *opts,
+                                      struct sysdb_attrs **groups,
+                                      int count,
+                                      const char *ext_member)
+{
+    TALLOC_CTX *tmp_ctx;
+    char **cached_parents = NULL;
+    char **parents;
+    char **add_list = NULL;
+    char **del_list = NULL;
+    const char *name;
+    errno_t ret;
+    int i;
+
+    tmp_ctx = talloc_new(NULL);
+    if (tmp_ctx == NULL) {
+        return ENOMEM;
+    }
+
+    parents = talloc_zero_array(tmp_ctx, char *, count + 1);
+    if (parents == NULL) {
+        ret = ENOMEM;
+        goto done;
+    }
+
+    for (i = 0; i < count; i++) {
+        ret = sdap_get_group_primary_name(tmp_ctx, opts, groups[i], dom,
+                                          &name);
+        if (ret != EOK) {
+            goto done;
+        }
+        parents[i] = discard_const(name);
+    }
+
+    ret = sysdb_get_direct_parents(tmp_ctx, dom, dom, SYSDB_MEMBER_EXTERNAL,
+                                   ext_member, &cached_parents);
+    if (ret != EOK) {
+        goto done;
+    }
+
+    ret = diff_string_lists(tmp_ctx, cached_parents, parents,
+                            &del_list, &add_list, NULL);
+    if (ret != EOK) {
+        goto done;
+    }
+
+    ret = sysdb_update_members(dom, ext_member, SYSDB_MEMBER_EXTERNAL,
+                               (const char *const *) add_list,
+                               (const char *const *) del_list);
+
+done:
+    talloc_free(tmp_ctx);
+    return ret;
+}
+
 static void sdap_get_groups_process(struct tevent_req *subreq);
 static void sdap_get_groups_done(struct tevent_req *subreq);
 
@@ -1740,7 +1802,8 @@ struct tevent_req *sdap_get_groups_send(TALLOC_CTX *memctx,
                                        const char *filter,
                                        int timeout,
                                        enum sdap_entry_lookup_type lookup_type,
-                                       bool no_members)
+                                       bool no_members,
+                                       const char *ext_member)
 {
     errno_t ret;
     struct tevent_req *req;
@@ -1764,6 +1827,7 @@ struct tevent_req *sdap_get_groups_send(TALLOC_CTX *memctx,
     state->timeout = timeout;
     state->lookup_type = lookup_type;
     state->no_members = no_members;
+    state->ext_member = ext_member;
     state->base_filter = filter;
     state->base_iter = 0;
     state->search_bases = sdom->group_search_bases;
@@ -1963,6 +2027,10 @@ static void sdap_get_groups_process(struct tevent_req *subreq)
     if (state->no_members) {
         ret = sdap_add_incomplete_groups(state->sysdb, state->dom, state->opts,
                                          state->groups, state->count);
+        if (ret == EOK && state->ext_member != NULL) {
+            ret = sdap_update_ext_member(state->dom, state->opts, state->groups,
+                                      state->count, state->ext_member);
+        }
         if (ret == EOK) {
             DEBUG(SSSDBG_TRACE_LIBS,
                   "Writing only group data without members was successful.\n");
