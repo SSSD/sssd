@@ -280,13 +280,13 @@ errno_t sudosrv_parse_query(TALLOC_CTX *mem_ctx,
     rawname = (char*)(query_body + offset);
     rawname_len = query_len - offset; /* strlen + zero */
 
-    if (rawname[rawname_len - 1] != '\0') {
-        DEBUG(SSSDBG_CRIT_FAILURE, "Username is not zero terminated\n");
+    if (rawname_len < 2) { /* at least one character and zero */
+        DEBUG(SSSDBG_CRIT_FAILURE, "Query does not contain username\n");
         return EINVAL;
     }
 
-    if (rawname_len < 2) { /* at least one character and zero */
-        DEBUG(SSSDBG_CRIT_FAILURE, "Query does not contain username\n");
+    if (rawname[rawname_len - 1] != '\0') {
+        DEBUG(SSSDBG_CRIT_FAILURE, "Username is not zero terminated\n");
         return EINVAL;
     }
 
