@@ -416,6 +416,9 @@ enum sysdb_member_type {
     SYSDB_MEMBER_SERVICE,
     SYSDB_MEMBER_HOST,
     SYSDB_MEMBER_IP_NETWORK,
+    /* A member that is not an object of the cache, identified by its SID.
+     * It is stored in the externalMember attribute of the group. */
+    SYSDB_MEMBER_EXTERNAL,
 };
 
 enum sysdb_index_actions {
