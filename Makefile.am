@@ -1764,6 +1764,24 @@ endif
 
 endif
 
+if BUILD_USERDB_VARLINK
+sssdlibexec_PROGRAMS += sssd_userdb
+sssd_userdb_SOURCES = \
+    src/sss_client/userdb/sssd_userdb.c \
+    $(NULL)
+sssd_userdb_CFLAGS = \
+    $(AM_CFLAGS) \
+    $(SYSTEMD_VARLINK_CFLAGS) \
+    $(NULL)
+# Link the SSSD NSS client in statically (convenience lib) so lookups never go
+# through glibc NSS (avoids nss-systemd recursion) and only SSSD data is served.
+sssd_userdb_LDADD = \
+    $(SYSTEMD_VARLINK_LIBS) \
+    libsss_nss_static.la \
+    $(CLIENT_LIBS) \
+    $(NULL)
+endif
+
 sssd_be_SOURCES = \
     src/providers/data_provider_be.c \
     src/providers/data_provider_req.c \
@@ -4127,8 +4145,7 @@ endif
 # Client Libraries #
 ####################
 
-nsslib_LTLIBRARIES = libnss_sss.la
-libnss_sss_la_SOURCES = \
+SSS_NSS_CLIENT_SOURCES = \
     src/sss_client/common.c \
     src/sss_client/nss_passwd.c \
     src/sss_client/nss_group.c \
@@ -4147,12 +4164,25 @@ libnss_sss_la_SOURCES = \
     src/sss_client/nss_mc_group.c \
     src/sss_client/nss_mc_initgr.c \
     src/sss_client/nss_mc.h
+
+nsslib_LTLIBRARIES = libnss_sss.la
+libnss_sss_la_SOURCES = $(SSS_NSS_CLIENT_SOURCES)
 libnss_sss_la_LIBADD = \
     $(CLIENT_LIBS)
 libnss_sss_la_LDFLAGS = \
     -module \
     -version-info 2:0:0 \
     -Wl,--version-script,$(srcdir)/src/sss_client/sss_nss.exports
+
+if BUILD_USERDB_VARLINK
+# Static convenience build of the same NSS client sources (no -module, no
+# version script) so sssd_userdb can link the _nss_sss_* functions in directly,
+# avoiding the "linking against a loadable module is not portable" warning.
+noinst_LTLIBRARIES += libsss_nss_static.la
+libsss_nss_static_la_SOURCES = $(SSS_NSS_CLIENT_SOURCES)
+libsss_nss_static_la_LIBADD = \
+    $(CLIENT_LIBS)
+endif
 
 if BUILD_NFS_IDMAP
 nfslib_LTLIBRARIES = sss.la
@@ -5273,6 +5303,12 @@ if BUILD_KCM
         src/sysv/systemd/sssd-kcm.service \
         $(NULL)
 endif
+if BUILD_USERDB_VARLINK
+    systemdunit_DATA += \
+        src/sss_client/userdb/io.sssd.userdb.socket \
+        src/sss_client/userdb/io.sssd.userdb@.service \
+        $(NULL)
+endif
 else
 if HAVE_GENTOO
     init_SCRIPTS += \
@@ -5344,6 +5380,8 @@ EXTRA_DIST += \
     src/sysv/systemd/sssd-sudo.service.in \
     src/sysv/systemd/sssd-kcm.socket.in \
     src/sysv/systemd/sssd-kcm.service.in \
+    src/sss_client/userdb/io.sssd.userdb.socket.in \
+    src/sss_client/userdb/io.sssd.userdb@.service.in \
     $(NULL)
 
 src/examples/logrotate: src/examples/logrotate.in Makefile
@@ -5421,6 +5459,16 @@ src/sysv/systemd/sssd-kcm.socket: src/sysv/systemd/sssd-kcm.socket.in Makefile
 
 src/sysv/systemd/sssd-kcm.service: src/sysv/systemd/sssd-kcm.service.in Makefile
 	@$(MKDIR_P) src/sysv/systemd/
+	$(replace_script)
+endif
+
+if BUILD_USERDB_VARLINK
+src/sss_client/userdb/io.sssd.userdb.socket: src/sss_client/userdb/io.sssd.userdb.socket.in Makefile
+	@$(MKDIR_P) src/sss_client/userdb/
+	$(replace_script)
+
+src/sss_client/userdb/io.sssd.userdb@.service: src/sss_client/userdb/io.sssd.userdb@.service.in Makefile
+	@$(MKDIR_P) src/sss_client/userdb/
 	$(replace_script)
 endif
 

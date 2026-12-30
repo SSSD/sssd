@@ -52,6 +52,7 @@ fedconfig()
         --cache-file=/tmp/fedconfig.cache \
         --with-passkey \
         --with-subid \
+        --with-userdb-varlink \
         --with-sssd-user=sssd \
         ${SSSD_NO_MANPAGES-} \
         "$@"

@@ -245,6 +245,24 @@ AC_DEFUN([WITH_SYSTEMD_CONF_DIR],
   AC_SUBST(systemdconfdir, [$systemdconfdir/sssd.service.d])
   ])
 
+dnl Whether to build the systemd userdb (varlink) provider (PoC). Off by
+dnl default; requires libsystemd >= 257 (sd-varlink).
+AC_DEFUN([WITH_USERDB_VARLINK],
+  [ AC_ARG_WITH([userdb-varlink],
+                [AC_HELP_STRING([--with-userdb-varlink],
+                                [Whether to build the systemd userdb varlink provider [no]]
+                               )
+                ],
+                [with_userdb_varlink=$withval],
+                with_userdb_varlink=no
+               )
+    if test x"$with_userdb_varlink" = xyes; then
+        AC_DEFINE(BUILD_USERDB_VARLINK, 1,
+                  [whether to build the systemd userdb varlink provider])
+    fi
+    AM_CONDITIONAL([BUILD_USERDB_VARLINK], [test x"$with_userdb_varlink" = xyes])
+  ])
+
 AC_DEFUN([WITH_MANPAGES],
   [ AC_ARG_WITH([manpages],
                 [AC_HELP_STRING([--with-manpages],

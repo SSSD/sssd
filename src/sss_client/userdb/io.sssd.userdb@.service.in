@@ -1,0 +1,20 @@
+[Unit]
+Description=SSSD systemd userdb (varlink) provider (connection %i)
+Documentation=https://systemd.io/USER_GROUP_API/
+# Ordering only (no Wants=): if SSSD is not running, lookups return
+# io.systemd.UserDatabase.ServiceNotAvailable.
+After=sssd.service
+
+[Service]
+# Per-connection instance: the connected socket is passed as the first fd.
+ExecStart=@libexecdir@/sssd/sssd_userdb
+# The bridge needs no privileges: it only talks to the world-accessible
+# sssd_nss socket and the varlink connection fd, and keeps no state. Run it as
+# a transient, unprivileged user. DynamicUser also implies ProtectSystem=strict,
+# ProtectHome=read-only, PrivateTmp and RemoveIPC.
+DynamicUser=yes
+NoNewPrivileges=yes
+# The bridge needs no capabilities. Not implied by DynamicUser=, so set it
+# explicitly as defense in depth.
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX
