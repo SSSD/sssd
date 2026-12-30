@@ -36,6 +36,7 @@
 #include "tests/cmocka/common_mock.h"
 
 #define TEST_REALM "TEST.REALM"
+#define TEST_REALM_LC "test.realm"
 #define TEST_IP_1 "123.231.132.213"
 #define TEST_IPV6_1_PURE "7025:4d2d:2b06:e321:d971:16c0:6eeb:cc41"
 #define TEST_IPV6_1 "["TEST_IPV6_1_PURE"]"
@@ -69,6 +70,7 @@ static int setup(void **state)
 
     unlink(TEST_PUBCONF_PATH"/kdcinfo."TEST_REALM);
     unlink(TEST_PUBCONF_PATH"/kpasswdinfo."TEST_REALM);
+    unlink(TEST_PUBCONF_PATH"/kdcinfo."TEST_REALM_LC);
     rmdir(TEST_PUBCONF_PATH);
 
     return 0;
@@ -915,6 +917,87 @@ void test_kpasswd_addr_override(void **state)
     unsetenv("SSSD_KRB5_LOCATOR_KPASSWD_ADDRESS");
 }
 
+/* A lookup for a realm which is not upper case falls back to the info file
+ * with the upper case realm, but never the other way round. */
+void test_upper_case_realm_fallback(void **state)
+{
+    krb5_context ctx;
+    krb5_error_code kerr;
+    void *priv;
+    int fd;
+    struct serverlist list = SERVERLIST_INIT;
+    struct module_callback_data cbdata = { 0 };
+    ssize_t s;
+    int ret;
+    char host[NI_MAXHOST];
+    char service[NI_MAXSERV];
+
+    cbdata.list = &list;
+
+    kerr = krb5_init_context (&ctx);
+    assert_int_equal(kerr, 0);
+
+    mkdir(TEST_PUBCONF_PATH, 0777);
+
+    /* Neither file exists. The plugin caches the result per realm, so use a
+     * separate plugin context for this check. */
+    kerr = sssd_krb5_locator_init(ctx, &priv);
+    assert_int_equal(kerr, 0);
+    kerr = sssd_krb5_locator_lookup(priv, locate_service_kdc, TEST_REALM_LC,
+                                    SOCK_DGRAM, AF_INET, module_callback,
+                                    &cbdata);
+    assert_int_equal(kerr, KRB5_PLUGIN_NO_HANDLE);
+    assert_int_equal(list.nservers, 0);
+    sssd_krb5_locator_close(priv);
+
+    kerr = sssd_krb5_locator_init(ctx, &priv);
+    assert_int_equal(kerr, 0);
+
+    /* Only the upper case file exists, lower case lookup must find it */
+    fd = open(TEST_PUBCONF_PATH"/kdcinfo."TEST_REALM, O_CREAT|O_RDWR, 0777);
+    assert_int_not_equal(fd, -1);
+    s = write(fd, TEST_IP_1, sizeof(TEST_IP_1));
+    assert_int_equal(s, sizeof(TEST_IP_1));
+    close(fd);
+
+    kerr = sssd_krb5_locator_lookup(priv, locate_service_kdc, TEST_REALM_LC,
+                                    SOCK_DGRAM, AF_INET, module_callback,
+                                    &cbdata);
+    assert_int_equal(kerr, 0);
+    assert_int_equal(list.nservers, 1);
+    assert_non_null(list.servers);
+    ret = getnameinfo((struct sockaddr *) &list.servers[0].addr,
+                      list.servers[0].addrlen,
+                      host, sizeof(host), service, sizeof(service),
+                      NI_NUMERICHOST|NI_NUMERICSERV);
+    assert_int_equal(ret, 0);
+    assert_string_equal(TEST_IP_1, host);
+    assert_string_equal("88", service);
+    k5_free_serverlist(&list);
+
+    unlink(TEST_PUBCONF_PATH"/kdcinfo."TEST_REALM);
+
+    /* Only the lower case file exists, upper case lookup must not use it */
+    fd = open(TEST_PUBCONF_PATH"/kdcinfo."TEST_REALM_LC, O_CREAT|O_RDWR, 0777);
+    assert_int_not_equal(fd, -1);
+    s = write(fd, TEST_IP_1, sizeof(TEST_IP_1));
+    assert_int_equal(s, sizeof(TEST_IP_1));
+    close(fd);
+
+    kerr = sssd_krb5_locator_lookup(priv, locate_service_kdc, TEST_REALM,
+                                    SOCK_DGRAM, AF_INET, module_callback,
+                                    &cbdata);
+    assert_int_equal(kerr, KRB5_PLUGIN_NO_HANDLE);
+    assert_int_equal(list.nservers, 0);
+
+    unlink(TEST_PUBCONF_PATH"/kdcinfo."TEST_REALM_LC);
+    rmdir(TEST_PUBCONF_PATH);
+
+    sssd_krb5_locator_close(priv);
+
+    krb5_free_context(ctx);
+}
+
 int main(int argc, const char *argv[])
 {
     poptContext pc;
@@ -934,6 +1017,8 @@ int main(int argc, const char *argv[])
         cmocka_unit_test_setup_teardown(test_empty,
                                         setup, teardown),
         cmocka_unit_test_setup_teardown(test_single,
+                                        setup, teardown),
+        cmocka_unit_test_setup_teardown(test_upper_case_realm_fallback,
                                         setup, teardown),
         cmocka_unit_test_setup_teardown(test_multi,
                                         setup, teardown),

@@ -29,6 +29,7 @@
 #include "confdb/confdb.h"
 #include "util/strtonum.h"
 #include "util/util.h"
+#include "util/sss_krb5.h"
 #include "util/safe-format-string.h"
 #include "responder/common/responder.h"
 
@@ -38,18 +39,13 @@
 char *get_uppercase_realm(TALLOC_CTX *memctx, const char *name)
 {
     char *realm;
-    char *c;
 
     realm = talloc_strdup(memctx, name);
     if (!realm) {
         return NULL;
     }
 
-    c = realm;
-    while(*c != '\0') {
-        *c = toupper(*c);
-        c++;
-    }
+    sss_krb5_realm_toupper(realm);
 
     return realm;
 }

@@ -464,6 +464,11 @@ errno_t sssm_ad_init(TALLOC_CTX *mem_ctx,
         return ret;
     }
 
+    krb5_service_set_upper_case_realm(init_ctx->options->service->krb5_service,
+                                      dp_opt_get_bool(
+                                          init_ctx->id_ctx->sdap_id_ctx->opts->basic,
+                                          SDAP_FORCE_UPPER_CASE_REALM));
+
     /* Setup miscellaneous things. */
     ret = ad_init_misc(be_ctx, init_ctx->options, init_ctx->id_ctx,
                        init_ctx->id_ctx->sdap_id_ctx);
