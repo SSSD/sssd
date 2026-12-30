@@ -108,6 +108,10 @@ static int sss_semanage_init(semanage_handle_t **_handle)
                               sss_semanage_error_callback,
                               NULL);
 
+    /* Login mappings are read from seusers at login, so they need no policy
+     * reload, which fails while secure_mode_policyload is on. */
+    semanage_set_reload(handle, 0);
+
     ret = sss_is_selinux_managed(handle);
     if (ret != EOK) {
         goto done;
