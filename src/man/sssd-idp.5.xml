@@ -342,6 +342,84 @@
                     </listitem>
                 </varlistentry>
                 <varlistentry>
+                    <term>idp_user_gecos (string)</term>
+                    <listitem>
+                        <para>
+                            The name of the attribute of the IdP user object
+                            that contains the user's gecos field. The attribute is
+                            expected either as a member of the user object
+                            returned by the IdP or, with Keycloak, as an
+                            attribute of the user profile.
+                        </para>
+                        <para>
+                            Default: gecos
+                        </para>
+                    </listitem>
+                </varlistentry>
+                <varlistentry>
+                    <term>idp_user_home_directory (string)</term>
+                    <listitem>
+                        <para>
+                            The name of the attribute of the IdP user object
+                            that contains the name of the user's home directory.
+                        </para>
+                        <para>
+                            Note: the value
+                            is used as returned by the IdP. If users can edit their own
+                            profile in the IdP, make sure that only trusted
+                            administrators can modify this attribute or that the IdP
+                            validates it.
+                        </para>
+                        <para>
+                            Default: homeDirectory
+                        </para>
+                    </listitem>
+                </varlistentry>
+                <varlistentry>
+                    <term>idp_user_shell (string)</term>
+                    <listitem>
+                        <para>
+                            The name of the attribute of the IdP user object
+                            that contains the path to the user's default shell.
+                        </para>
+                        <para>
+                            Note: the value
+                            is used as returned by the IdP. If users can edit their own
+                            profile in the IdP, make sure that only trusted
+                            administrators can modify this attribute or that the IdP
+                            validates it.
+                            A user who can set it chooses what is
+                            run at login.
+                        </para>
+                        <para>
+                            Default: loginShell
+                        </para>
+                    </listitem>
+                </varlistentry>
+                <varlistentry>
+                    <term>idp_user_ssh_public_key (string)</term>
+                    <listitem>
+                        <para>
+                            The name of the attribute of the IdP user object
+                            that contains the user's SSH public keys.
+                            Multiple values are supported. The keys can be
+                            retrieved with
+                            <citerefentry>
+                                <refentrytitle>sss_ssh_authorizedkeys</refentrytitle>
+                                <manvolnum>1</manvolnum>
+                            </citerefentry>
+                            if the ssh responder is enabled.
+                        </para>
+                        <para>
+                            Note: whoever can set this attribute for a user can log in
+                            as this user with SSH public key authentication.
+                        </para>
+                        <para>
+                            Default: sshPublicKey
+                        </para>
+                    </listitem>
+                </varlistentry>
+                <varlistentry>
                     <term>idmap_range_min (integer)</term>
                     <listitem>
                         <para>

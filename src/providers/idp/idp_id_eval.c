@@ -26,7 +26,84 @@
 #include <jansson.h>
 
 #include "util/util.h"
+#include "util/crypto/sss_crypto.h"
 #include "providers/idp/idp_id.h"
+
+/* Entra ID returns the properties of a user as members of the user object,
+ * Keycloak returns the attributes of the user profile as arrays in the
+ * 'attributes' member. */
+static json_t *get_user_attr(json_t *user, const char *name)
+{
+    json_t *val;
+
+    val = json_object_get(user, name);
+    if (val == NULL) {
+        val = json_object_get(json_object_get(user, "attributes"), name);
+    }
+
+    return val;
+}
+
+static const char *get_user_attr_string(json_t *user, const char *name)
+{
+    json_t *val;
+    const char *str;
+
+    val = get_user_attr(user, name);
+    if (json_is_array(val)) {
+        val = json_array_get(val, 0);
+    }
+
+    str = json_string_value(val);
+    if (str == NULL || *str == '\0') {
+        return NULL;
+    }
+
+    return str;
+}
+
+/* The ssh responder expects base64 encoded values, either of a key blob or of
+ * a key in the textual authorized_keys format. */
+static errno_t add_ssh_pubkey(struct sysdb_attrs *attrs, json_t *key)
+{
+    const char *str;
+    char *b64;
+
+    str = json_string_value(key);
+    if (str == NULL || *str == '\0') {
+        return EOK;
+    }
+
+    b64 = sss_base64_encode(attrs, (const unsigned char *) str, strlen(str));
+    if (b64 == NULL) {
+        return ENOMEM;
+    }
+
+    return sysdb_attrs_add_string_safe(attrs, SYSDB_SSH_PUBKEY, b64);
+}
+
+static errno_t add_ssh_pubkeys(struct sysdb_attrs *attrs, json_t *user,
+                               const char *name)
+{
+    json_t *val;
+    json_t *key;
+    size_t index;
+    errno_t ret;
+
+    val = get_user_attr(user, name);
+    if (!json_is_array(val)) {
+        return add_ssh_pubkey(attrs, val);
+    }
+
+    json_array_foreach(val, index, key) {
+        ret = add_ssh_pubkey(attrs, key);
+        if (ret != EOK) {
+            return ret;
+        }
+    }
+
+    return EOK;
+}
 
 static errno_t store_json_user(struct idp_id_ctx *idp_id_ctx, json_t *user,
                                const char *group_name)
@@ -41,6 +118,13 @@ static errno_t store_json_user(struct idp_id_ctx *idp_id_ctx, json_t *user,
     char *fqdn = NULL;
     enum idmap_error_code err;
     struct sysdb_attrs *attrs = NULL;
+    struct dp_option *opts = idp_id_ctx->idp_options;
+    const char *gecos;
+    const char *homedir;
+    const char *shell;
+    int num_attrs;
+    const char *remove_attrs[5];
+    size_t num_remove = 0;
 
     dom = idp_id_ctx->be_ctx->domain;
 
@@ -98,9 +182,41 @@ static errno_t store_json_user(struct idp_id_ctx *idp_id_ctx, json_t *user,
         goto done;
     }
 
+    num_attrs = attrs->num;
+    ret = add_ssh_pubkeys(attrs, user,
+                          dp_opt_get_cstring(opts, IDP_USER_SSH_PUBLIC_KEY));
+    if (ret != EOK) {
+        DEBUG(SSSDBG_OP_FAILURE,
+              "Failed to add SSH public keys to user attributes.\n");
+        goto done;
+    }
+
+    gecos = get_user_attr_string(user,
+                                 dp_opt_get_cstring(opts, IDP_USER_GECOS));
+    homedir = get_user_attr_string(user,
+                           dp_opt_get_cstring(opts, IDP_USER_HOME_DIRECTORY));
+    shell = get_user_attr_string(user,
+                                 dp_opt_get_cstring(opts, IDP_USER_SHELL));
+
+    /* Attributes the IdP no longer returns must not stay in the cache. */
+    if (gecos == NULL) {
+        remove_attrs[num_remove++] = SYSDB_GECOS;
+    }
+    if (homedir == NULL) {
+        remove_attrs[num_remove++] = SYSDB_HOMEDIR;
+    }
+    if (shell == NULL) {
+        remove_attrs[num_remove++] = SYSDB_SHELL;
+    }
+    if (attrs->num == num_attrs) {
+        remove_attrs[num_remove++] = SYSDB_SSH_PUBKEY;
+    }
+    remove_attrs[num_remove] = NULL;
+
     cache_timeout = dom->user_timeout;
     ret = sysdb_store_user(dom, fqdn, NULL,
-                           uid, gid, NULL, NULL, NULL, NULL, attrs, NULL,
+                           uid, gid, gecos, homedir, shell, NULL, attrs,
+                           discard_const(remove_attrs),
                            cache_timeout, 0);
     if (ret != EOK) {
         DEBUG(SSSDBG_OP_FAILURE, "Failed to store user [%s].\n", fqdn);
