@@ -196,6 +196,10 @@ auth sufficient pam_sss_gss.so
             Try adding the hostname directly to
             <option>[domain_realm]</option> in /etc/krb5.conf like so:
         </para>
+        <programlisting>
+[domain_realm]
+.myhostname = MYREALM
+        </programlisting>
         <para>
             3. Authentication does not work and syslog contains "No Kerberos
             credentials available": You don't have any credentials that can be
@@ -210,10 +214,6 @@ auth sufficient pam_sss_gss.so
             select different principal, make sure you authenticated with SSSD or
             consider disabling <option>pam_gssapi_check_upn</option>.
         </para>
-        <programlisting>
-[domain_realm]
-.myhostname = MYREALM
-        </programlisting>
     </refsect1>
 
     <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="include/seealso.xml" />
