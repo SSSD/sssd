@@ -46,6 +46,11 @@
 #define SSSD_TEST_CERT_0001 ""
 #define SSSD_TEST_CERT_0003 ""
 #define SSSD_TEST_CERT_0004 ""
+/* Serial placeholders, used by tests that are only registered with HAVE_TEST_CA */
+#define SSSD_TEST_CERT_SERIAL_0003 ""
+#define SSSD_TEST_CERT_DEC_SERIAL_0003 ""
+#define SSSD_TEST_CERT_SERIAL_0004 ""
+#define SSSD_TEST_CERT_DEC_SERIAL_0004 ""
 #endif
 
 struct priv_sss_debug {
