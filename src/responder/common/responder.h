@@ -248,6 +248,7 @@ enum sss_dp_acct_type {
     SSS_DP_CERT,
     SSS_DP_WILDCARD_USER,
     SSS_DP_WILDCARD_GROUP,
+    SSS_DP_GROUPS_BY_EXT_MEMBER,
 };
 
 struct tevent_req *
@@ -360,6 +361,26 @@ const char **parse_attr_list_ex(TALLOC_CTX *mem_ctx, const char *conf_str,
                                 const char **defaults);
 
 errno_t sss_resp_populate_cr_domains(struct resp_ctx *rctx);
+
+/**
+ * Domains the groups of foreign members of a user can come from: every other
+ * top level, active AD domain. Returns the first one after @prev (or the first
+ * one if @prev is NULL), NULL if there is none.
+ */
+struct sss_domain_info *
+sss_foreign_groups_next_domain(struct resp_ctx *rctx,
+                               struct sss_domain_info *user_domain,
+                               struct sss_domain_info *prev);
+
+/**
+ * Add the groups from other domains that have the user as an external member
+ * (e.g. through a Foreign Security Principal), including the groups those are
+ * nested in, to the result of sysdb_initgroups*(). The result is not touched
+ * if there are none.
+ */
+errno_t sss_initgroups_add_foreign_groups(struct resp_ctx *rctx,
+                                          struct sss_domain_info *domain,
+                                          struct ldb_result *res);
 
 const char *
 sss_resp_get_shell_override(struct ldb_message *msg,

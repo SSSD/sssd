@@ -303,6 +303,13 @@ get_conn_list(TALLOC_CTX *mem_ctx, struct ad_id_ctx *ad_ctx,
 {
     struct sdap_id_conn_ctx **clist;
 
+    if (ar->filter_type == BE_FILTER_EXT_MEMBER) {
+        /* Membership of Foreign Security Principals is only reliable in the
+         * domain's own LDAP, the Global Catalog does not have it for
+         * domain local groups. */
+        return ad_ldap_conn_list(mem_ctx, ad_ctx, dom);
+    }
+
     switch (ar->entry_type & BE_REQ_TYPE_MASK) {
     case BE_REQ_USER: /* user */
         clist = ad_user_conn_list(mem_ctx, ad_ctx, dom);

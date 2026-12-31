@@ -2420,6 +2420,7 @@ errno_t sysdb_get_direct_parents_ex(TALLOC_CTX *mem_ctx,
     struct ldb_dn *basedn;
     const char *group_attrs[] = { NULL, NULL };
     const char *member_filter;
+    const char *member_attr = SYSDB_MEMBER;
     size_t direct_sysdb_count = 0;
     struct ldb_message **direct_sysdb_groups = NULL;
     char **direct_parents = NULL;
@@ -2434,6 +2435,10 @@ errno_t sysdb_get_direct_parents_ex(TALLOC_CTX *mem_ctx,
         dn = sysdb_user_strdn(tmp_ctx, dom->name, name);
     } else if (mtype == SYSDB_MEMBER_GROUP) {
         dn = sysdb_group_strdn(tmp_ctx, dom->name, name);
+    } else if (mtype == SYSDB_MEMBER_EXTERNAL) {
+        /* The name is the SID, which is what the groups have stored. */
+        dn = name;
+        member_attr = SYSDB_EXTERNAL_MEMBER;
     } else {
         DEBUG(SSSDBG_CRIT_FAILURE, "Unknown member type %d\n", mtype);
         ret = EINVAL;
@@ -2452,7 +2457,7 @@ errno_t sysdb_get_direct_parents_ex(TALLOC_CTX *mem_ctx,
 
     member_filter = talloc_asprintf(tmp_ctx, "(&(%s=%s)(%s=%s))",
                                     SYSDB_OBJECTCATEGORY, SYSDB_GROUP_CLASS,
-                                    SYSDB_MEMBER, sanitized_dn);
+                                    member_attr, sanitized_dn);
     if (!member_filter) {
         ret = ENOMEM;
         goto done;

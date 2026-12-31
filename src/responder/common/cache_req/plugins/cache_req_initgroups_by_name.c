@@ -101,8 +101,24 @@ cache_req_initgroups_by_name_lookup(TALLOC_CTX *mem_ctx,
                                     struct sss_domain_info *domain,
                                     struct ldb_result **_result)
 {
-    return sysdb_initgroups_with_views(mem_ctx, domain, data->name.lookup,
-                                       _result);
+    errno_t ret;
+
+    ret = sysdb_initgroups_with_views(mem_ctx, domain, data->name.lookup,
+                                      _result);
+    if (ret != EOK) {
+        return ret;
+    }
+
+    /* Groups of other domains the user is a foreign member of. This is only
+     * additional information, never a reason to fail the lookup. */
+    ret = sss_initgroups_add_foreign_groups(cr->rctx, domain, *_result);
+    if (ret != EOK) {
+        CACHE_REQ_DEBUG(SSSDBG_MINOR_FAILURE, cr,
+                        "Unable to add foreign groups [%d]: %s\n",
+                        ret, sss_strerror(ret));
+    }
+
+    return EOK;
 }
 
 static errno_t
@@ -163,6 +179,24 @@ cache_req_initgroups_by_name_dpreq_params(TALLOC_CTX *mem_ctx,
     return EOK;
 }
 
+struct cache_req_initgr_dp_state {
+    struct cache_req *cr;
+    struct sss_domain_info *domain;
+    const char *user_lookup;
+    errno_t user_ret;
+
+    const char *sid;
+    struct sss_domain_info *foreign;
+};
+
+static void cache_req_initgr_dp_user_done(struct tevent_req *subreq);
+static void cache_req_initgr_dp_foreign_step(struct tevent_req *req);
+static void cache_req_initgr_dp_foreign_done(struct tevent_req *subreq);
+
+/* Asks the backend of the user's domain for the user and its groups. When
+ * that is done, and the user turns out to have a SID, the other domains are
+ * asked for the groups the user is a foreign member of, so that they are
+ * refreshed together with the user's own groups. */
 static struct tevent_req *
 cache_req_initgroups_by_name_dp_send(TALLOC_CTX *mem_ctx,
                                      struct cache_req *cr,
@@ -170,6 +204,9 @@ cache_req_initgroups_by_name_dp_send(TALLOC_CTX *mem_ctx,
                                      struct sss_domain_info *domain,
                                      struct ldb_result *result)
 {
+    struct cache_req_initgr_dp_state *state;
+    struct tevent_req *subreq;
+    struct tevent_req *req;
     const char *string;
     const char *flag;
     uint32_t id;
@@ -181,8 +218,126 @@ cache_req_initgroups_by_name_dp_send(TALLOC_CTX *mem_ctx,
         return NULL;
     }
 
-    return sss_dp_get_account_send(mem_ctx, cr->rctx, domain, true,
-                                   SSS_DP_INITGROUPS, string, id, flag);
+    req = tevent_req_create(mem_ctx, &state, struct cache_req_initgr_dp_state);
+    if (req == NULL) {
+        return NULL;
+    }
+
+    state->cr = cr;
+    state->domain = domain;
+    state->user_lookup = data->name.lookup;
+
+    subreq = sss_dp_get_account_send(state, cr->rctx, domain, true,
+                                     SSS_DP_INITGROUPS, string, id, flag);
+    if (subreq == NULL) {
+        talloc_free(req);
+        return NULL;
+    }
+    tevent_req_set_callback(subreq, cache_req_initgr_dp_user_done, req);
+
+    return req;
+}
+
+static void cache_req_initgr_dp_finish(struct tevent_req *req)
+{
+    /* The result of the user's own request is reported by the recv function,
+     * failing to refresh other domains never fails the request. */
+    tevent_req_done(req);
+}
+
+static bool
+cache_req_initgroups_by_name_dp_recv(struct tevent_req *subreq,
+                                     struct cache_req *cr)
+{
+    struct cache_req_initgr_dp_state *state = tevent_req_data(subreq,
+                                           struct cache_req_initgr_dp_state);
+
+    return cache_req_common_process_dp_reply(cr, state->user_ret);
+}
+
+static void cache_req_initgr_dp_user_done(struct tevent_req *subreq)
+{
+    struct tevent_req *req = tevent_req_callback_data(subreq,
+                                                      struct tevent_req);
+    struct cache_req_initgr_dp_state *state = tevent_req_data(req,
+                                           struct cache_req_initgr_dp_state);
+    struct ldb_result *user;
+    const char *sid;
+    errno_t ret;
+
+    state->user_ret = sss_dp_get_account_recv(state, subreq);
+    talloc_zfree(subreq);
+
+    if (state->user_ret != EOK) {
+        cache_req_initgr_dp_finish(req);
+        return;
+    }
+
+    ret = sysdb_getpwnam_with_views(state, state->domain,
+                                    state->user_lookup, &user);
+    if (ret != EOK || user == NULL || user->count != 1) {
+        cache_req_initgr_dp_finish(req);
+        return;
+    }
+
+    sid = ldb_msg_find_attr_as_string(user->msgs[0], SYSDB_SID_STR, NULL);
+    if (sid == NULL) {
+        cache_req_initgr_dp_finish(req);
+        return;
+    }
+
+    state->sid = talloc_strdup(state, sid);
+    talloc_free(user);
+    if (state->sid == NULL) {
+        cache_req_initgr_dp_finish(req);
+        return;
+    }
+
+    state->foreign = NULL;
+    cache_req_initgr_dp_foreign_step(req);
+}
+
+static void cache_req_initgr_dp_foreign_step(struct tevent_req *req)
+{
+    struct cache_req_initgr_dp_state *state = tevent_req_data(req,
+                                           struct cache_req_initgr_dp_state);
+    struct tevent_req *subreq;
+
+    while ((state->foreign = sss_foreign_groups_next_domain(state->cr->rctx,
+                                                state->domain,
+                                                state->foreign)) != NULL) {
+        subreq = sss_dp_get_account_send(state, state->cr->rctx,
+                                         state->foreign, true,
+                                         SSS_DP_GROUPS_BY_EXT_MEMBER,
+                                         state->sid, 0, NULL);
+        if (subreq != NULL) {
+            tevent_req_set_callback(subreq,
+                                    cache_req_initgr_dp_foreign_done, req);
+            return;
+        }
+    }
+
+    cache_req_initgr_dp_finish(req);
+}
+
+static void cache_req_initgr_dp_foreign_done(struct tevent_req *subreq)
+{
+    struct tevent_req *req = tevent_req_callback_data(subreq,
+                                                      struct tevent_req);
+    struct cache_req_initgr_dp_state *state = tevent_req_data(req,
+                                           struct cache_req_initgr_dp_state);
+    errno_t ret;
+
+    ret = sss_dp_get_account_recv(state, subreq);
+    talloc_zfree(subreq);
+    if (ret != EOK && ret != ENOENT) {
+        /* Not fatal, the groups of the other domain are just not refreshed */
+        CACHE_REQ_DEBUG(SSSDBG_MINOR_FAILURE, state->cr,
+                        "Unable to get foreign groups from [%s] [%d]: %s\n",
+                        state->foreign->name, ret, sss_strerror(ret));
+    }
+
+    cache_req_initgr_dp_foreign_step(req);
 }
 
 const struct cache_req_plugin cache_req_initgroups_by_name = {
@@ -208,7 +363,7 @@ const struct cache_req_plugin cache_req_initgroups_by_name = {
     .ncache_filter_fn = NULL,
     .lookup_fn = cache_req_initgroups_by_name_lookup,
     .dp_send_fn = cache_req_initgroups_by_name_dp_send,
-    .dp_recv_fn = cache_req_common_dp_recv,
+    .dp_recv_fn = cache_req_initgroups_by_name_dp_recv,
     .dp_get_domain_check_fn = NULL,
     .dp_get_domain_send_fn = NULL,
     .dp_get_domain_recv_fn = NULL,

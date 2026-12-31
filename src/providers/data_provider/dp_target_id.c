@@ -46,6 +46,7 @@ static bool check_and_parse_filter(struct dp_id_data *data,
                  FILTER_TYPE(DP_SEC_ID, BE_FILTER_SECID),
                  FILTER_TYPE(DP_CERT, BE_FILTER_CERT),
                  FILTER_TYPE(DP_WILDCARD, BE_FILTER_WILDCARD),
+                 FILTER_TYPE(DP_EXT_MEMBER, BE_FILTER_EXT_MEMBER),
                  {0, 0, 0}};
     int i;
 

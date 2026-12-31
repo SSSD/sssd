@@ -485,3 +485,163 @@ sss_resp_get_shell_override(struct ldb_message *msg,
 
     return NOLOGIN_SHELL;
 }
+
+struct sss_domain_info *
+sss_foreign_groups_next_domain(struct resp_ctx *rctx,
+                               struct sss_domain_info *user_domain,
+                               struct sss_domain_info *prev)
+{
+    struct sss_domain_info *user_top;
+    struct sss_domain_info *dom;
+
+    user_top = user_domain->parent != NULL ? user_domain->parent
+                                           : user_domain;
+
+    dom = prev == NULL ? rctx->domains : get_next_domain(prev, 0);
+    for (; dom != NULL; dom = get_next_domain(dom, 0)) {
+        if (dom != user_top
+                && dom->provider != NULL
+                && strcasecmp(dom->provider, "ad") == 0
+                && sss_domain_get_state(dom) == DOM_ACTIVE) {
+            return dom;
+        }
+    }
+
+    return NULL;
+}
+
+static bool initgr_result_has_group(struct ldb_result *res,
+                                    struct ldb_message *msg)
+{
+    unsigned int i;
+
+    for (i = 1; i < res->count; i++) {
+        if (ldb_dn_compare(res->msgs[i]->dn, msg->dn) == 0) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+static errno_t initgr_result_add_group(struct ldb_result *res,
+                                       struct ldb_message *msg)
+{
+    struct ldb_message **msgs;
+
+    if (initgr_result_has_group(res, msg)) {
+        return EOK;
+    }
+
+    msgs = talloc_realloc(res, res->msgs, struct ldb_message *,
+                          res->count + 2);
+    if (msgs == NULL) {
+        return ENOMEM;
+    }
+
+    res->msgs = msgs;
+    res->msgs[res->count] = talloc_steal(msgs, msg);
+    res->count++;
+    res->msgs[res->count] = NULL;
+
+    return EOK;
+}
+
+errno_t sss_initgroups_add_foreign_groups(struct resp_ctx *rctx,
+                                          struct sss_domain_info *domain,
+                                          struct ldb_result *res)
+{
+    static const char *attrs[] = SYSDB_INITGR_ATTRS;
+    struct sss_domain_info *dom;
+    struct ldb_message **groups;
+    struct ldb_message_element *memberof;
+    struct ldb_message **parents;
+    TALLOC_CTX *tmp_ctx;
+    struct ldb_dn *dn;
+    const char *sid;
+    char *clean_sid;
+    char *filter;
+    size_t count;
+    size_t pcount;
+    size_t i;
+    size_t j;
+    errno_t ret;
+
+    if (res == NULL || res->count == 0) {
+        return EOK;
+    }
+
+    /* The first message is the user */
+    sid = ldb_msg_find_attr_as_string(res->msgs[0], SYSDB_SID_STR, NULL);
+    if (sid == NULL) {
+        return EOK;
+    }
+
+    tmp_ctx = talloc_new(NULL);
+    if (tmp_ctx == NULL) {
+        return ENOMEM;
+    }
+
+    ret = sss_filter_sanitize(tmp_ctx, sid, &clean_sid);
+    if (ret != EOK) {
+        goto done;
+    }
+
+    filter = talloc_asprintf(tmp_ctx, "(%s=%s)", SYSDB_EXTERNAL_MEMBER,
+                             clean_sid);
+    if (filter == NULL) {
+        ret = ENOMEM;
+        goto done;
+    }
+
+    dom = NULL;
+    while ((dom = sss_foreign_groups_next_domain(rctx, domain, dom)) != NULL) {
+        ret = sysdb_search_groups(tmp_ctx, dom, filter, attrs,
+                                  &count, &groups);
+        if (ret == ENOENT) {
+            continue;
+        } else if (ret != EOK) {
+            DEBUG(SSSDBG_MINOR_FAILURE, "Unable to search groups of [%s] "
+                  "[%d]: %s\n", dom->name, ret, sss_strerror(ret));
+            continue;
+        }
+
+        for (i = 0; i < count; i++) {
+            DEBUG(SSSDBG_TRACE_FUNC, "User [%s] is a foreign member of [%s]\n",
+                  sid, ldb_dn_get_linearized(groups[i]->dn));
+
+            /* The groups this one is a member of, cached by its domain */
+            memberof = ldb_msg_find_element(groups[i], SYSDB_MEMBEROF);
+            for (j = 0; memberof != NULL && j < memberof->num_values; j++) {
+                dn = ldb_dn_new(tmp_ctx, sysdb_ctx_get_ldb(dom->sysdb),
+                                (const char *) memberof->values[j].data);
+                if (dn == NULL) {
+                    ret = ENOMEM;
+                    goto done;
+                }
+
+                ret = sysdb_search_entry(tmp_ctx, dom->sysdb, dn,
+                                         LDB_SCOPE_BASE, NULL, attrs,
+                                         &pcount, &parents);
+                if (ret != EOK || pcount != 1) {
+                    continue;
+                }
+
+                ret = initgr_result_add_group(res, parents[0]);
+                if (ret != EOK) {
+                    goto done;
+                }
+            }
+
+            ret = initgr_result_add_group(res, groups[i]);
+            if (ret != EOK) {
+                goto done;
+            }
+        }
+    }
+
+    ret = EOK;
+done:
+    talloc_free(tmp_ctx);
+    return ret;
+}

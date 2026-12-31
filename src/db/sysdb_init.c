@@ -474,6 +474,13 @@ static errno_t sysdb_domain_cache_upgrade(TALLOC_CTX *mem_ctx,
             goto done;
         }
     }
+
+    if (strcmp(version, SYSDB_VERSION_0_26) == 0) {
+        ret = sysdb_upgrade_26(sysdb, &version);
+        if (ret != EOK) {
+            goto done;
+        }
+    }
     ret = EOK;
 done:
     sysdb->ldb = save_ldb;

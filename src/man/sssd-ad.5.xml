@@ -1459,6 +1459,55 @@ ad_gpo_map_deny = +my_pam_service
 
     <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="include/ldap_id_mapping.xml" />
 
+    <refsect1 id='foreign-groups'>
+        <title>GROUPS OF OTHER AD DOMAINS</title>
+        <para>
+            Active Directory allows a user of one domain to be a member of the
+            groups of another domain. The group does not store the user, it
+            stores a Foreign Security Principal (FSP), an object in the
+            CN=ForeignSecurityPrincipals container of the domain of the group
+            that is named after the SID of the user.
+        </para>
+        <para>
+            SSSD follows such memberships between the domains of a single
+            forest. If the domains are configured as separate domains in
+            sssd.conf, for instance because they are in different forests
+            and only linked by a trust, they know nothing of each other. When
+            more than one domain with <quote>id_provider = ad</quote> is
+            configured, SSSD also looks up the groups the user is a foreign
+            member of in the other AD domains. They are shown, together with
+            the groups they are nested in, as groups of the user by the
+            initgroups requests, which includes the output of
+            <citerefentry>
+                <refentrytitle>id</refentrytitle>
+                <manvolnum>1</manvolnum>
+            </citerefentry> and the
+            <quote>groups</quote> property of the InfoPipe. They are not
+            listed as members by <command>getent group</command>.
+        </para>
+        <para>
+            Whenever the groups of a user are refreshed, each of the other AD
+            domains is asked for the groups that have the Foreign Security
+            Principal with the SID of the user as a member. The SID is
+            stored in the externalMember attribute of those groups in the
+            cache of their domain, and removed from the groups that no longer
+            have it. Their members are not looked up. The result is
+            cached, so the lookup is repeated only when the initgroups data
+            of the user expire.
+        </para>
+        <para>
+            This is only done if more than one domain is configured. It
+            expects that the domains trust each other, that is that
+            the machine can authenticate to the other domain and read its
+            groups with the credentials configured for it, and that the
+            other domain lists the users of the first one as Foreign Security
+            Principals. If it does not, for instance if the other domain
+            is offline or does not trust the user, the lookup fails or finds
+            nothing and the user is shown with the groups of its own domain
+            only. This is not reported as an error.
+        </para>
+    </refsect1>
+
     <refsect1 id='example'>
         <title>EXAMPLE</title>
         <para>

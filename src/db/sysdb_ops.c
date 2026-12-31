@@ -3062,6 +3062,41 @@ static errno_t sysdb_store_group_attrs(struct sss_domain_info *domain,
     return EOK;
 }
 
+static int
+sysdb_mod_group_external_member(struct sss_domain_info *domain,
+                                const char *sid,
+                                struct ldb_dn *group_dn,
+                                int mod_op)
+{
+    struct ldb_message *msg;
+    int ret;
+
+    msg = ldb_msg_new(NULL);
+    if (msg == NULL) {
+        return ENOMEM;
+    }
+
+    msg->dn = group_dn;
+    ret = ldb_msg_add_empty(msg, SYSDB_EXTERNAL_MEMBER, mod_op, NULL);
+    if (ret == LDB_SUCCESS) {
+        ret = ldb_msg_add_string(msg, SYSDB_EXTERNAL_MEMBER, sid);
+    }
+    if (ret != LDB_SUCCESS) {
+        talloc_free(msg);
+        return ENOMEM;
+    }
+
+    ret = ldb_modify(domain->sysdb->ldb, msg);
+    if (ret != LDB_SUCCESS) {
+        DEBUG(SSSDBG_MINOR_FAILURE,
+              "ldb_modify failed: [%s](%d)[%s]\n",
+              ldb_strerror(ret), ret, ldb_errstring(domain->sysdb->ldb));
+    }
+
+    talloc_free(msg);
+    return sysdb_error_to_errno(ret);
+}
+
 /* =Add-User-to-Group(Native/Legacy)====================================== */
 static int
 sysdb_group_membership_mod(struct sss_domain_info *domain,
@@ -3080,6 +3115,26 @@ sysdb_group_membership_mod(struct sss_domain_info *domain,
     TALLOC_CTX *tmp_ctx = talloc_new(NULL);
     if (!tmp_ctx) {
         return ENOMEM;
+    }
+
+    if (type == SYSDB_MEMBER_EXTERNAL) {
+        /* The member is a SID, it is only a value of the group. */
+        group_dom = is_dn ? domain : find_domain_by_object_name(domain, group);
+        if (group_dom == NULL) {
+            ret = EINVAL;
+            goto done;
+        }
+
+        group_dn = is_dn ? ldb_dn_new(tmp_ctx, domain->sysdb->ldb, group)
+                         : sysdb_group_dn(tmp_ctx, group_dom, group);
+        if (group_dn == NULL) {
+            ret = ENOMEM;
+            goto done;
+        }
+
+        ret = sysdb_mod_group_external_member(domain, member, group_dn,
+                                              modify_op);
+        goto done;
     }
 
     ret = sss_parse_internal_fqname(tmp_ctx, member,
@@ -4966,6 +5021,9 @@ errno_t sysdb_remove_attrs(struct sss_domain_info *domain,
     case SYSDB_MEMBER_IP_NETWORK:
         msg->dn = sysdb_ipnetwork_dn(msg, domain, name);
         break;
+    case SYSDB_MEMBER_EXTERNAL:
+        ret = EINVAL;
+        goto done;
     }
     if (!msg->dn) {
         ret = ENOMEM;

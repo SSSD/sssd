@@ -672,6 +672,10 @@ struct tevent_req *groups_get_send(TALLOC_CTX *memctx,
     char *sid;
     const char *member_filter[2];
     char *oc_list;
+    char *fsp_dn;
+    const char *fsp_base;
+    uint8_t *bin_sid;
+    size_t bin_sid_len;
 
     req = tevent_req_create(memctx, &state, struct groups_get_state);
     if (!req) return NULL;
@@ -681,7 +685,7 @@ struct tevent_req *groups_get_send(TALLOC_CTX *memctx,
     state->sdom = sdom;
     state->conn = conn;
     state->noexist_delete = noexist_delete;
-    state->no_members = no_members;
+    state->no_members = no_members || filter_type == BE_FILTER_EXT_MEMBER;
 
     state->op = sdap_id_op_create(state, state->conn->conn_cache);
     if (!state->op) {
@@ -799,6 +803,45 @@ struct tevent_req *groups_get_send(TALLOC_CTX *memctx,
             goto done;
         }
         break;
+    case BE_FILTER_EXT_MEMBER:
+        /* Groups that contain the Foreign Security Principal of the given
+         * SID. Which objects the groups are returned for is not known, so
+         * nothing can be said about groups that are not found. */
+        state->noexist_delete = false;
+        attr_name = ctx->opts->group_map[SDAP_AT_GROUP_MEMBER].name;
+
+        fsp_base = sdom->naming_context != NULL ? sdom->naming_context
+                                                : sdom->basedn;
+        if (fsp_base == NULL || ctx->opts->idmap_ctx == NULL) {
+            DEBUG(SSSDBG_OP_FAILURE, "No search base or ID mapping\n");
+            ret = EINVAL;
+            goto done;
+        }
+
+        /* The SID becomes part of a DN, make sure it is nothing else. */
+        err = sss_idmap_sid_to_bin_sid(ctx->opts->idmap_ctx->map,
+                                       filter_value, &bin_sid, &bin_sid_len);
+        if (err != IDMAP_SUCCESS) {
+            DEBUG(SSSDBG_OP_FAILURE, "Invalid SID [%s]: %s\n", filter_value,
+                  idmap_error_string(err));
+            ret = EINVAL;
+            goto done;
+        }
+        sss_idmap_free_bin_sid(ctx->opts->idmap_ctx->map, bin_sid);
+
+        fsp_dn = talloc_asprintf(state,
+                                 "CN=%s,CN=ForeignSecurityPrincipals,%s",
+                                 filter_value, fsp_base);
+        if (fsp_dn == NULL) {
+            ret = ENOMEM;
+            goto done;
+        }
+
+        ret = sss_filter_sanitize(state, fsp_dn, &clean_value);
+        if (ret != EOK) {
+            goto done;
+        }
+        break;
     default:
         ret = EINVAL;
         goto done;
@@ -911,7 +954,10 @@ static void groups_get_search(struct tevent_req *req)
     struct tevent_req *subreq;
     enum sdap_entry_lookup_type lookup_type;
 
-    if (state->filter_type == BE_FILTER_WILDCARD) {
+    if (state->filter_type == BE_FILTER_WILDCARD
+            || state->filter_type == BE_FILTER_EXT_MEMBER) {
+        /* Many groups can be found, they are saved without looking up
+         * their members. */
         lookup_type = SDAP_LOOKUP_WILDCARD;
     } else {
         lookup_type = SDAP_LOOKUP_SINGLE;
@@ -925,7 +971,9 @@ static void groups_get_search(struct tevent_req *req)
                                   dp_opt_get_int(state->ctx->opts->basic,
                                                  SDAP_SEARCH_TIMEOUT),
                                   lookup_type,
-                                  state->no_members);
+                                  state->no_members,
+                                  state->filter_type == BE_FILTER_EXT_MEMBER ?
+                                        state->filter_value : NULL);
     if (!subreq) {
         tevent_req_error(req, ENOMEM);
         return;
@@ -962,6 +1010,7 @@ static void groups_get_done(struct tevent_req *subreq)
     }
 
     if (ret == ENOENT
+            && state->filter_type != BE_FILTER_EXT_MEMBER
             && sss_domain_is_mpg(state->domain) == true
             && !state->conn->no_mpg_user_fallback) {
         /* The requested filter did not find a group. Before giving up, we must
