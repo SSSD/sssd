@@ -6,8 +6,9 @@ is set to ``krb5``. They use ``KnownTopology.LDAP_KRB5`` (client + LDAP + KDC,
 host keytab provisioned by the topology controller).
 
 Misc krb cases ported from sssd-qe krb_misc, the credential cache location
-cases from sssd-qe krb_credential_cache and the SASL GSSAPI bind cases are
-included in this module.
+cases from sssd-qe krb_credential_cache, the SASL GSSAPI bind cases and
+the ticket validation cases from sssd-qe krb_provider are included in
+this module.
 
 :requirement: SSSD - Kerberos
 """
@@ -899,3 +900,312 @@ def test_ldap_krb5__ldap_krb5_ticket_lifetime_is_used_for_the_gssapi_bind_tgt(
     assert tgt in lifetimes, f"No TGT for {tgt} in {ccache}:\n{result.stdout}"
     granted = lifetimes[tgt]
     assert granted == lifetime, f"TGT in {ccache} is valid for {granted} seconds, expected {lifetime}!"
+
+
+KRB5_CHILD_LOG = "/var/log/sssd/krb5_child.log"
+OTHER_REALM = "OTHER.TEST"
+
+
+def _prepare_keytab_state(client: Client, kdc: KDC, keytab: str, keytab_state: str) -> str | None:
+    """
+    Put ``keytab`` into the requested state and return the principal expected
+    to be tried by ``validate_tgt`` (or ``None`` when the keytab file is absent).
+    """
+    host_princ = f"host/{client.host.hostname}@{kdc.realm}"
+
+    if keytab_state == "valid":
+        return host_princ
+
+    if keytab_state == "missing":
+        client.fs.rm(keytab)
+        return None
+
+    if keytab_state == "deleted_principal":
+        princ = "host/deleted.keytab.test"
+        client.fs.backup(keytab)
+        kdc.host.create_keytab(princ, client.host, keytab)
+        kdc.principal(princ).delete()
+        client.host.conn.run(f"chmod 600 {keytab} && chown root:root {keytab} && restorecon -F {keytab}")
+        return f"{princ}@{kdc.realm}"
+
+    if keytab_state == "stale_kvno":
+        princ = "host/stale.keytab.test"
+        client.fs.backup(keytab)
+        kdc.host.create_keytab(princ, client.host, keytab)
+        kdc.kadmin(f"cpw -randkey {princ}")
+        client.host.conn.run(f"chmod 600 {keytab} && chown root:root {keytab} && restorecon -F {keytab}")
+        return f"{princ}@{kdc.realm}"
+
+    if keytab_state == "wrong_key":
+        tmp_kt = "/tmp/sssd-test-wrong-key.keytab"
+        client.fs.backup(keytab)
+        client.fs.backup(tmp_kt)
+        client.auth.kerberos().ktutil_create_mixed_keytab(
+            wrong_principal=host_princ,
+            valid_keytab=None,
+            output_keytab=tmp_kt,
+            install_as=keytab,
+        )
+        return host_princ
+
+    raise ValueError(f"Unsupported keytab_state: {keytab_state}")
+
+
+@pytest.mark.importance("critical")
+@pytest.mark.authentication
+@pytest.mark.ticket(bz=548423)
+@pytest.mark.parametrize(
+    "keytab_state, authenticates",
+    [
+        ("valid", True),
+        ("missing", False),
+        ("deleted_principal", False),
+        ("stale_kvno", False),
+        ("wrong_key", False),
+    ],
+)
+@pytest.mark.topology(KnownTopology.LDAP_KRB5)
+def test_ldap_krb5__krb5_validate_true_requires_a_usable_keytab(
+    client: Client, provider: GenericProvider, kdc: KDC, keytab_state: str, authenticates: bool
+):
+    """
+    :title: Authentication requires a usable keytab when krb5_validate is true
+
+    :setup:
+        1. Create user "user1" and its Kerberos principal
+        2. Configure SSSD with krb5_validate = true and the host keytab in the given state
+        3. Start SSSD
+    :steps:
+        1. Resolve user1
+        2. Log in as user1 over SSH
+        3. Inspect krb5_child.log for the TGT verification outcome
+    :expectedresults:
+        1. User is resolvable
+        2. Login succeeds only when the keytab can decrypt the service ticket
+        3. krb5_child.log records verification success, keytab read failure, or
+           verification failure against the expected principal
+    :customerscenario: True
+    """
+    provider.user("user1").add()
+    kdc.principal("user1").add()
+
+    keytab = client.sssd.domain["ldap_krb5_keytab"]
+    expected_princ = _prepare_keytab_state(client, kdc, keytab, keytab_state)
+
+    client.sssd.common.krb5_auth(kdc)
+    client.sssd.domain["krb5_validate"] = "true"
+    client.sssd.domain["krb5_keytab"] = keytab
+    client.sssd.clear(db=False, memcache=False, logs=True)
+    client.sssd.start()
+
+    assert client.tools.id("user1"), "User user1 is not resolvable!"
+
+    result = client.auth.ssh.password("user1", "Secret123")
+    log = client.fs.read(KRB5_CHILD_LOG)
+
+    if authenticates:
+        assert result, f"Authentication failed with krb5_validate = true and {keytab_state} keytab!"
+        assert f"TGT verified using key for [{expected_princ}]" in log
+    else:
+        assert not result, f"Authentication succeeded with krb5_validate = true and {keytab_state} keytab!"
+        assert "TGT verified using key for" not in log
+        if expected_princ is None:
+            assert "is not readable" in log, f"Expected keytab read failure in log: {log[-300:]}!"
+        else:
+            assert f"TGT failed verification using key for [{expected_princ}]" in log
+
+
+@pytest.mark.importance("high")
+@pytest.mark.authentication
+@pytest.mark.parametrize(
+    "validate, keytab_state",
+    [
+        ("false", "missing"),
+        ("false", "stale_kvno"),
+        ("false", "wrong_key"),
+        (None, "missing"),
+    ],
+)
+@pytest.mark.topology(KnownTopology.LDAP_KRB5)
+def test_ldap_krb5__krb5_validate_false_ignores_unusable_keytab(
+    client: Client, provider: GenericProvider, kdc: KDC, validate: str | None, keytab_state: str
+):
+    """
+    :title: Authentication succeeds without TGT validation when krb5_validate is false or unset
+
+    :setup:
+        1. Create user "user1" and its Kerberos principal
+        2. Put the configured keytab into a missing, stale-KVNO, or wrong-key state
+        3. Configure SSSD with krb5_validate = false (or omitted for the krb5 default)
+        4. Start SSSD
+    :steps:
+        1. Resolve user1
+        2. Log in as user1 over SSH
+        3. Read krb5_child.log
+    :expectedresults:
+        1. User is resolvable
+        2. Login succeeds despite the unusable keytab
+        3. krb5_child.log shows no TGT validation attempt
+    :customerscenario: True
+    """
+    provider.user("user1").add()
+    kdc.principal("user1").add()
+
+    keytab = client.sssd.domain["ldap_krb5_keytab"]
+    _prepare_keytab_state(client, kdc, keytab, keytab_state)
+
+    client.sssd.common.krb5_auth(kdc)
+    if validate is not None:
+        client.sssd.domain["krb5_validate"] = validate
+    client.sssd.domain["krb5_keytab"] = keytab
+    client.sssd.clear(db=False, memcache=False, logs=True)
+    client.sssd.start()
+
+    assert client.tools.id("user1"), "User user1 is not resolvable!"
+    assert client.auth.ssh.password(
+        "user1", "Secret123"
+    ), f"Authentication failed with krb5_validate={validate!r} and {keytab_state} keytab!"
+
+    log = client.fs.read(KRB5_CHILD_LOG)
+    assert "TGT verified using key for" not in log
+    assert "TGT failed verification using key for" not in log
+
+
+@pytest.mark.importance("high")
+@pytest.mark.authentication
+@pytest.mark.topology(KnownTopology.LDAP_KRB5)
+def test_ldap_krb5__realm_match_is_preferred_over_an_earlier_wrong_realm_entry(
+    client: Client, provider: GenericProvider, kdc: KDC
+):
+    """
+    :title: Validation stops at the first keytab entry matching the realm of the credential
+
+    :setup:
+        1. Create user "user1" and its Kerberos principal
+        2. Build a keytab ordered as:
+           [leading wrong-realm entry, valid host entries, trailing bogus same-realm entry, trailing wrong-realm entry]
+        3. Configure SSSD with krb5_validate = true
+        4. Start SSSD
+    :steps:
+        1. Resolve user1
+        2. Log in as user1 over SSH
+        3. Read the krb5_child log
+    :expectedresults:
+        1. User is resolvable
+        2. Login succeeds
+        3. Log confirms the first matching-realm host principal verified the TGT
+           and neither trailing entry was used
+    :customerscenario: False
+    """
+    provider.user("user1").add()
+    kdc.principal("user1").add()
+
+    keytab = client.sssd.domain["ldap_krb5_keytab"]
+    stage1_kt = "/tmp/sssd-test-realm-match-stage1.keytab"
+    trailing_out_kt = "/tmp/sssd-test-realm-match-trailing-out.keytab"
+    trailing_kt = "/tmp/sssd-test-realm-match-trailing.keytab"
+    merged_kt = "/tmp/sssd-test-realm-match-merged.keytab"
+
+    for path in (keytab, stage1_kt, trailing_out_kt, trailing_kt, merged_kt):
+        client.fs.backup(path)
+
+    leading_wrong = f"nfs/{client.host.hostname}@LEADING.{OTHER_REALM}"
+    trailing_same_realm_bogus = f"bogus/{client.host.hostname}@{kdc.realm}"
+    trailing_wrong = f"cifs/{client.host.hostname}@TRAILING.{OTHER_REALM}"
+    valid_host_princ = f"host/{client.host.hostname}@{kdc.realm}"
+
+    # Stage 1: [leading wrong-realm entry, valid host entries]
+    client.auth.kerberos().ktutil_create_mixed_keytab(
+        wrong_principal=leading_wrong,
+        valid_keytab=keytab,
+        output_keytab=stage1_kt,
+        install_as=keytab,
+    )
+    # Stage 2: [trailing bogus same-realm entry, trailing wrong-realm entry]
+    client.auth.kerberos().ktutil_create_mixed_keytab(
+        wrong_principal=[trailing_same_realm_bogus, trailing_wrong],
+        valid_keytab=None,
+        output_keytab=trailing_out_kt,
+        install_as=trailing_kt,
+    )
+    # Merge Stage 1 + Stage 2 so the trailing entries sit after the valid host entries
+    client.host.conn.run(
+        f"printf '%s\\n' 'rkt {keytab}' 'rkt {trailing_kt}' 'wkt {merged_kt}' 'q' | ktutil && "
+        f"install -m 600 -o root -g root {merged_kt} {keytab} && "
+        f"restorecon -F {keytab}"
+    )
+
+    client.sssd.common.krb5_auth(kdc)
+    client.sssd.domain["krb5_validate"] = "true"
+    client.sssd.domain["krb5_keytab"] = keytab
+    client.sssd.clear(db=False, memcache=False, logs=True)
+    client.sssd.start()
+
+    assert client.tools.id("user1"), "User user1 is not resolvable!"
+    assert client.auth.ssh.password("user1", "Secret123"), "Authentication failed for user1!"
+
+    log = client.fs.read(KRB5_CHILD_LOG)
+    assert "Found keytab entry with the realm of the credential" in log, "Realm matching entry was not selected!"
+    assert "Using the last entry" not in log
+    assert f"TGT verified using key for [{valid_host_princ}]" in log
+    assert trailing_same_realm_bogus not in log
+    assert trailing_wrong not in log
+
+
+@pytest.mark.importance("high")
+@pytest.mark.authentication
+@pytest.mark.topology(KnownTopology.LDAP_KRB5)
+def test_ldap_krb5__last_entry_is_used_when_no_realm_matches(client: Client, provider: GenericProvider, kdc: KDC):
+    """
+    :title: Validation falls back to the last keytab entry when no realm matches
+
+    :setup:
+        1. Create user "user1" and its Kerberos principal
+        2. Build a keytab with two wrong realm entries
+        3. Configure SSSD with krb5_validate = true
+        4. Start SSSD
+    :steps:
+        1. Resolve user1
+        2. Try to log in as user1 over SSH
+        3. Read the krb5_child log
+    :expectedresults:
+        1. User is resolvable
+        2. Login fails
+        3. Log reports that the last entry was selected and TGT verification failed against it
+    :customerscenario: False
+    """
+    provider.user("user1").add()
+    kdc.principal("user1").add()
+
+    keytab = client.sssd.domain["ldap_krb5_keytab"]
+    output_kt = "/tmp/sssd-test-last-entry.keytab"
+    first_wrong = f"nfs/{client.host.hostname}@FIRST.{OTHER_REALM}"
+    last_wrong = f"host/{client.host.hostname}@LAST.{OTHER_REALM}"
+
+    client.fs.backup(keytab)
+    client.fs.backup(output_kt)
+
+    client.auth.kerberos().ktutil_create_mixed_keytab(
+        wrong_principal=[first_wrong, last_wrong],
+        valid_keytab=None,
+        output_keytab=output_kt,
+        install_as=keytab,
+    )
+
+    client.sssd.common.krb5_auth(kdc)
+    client.sssd.domain["krb5_validate"] = "true"
+    client.sssd.domain["krb5_keytab"] = keytab
+    client.sssd.clear(db=False, memcache=False, logs=True)
+    client.sssd.start()
+
+    assert client.tools.id("user1"), "User user1 is not resolvable!"
+
+    assert not client.auth.ssh.password(
+        "user1", "Secret123"
+    ), "Authentication succeeded for user1 with an unusable keytab!"
+
+    log = client.fs.read(KRB5_CHILD_LOG)
+    assert "Found keytab entry with the realm of the credential" not in log
+    assert "Using the last entry" in log, "SSSD did not fall back to the last keytab entry!"
+    assert f"TGT failed verification using key for [{last_wrong}]" in log
+    assert first_wrong not in log
