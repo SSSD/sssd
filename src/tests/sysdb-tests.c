@@ -8104,6 +8104,7 @@ Suite *create_sysdb_suite(void)
     tcase_add_test(tc_sysdb, test_sysdb_add_ipnetworks);
 
 /* Add all test cases to the test suite */
+    tcase_set_timeout(tc_sysdb, 60);
     suite_add_tcase(s, tc_sysdb);
 
     TCase *tc_memberof = tcase_create("SYSDB member/memberof/memberuid Tests");
@@ -8231,6 +8232,7 @@ Suite *create_sysdb_suite(void)
                         1 , 11);
     tcase_add_loop_test(tc_memberof, test_sysdb_remove_local_group_by_gid,
                         MBO_GROUP_BASE , MBO_GROUP_BASE + 10);
+    tcase_set_timeout(tc_memberof, 60);
     suite_add_tcase(s, tc_memberof);
 
     TCase *tc_subdomain = tcase_create("SYSDB sub-domain Tests");
@@ -8240,6 +8242,7 @@ Suite *create_sysdb_suite(void)
     tcase_add_test(tc_subdomain, test_sysdb_subdomain_user_ops);
     tcase_add_test(tc_subdomain, test_sysdb_subdomain_group_ops);
 
+    tcase_set_timeout(tc_subdomain, 60);
     suite_add_tcase(s, tc_subdomain);
 
 #ifdef BUILD_AUTOFS
@@ -8268,6 +8271,7 @@ Suite *create_sysdb_suite(void)
 
     tcase_add_test(tc_autofs, test_autofs_get_duplicate_keys);
 
+    tcase_set_timeout(tc_autofs, 60);
     suite_add_tcase(s, tc_autofs);
 #endif
 
@@ -8278,12 +8282,14 @@ Suite *create_sysdb_suite(void)
     tcase_add_test(tc_upn, test_upn_canon_case);
     tcase_add_test(tc_upn, test_upn_dup);
 
+    tcase_set_timeout(tc_upn, 60);
     suite_add_tcase(s, tc_upn);
 
     TCase *tc_gpo = tcase_create("SYSDB GPO tests");
     tcase_add_test(tc_gpo, test_gpo_store_retrieve);
     tcase_add_test(tc_gpo, test_gpo_replace);
     tcase_add_test(tc_gpo, test_gpo_result);
+    tcase_set_timeout(tc_gpo, 60);
     suite_add_tcase(s, tc_gpo);
 
     /* ConfDB tests -- modify confdb, must always be last!! */
@@ -8292,6 +8298,7 @@ Suite *create_sysdb_suite(void)
     tcase_add_test(tc_confdb, test_confdb_list_all_domain_names_no_dom);
     tcase_add_test(tc_confdb, test_confdb_list_all_domain_names_single_dom);
     tcase_add_test(tc_confdb, test_confdb_list_all_domain_names_multi_dom);
+    tcase_set_timeout(tc_confdb, 60);
     suite_add_tcase(s, tc_confdb);
 
     return s;

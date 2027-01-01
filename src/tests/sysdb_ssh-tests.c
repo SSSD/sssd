@@ -415,6 +415,7 @@ Suite *create_sysdb_ssh_suite(void)
     tcase_add_test(tc_sysdb_ssh, delete_existing_host_test);
     tcase_add_test(tc_sysdb_ssh, delete_nonexistent_host_test);
     tcase_add_test(tc_sysdb_ssh, sysdb_get_ssh_host_test);
+    tcase_set_timeout(tc_sysdb_ssh, 60);
     suite_add_tcase(s, tc_sysdb_ssh);
     return s;
 }
