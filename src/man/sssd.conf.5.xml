@@ -4321,21 +4321,42 @@ local_auth_policy = only
                     <term>auto_private_groups (string)</term>
                     <listitem>
                         <para>
+                            Controls how SSSD determines a user's primary
+                            group and whether a private group is generated
+                            automatically.
+                        </para>
+                        <para>
+                            A private group is a group associated with an
+                            individual user. It typically has the same name
+                            as the user and uses the user's UID as its GID.
+                        </para>
+                        <para>
+                            The UID and primary GID used by this option are determined
+                            by the configured identity provider and ID-mapping
+                            configuration. Depending on the configuration, these
+                            values can be retrieved from POSIX attributes in the
+                            identity provider or derived through automatic ID-mapping.
+                        </para>
+                        <para>
                             This option takes any of three available values:
                             <variablelist>
                                 <varlistentry>
                                     <term>true</term>
                                     <listitem>
                                         <para>
-                                            Create user's private group unconditionally from user's UID number.
-                                            The GID number is ignored in this case.
+                                            Create the user's private group unconditionally,
+                                            i.e. even if the primary GID of the user entry
+                                            refers to an existing group object. The private
+                                            group's GID number is set to the user's UID
+                                            number; the user's primary GID is ignored.
                                         </para>
                                         <para>
                                             NOTE: Because the GID number and the user private group
                                             are inferred from the UID number, it is not supported
-                                            to have multiple entries with the same UID or GID number
-                                            with this option. In other words, enabling this option
-                                            enforces uniqueness across the ID space.
+                                            to have multiple entries sharing the same UID or GID
+                                            number when this option is enabled. In other words,
+                                            enabling this option enforces uniqueness across
+                                            the ID space (UID and GID numbers).
                                         </para>
                                     </listitem>
                                 </varlistentry>
@@ -4343,8 +4364,10 @@ local_auth_policy = only
                                     <term>false</term>
                                     <listitem>
                                         <para>
-                                            Always use the user's primary GID number. The GID number must refer
-                                            to a group object in the LDAP database.
+                                            Always use the user's primary GID number, as obtained
+                                            from the identity provider or derived through ID-mapping.
+                                            The GID number must resolve to an existing group in the
+                                            configured domain.
                                         </para>
                                     </listitem>
                                 </varlistentry>
@@ -4357,7 +4380,8 @@ local_auth_policy = only
                                             and GID numbers have the same
                                             value and at the same time the
                                             GID number does not correspond
-                                            to a real group object in LDAP.
+                                            to an existing group in the
+                                            configured domain.
                                             If the values are the same, but
                                             the primary GID in the user entry
                                             is also used by a group object,
@@ -4365,40 +4389,45 @@ local_auth_policy = only
                                             to that group object.
                                         </para>
                                         <para>
-                                            If the UID and GID of a user
-                                            are different, then the GID
-                                            must correspond to a group
-                                            entry, otherwise the GID is
-                                            simply not resolvable.
+                                            If the UID and GID of a user are different, SSSD does
+                                            not generate a private group. The primary GID must
+                                            correspond to an existing group entry; otherwise,
+                                            the primary group cannot be resolved.
                                         </para>
                                         <para>
                                             This feature is useful for
                                             environments that wish to stop
-                                            maintaining a separate group
-                                            objects for the user private
-                                            groups, but also wish to retain
-                                            the existing user private groups.
+                                            maintaining separate group
+                                            objects for user private groups,
+                                            while retaining the existing
+                                            user private groups.
                                         </para>
                                     </listitem>
                                 </varlistentry>
                             </variablelist>
                         </para>
                         <para>
-                            For the LDAP based id providers (LDAP, IPA and
+                            For the LDAP-based id providers (LDAP, IPA and
                             AD) the default for the configured domain is
                             typically False because the sources have the
                             concept of a primary group.
                             <phrase condition="with_idp_provider">The IdP id
-                            provider is using True because IdPs typically do
+                            provider uses True because IdPs typically do
                             not have primary groups.</phrase>
                         </para>
                         <para>
                             For subdomains, the default value is False for
-                            subdomains that use assigned POSIX IDs and True
-                            for subdomains that use automatic ID-mapping.
+                            those that use assigned POSIX IDs and True for
+                            those that use automatic ID-mapping.
                         </para>
                         <para>
-                            The value of auto_private_groups can either be set per subdomains
+                            Automatic ID-mapping is the process by which SSSD derives
+                            POSIX UID and GID numbers from Active Directory security
+                            identifiers (SIDs), instead of retrieving explicitly
+                            assigned POSIX ID attributes from Active Directory.
+                        </para>
+                        <para>
+                            The value of auto_private_groups can either be set per subdomain
                             in a subsection, for example:
 <programlisting>
 [domain/forest.domain/sub.domain]
