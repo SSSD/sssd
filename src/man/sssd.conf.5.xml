@@ -4417,9 +4417,15 @@ auto_private_groups = false
             </variablelist>
         </para>
 
-        <para>
-            Options valid for proxy domains.
-
+        <refsect2 id='proxy-domain-options'>
+            <title>Proxy domain options</title>
+            <para>
+                The following options are valid for proxy domains, that is,
+                domains configured with
+                <quote>id_provider = proxy</quote> (see the
+                <quote>[domain/shadowutils]</quote> example in the option
+                description above for a sample configuration).
+            </para>
             <variablelist>
                 <varlistentry>
                     <term>proxy_pam_target (string)</term>
@@ -4498,7 +4504,7 @@ auto_private_groups = false
                 </varlistentry>
 
             </variablelist>
-        </para>
+        </refsect2>
 
         <refsect2 id='app_domains'>
             <title>Application domains</title>
