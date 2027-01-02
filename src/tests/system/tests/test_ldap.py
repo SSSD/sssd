@@ -9,6 +9,7 @@ from __future__ import annotations
 import time
 
 import pytest
+from sssd_test_framework.markers import require_sssd_version
 from sssd_test_framework.roles.client import Client
 from sssd_test_framework.roles.ldap import LDAP
 from sssd_test_framework.topology import KnownTopology
@@ -393,6 +394,10 @@ def test_ldap__lookup_and_authenticate_as_user_with_different_object_search_base
 
 @pytest.mark.ticket(jira="RHEL-55993")
 @pytest.mark.importance("critical")
+@pytest.mark.require(
+    require_sssd_version("2.10.0-1", distro_shortnames=("rhel",)),
+    "Needs sssd >= 2.10.0-1 on RHEL for grace-login remaining error (RHEL-55993)",
+)
 @pytest.mark.parametrize(
     "modify_mode, expected, err_msg",
     [("exop", 1, "Expected authentication failure"), ("exop_force", 3, "Expected password change request")],

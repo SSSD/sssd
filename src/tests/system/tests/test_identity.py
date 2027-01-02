@@ -9,6 +9,7 @@ These tests cover all the searches, queries, and lookups performed by SSSD.
 from __future__ import annotations
 
 import pytest
+from sssd_test_framework.markers import require_sssd_version
 from sssd_test_framework.roles.client import Client
 from sssd_test_framework.roles.generic import GenericADProvider, GenericProvider
 from sssd_test_framework.roles.ipa import IPA
@@ -730,6 +731,10 @@ def test_identity__lookup_when_backend_restarts(client: Client, ldap: LDAP):
 @pytest.mark.importance("high")
 @pytest.mark.ticket(jira="RHEL-128594", gh=8194)
 @pytest.mark.topology(KnownTopology.LDAP)
+@pytest.mark.require(
+    require_sssd_version("2.12.0-1", distro_shortnames=("rhel",)),
+    "Needs sssd >= 2.12.0-1 on RHEL for filtered stale-cache GID lookup fix " "(RHEL-128594 / gh-8194)",
+)
 def test_identity__filter_groups_by_name_and_lookup_by_gid(client: Client, ldap: LDAP):
     """
     :title: Filtered groups cannot be looked up by GID and do not cause hangs

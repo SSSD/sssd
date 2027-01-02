@@ -10,6 +10,7 @@ import time
 import uuid
 
 import pytest
+from sssd_test_framework.markers import require_sssd_version
 from sssd_test_framework.roles.client import Client
 from sssd_test_framework.roles.generic import GenericADProvider
 from sssd_test_framework.roles.ipa import IPA
@@ -19,6 +20,10 @@ from sssd_test_framework.topology import KnownTopologyGroup
 @pytest.mark.importance("low")
 @pytest.mark.ticket(jira="RHEL-3925", gh=6942)
 @pytest.mark.topology(KnownTopologyGroup.IPATrust)
+@pytest.mark.require(
+    require_sssd_version("2.9.3-1", distro_shortnames=("rhel",)),
+    "Needs sssd >= 2.9.3-1 on RHEL for missing-SID offline fix (RHEL-3925 / gh-6942)",
+)
 def test_ipa_trusts__lookup_group_without_sid(ipa: IPA, trusted: GenericADProvider):
     """
     :title: Subdomain stays online if IPA group is missing SID
@@ -70,6 +75,10 @@ def test_ipa_trusts__lookup_group_without_sid(ipa: IPA, trusted: GenericADProvid
 @pytest.mark.parametrize("use_token_groups", ["true", "false"])
 @pytest.mark.importance("low")
 @pytest.mark.ticket(jira="RHEL-77184")
+@pytest.mark.require(
+    require_sssd_version("2.11.1-1", distro_shortnames=("rhel",)),
+    "Needs sssd >= 2.11.1-1 on RHEL for external group cache expiry fix (RHEL-77184)",
+)
 def test_ipa_trusts__add_and_remove_external_group_membership(
     ipa: IPA, trusted: GenericADProvider, use_token_groups: str
 ):
@@ -184,6 +193,10 @@ def test_ipa_trusts__aduser_membership_after_HBAC(ipa: IPA, trusted: GenericADPr
 @pytest.mark.importance("low")
 @pytest.mark.ticket(jira="RHEL-94545", gh=8048)
 @pytest.mark.topology(KnownTopologyGroup.IPATrust)
+@pytest.mark.require(
+    require_sssd_version("2.12.0-1", distro_shortnames=("rhel",)),
+    "Needs sssd >= 2.12.0-1 on RHEL for auto private group override fix " "(RHEL-94545 / gh-8048)",
+)
 def test_ipa_trusts__lookup_private_group_with_username_override(ipa: IPA, trusted: GenericADProvider):
     """
     :title: Auto private group for IPA trusted user is resolved when 'login' override exists

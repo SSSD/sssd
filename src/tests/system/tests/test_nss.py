@@ -7,6 +7,7 @@ SSSD NSS tests
 from __future__ import annotations
 
 import pytest
+from sssd_test_framework.markers import require_sssd_version
 from sssd_test_framework.roles.ad import AD
 from sssd_test_framework.roles.client import Client
 from sssd_test_framework.roles.generic import GenericProvider
@@ -183,6 +184,10 @@ def test_nss__filter_groups(client: Client, provider: GenericProvider, config: s
 @pytest.mark.importance("high")
 @pytest.mark.parametrize("section", ["nss", "domain"])
 @pytest.mark.topology(KnownTopology.LDAP)
+@pytest.mark.require(
+    require_sssd_version("2.13.2", distro_shortnames=("rhel",)),
+    "Needs sssd >= 2.13.2 on RHEL for filter_uids support",
+)
 def test_nss__filter_uids(client: Client, provider: LDAP, section: str):
     """
     :title: Test filtering of users by UID with 'filter_uids'
@@ -244,6 +249,10 @@ def test_nss__filter_uids(client: Client, provider: LDAP, section: str):
 @pytest.mark.importance("high")
 @pytest.mark.parametrize("section", ["nss", "domain"])
 @pytest.mark.topology(KnownTopology.LDAP)
+@pytest.mark.require(
+    require_sssd_version("2.13.2", distro_shortnames=("rhel",)),
+    "Needs sssd >= 2.13.2 on RHEL for filter_gids support",
+)
 def test_nss__filter_gids(client: Client, provider: LDAP, section: str):
     """
     :title: Test filtering of groups by GID with 'filter_gids'
@@ -304,6 +313,10 @@ def test_nss__filter_gids(client: Client, provider: LDAP, section: str):
 
 @pytest.mark.importance("high")
 @pytest.mark.topology(KnownTopology.LDAP)
+@pytest.mark.require(
+    require_sssd_version("2.13.2", distro_shortnames=("rhel",)),
+    "Needs sssd >= 2.13.2 on RHEL for filter_uids support",
+)
 def test_nss__filter_uids_does_not_query_the_provider(client: Client, provider: LDAP):
     """
     :title: A lookup for a filtered UID is answered without querying the provider
@@ -347,6 +360,10 @@ def test_nss__filter_uids_does_not_query_the_provider(client: Client, provider: 
 
 @pytest.mark.importance("high")
 @pytest.mark.topology(KnownTopology.LDAP)
+@pytest.mark.require(
+    require_sssd_version("2.13.2", distro_shortnames=("rhel",)),
+    "Needs sssd >= 2.13.2 on RHEL for filter_uids/filter_gids support",
+)
 def test_nss__filter_uids_and_gids_do_not_filter_by_name(client: Client, provider: LDAP):
     """
     :title: Filtering an ID does not filter the matching name
