@@ -14,8 +14,8 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: sssd-devel@lists.fedorahosted.org\n"
 "POT-Creation-Date: 2026-12-21 12:41+0000\n"
-"PO-Revision-Date: 2026-11-05 13:56+0000\n"
-"Last-Translator: Andrei Stepanov <adem4ik@gmail.com>\n"
+"PO-Revision-Date: 2026-12-25 11:02+0000\n"
+"Last-Translator: Elena Mishina <lepata@basealt.ru>\n"
 "Language-Team: Russian <https://translate.fedoraproject.org/projects/sssd/"
 "sssd-master/ru/>\n"
 "Language: ru\n"
@@ -24,7 +24,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
-"X-Generator: Weblate 2026.11.1\n"
+"X-Generator: Weblate 2026.12.2\n"
 
 #: src/config/SSSDConfig/sssdoptions.py:16
 #: src/config/SSSDConfig/sssdoptions.py:17
@@ -296,9 +296,9 @@ msgid ""
 "if they are requested beyond a percentage of the entry_cache_timeout value "
 "for the domain."
 msgstr ""
-"Можно настроить кэш записей на автоматическое обновление записей в "
-"фоновомрежиме, если запрос о них поступает позже срока, определённого в "
-"процентах от значенияentry_cache_timeout для домена."
+"Можно настроить кэш записей на автоматическое обновление в фоновом режиме, "
+"если запрос записи поступает после истечения заданной доли времени, "
+"определяемой значением параметра entry_cache_timeout для домена."
 
 #: src/config/SSSDConfig/sssdoptions.py:86
 msgid "How long to allow cached logins between online logins (days)"
@@ -1481,6 +1481,8 @@ msgstr "Отключить получение диапазонов Active Direct
 #: src/config/SSSDConfig/sssdoptions.py:402
 msgid "Maximum number of range retrieval steps (0 = unlimited)"
 msgstr ""
+"Максимальное количество шагов получения диапазонов значений (0 — без "
+"ограничений)"
 
 #: src/config/SSSDConfig/sssdoptions.py:403
 msgid "Use the ppolicy extension"
@@ -2388,14 +2390,12 @@ msgid "Current Password: "
 msgstr "Текущий пароль: "
 
 #: src/sss_client/pam_sss.c:3186
-#, fuzzy
 msgid "Please insert smart card labeled\n"
-msgstr "Пожалуйста, вставьте (повторно/другую) смарт-карту"
+msgstr "Пожалуйста, вставьте смарт-карту с меткой\n"
 
 #: src/sss_client/pam_sss.c:3187
-#, fuzzy
 msgid "Please insert smart card"
-msgstr "Пожалуйста, вставьте (повторно/другую) смарт-карту"
+msgstr "Пожалуйста, вставьте смарт-карту"
 
 #: src/sss_client/pam_sss.c:3485
 msgid "Password expired. Change your password now."

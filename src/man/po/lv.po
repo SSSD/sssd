@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: sssd-docs 2.3.0\n"
 "Report-Msgid-Bugs-To: sssd-devel@redhat.com\n"
 "POT-Creation-Date: 2026-12-21 17:22+0000\n"
-"PO-Revision-Date: 2026-12-15 09:50+0000\n"
+"PO-Revision-Date: 2026-12-23 10:46+0000\n"
 "Last-Translator: Rihards Prieditis <rprieditis@gmail.com>\n"
 "Language-Team: Latvian <https://translate.fedoraproject.org/projects/sssd/"
 "sssd-manpage-master/lv/>\n"
@@ -210,14 +210,6 @@ msgstr "RAŽOTĀJA NODROŠINĀTĀ KONFIGURĀCIJA"
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd.conf.5.xml:111
-#, fuzzy
-#| msgid ""
-#| "The vendor provided configuration file is installed in "
-#| "<filename>&sssd_vendor_dir;/sssd.conf</filename>, but this file must not "
-#| "be directly edited. It can be completely masked by creating the system "
-#| "specific configuration file <filename>&sssd_conf_dir;/sssd.conf</"
-#| "filename>, or partly overriden by creating config snippets in "
-#| "<filename>&sssd_conf_dir;/conf.d</filename> directory."
 msgid ""
 "The vendor provided configuration file is installed in "
 "<filename>&sssd_vendor_dir;/sssd.conf</filename>, but this file must not be "
@@ -226,12 +218,12 @@ msgid ""
 "overridden by creating config snippets in <filename>&sssd_conf_dir;/conf.d</"
 "filename> directory."
 msgstr ""
-"Ražotāja nodrošinātā konfigurācijas datne tiek instalēta kā "
-"<filename>&sssd_vendor_dir;/sssd.conf</filename>, bet šo datni nedrīkst "
-"rediģēt tieši. To var pilnībā aizsegt, izveidojot sistēmai specifisku "
-"konfigurācijas datni <filename>&sssd_conf_dir;/sssd.conf</filename>, vai "
-"daļēji aizstāt, izveidojot konfigurācijas fragmentus direktorijā "
-"<filename>&sssd_conf_dir;/conf.d</filename>."
+"Ražotāja nodrošinātā konfigurācijas datne tiek instalēta kā <filename>"
+"&sssd_vendor_dir;/sssd.conf</filename>, bet šo datni nedrīkst rediģēt tieši. "
+"To var pilnībā aizsegt, izveidojot sistēmai specifisku konfigurācijas datni "
+"<filename>&sssd_conf_dir;/sssd.conf</filename>, vai daļēji aizstāt, "
+"izveidojot konfigurācijas fragmentus direktorijā <filename>&sssd_conf_dir;/"
+"conf.d</filename>."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><title>
 #: sssd.conf.5.xml:120
@@ -730,7 +722,7 @@ msgstr ""
 "bez domēna nosaukuma komponentes. Galvenais lietojuma gadījums ir vides, "
 "kurās primārais domēns paredzēts resursdatoru politiku pārvaldībai, bet visi "
 "lietotāji atrodas uzticamā domēnā.  Šī opcija ļauj šiem lietotājiem "
-"pieteikties tikai ar savu lietotājvārdu, nenorādot arī domēna nosaukumu."
+"pierakstīties tikai ar savu lietotājvārdu, nenorādot arī domēna nosaukumu."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:448
@@ -742,7 +734,7 @@ msgid ""
 "set to False."
 msgstr ""
 "Lūdzu, ņemiet vērā: ja šī opcija ir iestatīta, visiem primārā domēna "
-"lietotājiem pieteikšanās jāizmanto savs pilnībā kvalificētais nosaukums, "
+"lietotājiem pierakstīšanās jāizmanto savs pilnībā kvalificētais nosaukums, "
 "piem., user@domain.name. Šīs opcijas iestatīšana maina "
 "use_fully_qualified_names noklusējumu uz True. Šo opciju nav atļauts "
 "izmantot kopā ar use_fully_qualified_names, kas iestatīts uz False."
@@ -1040,20 +1032,6 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:649
-#, fuzzy
-#| msgid ""
-#| "Please, note that when this option is set the output format of all "
-#| "commands is always fully-qualified even when using short names for "
-#| "input.  In case the administrator wants the output not fully-qualified, "
-#| "the full_name_format option can be used as shown below: "
-#| "<quote>full_name_format=%1$s</quote> However, keep in mind that during "
-#| "login, login applications often canonicalize the username by calling "
-#| "<citerefentry> <refentrytitle>getpwnam</refentrytitle> <manvolnum>3</"
-#| "manvolnum> </citerefentry> which, if a shortname is returned for a "
-#| "qualified input (while trying to reach a user which exists in multiple "
-#| "domains) might re-route the login attempt into the domain which uses "
-#| "shortnames, making this workaround totally not recommended in cases where "
-#| "usernames may overlap between domains."
 msgid ""
 "Please note that when this option is set the output format of all commands "
 "is always fully-qualified even when using short names for input.  In case "
@@ -1071,12 +1049,12 @@ msgstr ""
 "vienmēr ir pilnībā kvalificēts, pat ja ievadē izmantoti īsie nosaukumi.  Ja "
 "administrators vēlas, lai izvade nebūtu pilnībā kvalificēta, var izmantot "
 "opciju full_name_format, kā parādīts tālāk: <quote>full_name_format=%1$s</"
-"quote> Tomēr paturiet prātā, ka pieteikšanās laikā pieteikšanās lietotnes "
-"bieži kanonizē lietotājvārdu, izsaucot <citerefentry> "
+"quote> Tomēr paturiet prātā, ka pierakstīšanās laikā pierakstīšanās "
+"lietotnes bieži kanonizē lietotājvārdu, izsaucot <citerefentry> "
 "<refentrytitle>getpwnam</refentrytitle> <manvolnum>3</manvolnum> </"
 "citerefentry>, kas, ja kvalificētai ievadei tiek atgriezts īsais nosaukums "
 "(mēģinot sasniegt lietotāju, kas eksistē vairākos domēnos), var pāradresēt "
-"pieteikšanās mēģinājumu uz domēnu, kurā izmanto īsos nosaukumus, tāpēc šis "
+"pierakstīšanās mēģinājumu uz domēnu, kurā izmanto īsos nosaukumus, tāpēc šis "
 "apiešanas risinājums nav ieteicams gadījumos, kad lietotājvārdi domēnos var "
 "pārklāties."
 
@@ -1130,6 +1108,10 @@ msgid ""
 "etc. Setting the option in a service section overrides the global value for "
 "that service."
 msgstr ""
+"To var iestatīt arī globāli sadaļā <quote>[sssd]</quote> vai konkrētam "
+"pakalpojumam vai atbildētājam — <quote>[nss]</quote>, <quote>[kcm]</quote> "
+"utt. Pakalpojuma sadaļā iestatīta opcija šim pakalpojumam aizstāj globālo "
+"vērtību."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:711
@@ -1137,6 +1119,8 @@ msgid ""
 "Take a note that <quote>sssd_kcm</quote> reads only its own <quote>[kcm]</"
 "quote> section and always ignores the global setting."
 msgstr ""
+"Ņemiet vērā, ka <quote>sssd_kcm</quote> nolasa tikai savu sadaļu <quote>"
+"[kcm]</quote> un globālo iestatījumu vienmēr ignorē."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:716
@@ -1630,28 +1614,15 @@ msgstr "override_shell (virkne)"
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1038
-#, fuzzy
-#| msgid ""
-#| "Override the login shell for all users. This option supersedes any other "
-#| "shell options if it takes effect and can be set either in the [nss] "
-#| "section or per-domain."
 msgid ""
 "Override the login shell for all users. This option can be set either in the "
 "[nss] section or per-domain."
 msgstr ""
-"Aizstāt pieteikšanās čaulu visiem lietotājiem. Ja šī opcija stājas spēkā, tā "
-"aizstāj visas citas čaulas opcijas, un to var iestatīt vai nu sadaļā [nss], "
-"vai katram domēnam atsevišķi."
+"Aizstāt pierakstīšanās čaulu visiem lietotājiem. Šo opciju var iestatīt vai "
+"nu sadaļā [nss], vai katram domēnam atsevišķi."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1042
-#, fuzzy
-#| msgid ""
-#| "Please note, the home directory from a specific override for the user, "
-#| "either locally (see <citerefentry><refentrytitle>sss_override</"
-#| "refentrytitle> <manvolnum>8</manvolnum></citerefentry>) or centrally "
-#| "managed IPA id-overrides, has a higher precedence and will be used "
-#| "instead of the value given by override_homedir."
 msgid ""
 "Please note, the login shell from a specific override for the user, either "
 "locally (see <citerefentry><refentrytitle>sss_override</refentrytitle> "
@@ -1659,12 +1630,11 @@ msgid ""
 "overrides, has a higher precedence and will be used instead of the value "
 "given by override_shell."
 msgstr ""
-"Lūdzu, ņemiet vērā, ka mājas direktorijai no konkrēta lietotāja "
-"pārdefinējuma — vai nu lokāla (skatiet "
-"<citerefentry><refentrytitle>sss_override</refentrytitle> <manvolnum>8</"
-"manvolnum></citerefentry>), vai centralizēti pārvaldītiem IPA id-overrides — "
-"ir augstāka prioritāte, un tā tiks izmantota override_homedir norādītās "
-"vērtības vietā."
+"Lūdzu, ņemiet vērā, ka pierakstīšanās čaulai no konkrēta lietotāja "
+"pārdefinējuma — vai nu lokāla (skatiet <citerefentry><refentrytitle>"
+"sss_override</refentrytitle> <manvolnum>8</manvolnum></citerefentry>), vai "
+"centralizēti pārvaldītiem IPA id-overrides — ir augstāka prioritāte, un tā "
+"tiks izmantota override_shell norādītās vērtības vietā."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1050
@@ -1714,11 +1684,6 @@ msgstr "Lai atļautu jebkuru čaulu, var izmantot aizstājējzīmi (*)."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1079
-#, fuzzy
-#| msgid ""
-#| "The (*) is useful if you want to use shell_fallback in case that user's "
-#| "shell is not in <quote>/etc/shells</quote> and maintaining list of all "
-#| "allowed shells in allowed_shells would be to much overhead."
 msgid ""
 "The (*) is useful if you want to use shell_fallback in case that user's "
 "shell is not in <quote>/etc/shells</quote> and maintaining list of all "
@@ -1964,10 +1929,6 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1292
-#, fuzzy
-#| msgid ""
-#| "To make configuration more easy the NSS responder will check the InfoPipe "
-#| "option if it is not set for the NSS responder."
 msgid ""
 "To make configuration easier the NSS responder will check the InfoPipe "
 "option if it is not set for the NSS responder."
@@ -2055,7 +2016,7 @@ msgid ""
 "logins (in days since the last successful online login)."
 msgstr ""
 "Ja autentifikācijas nodrošinātājs ir bezsaistē, cik ilgi atļaut kešotās "
-"pieteikšanās (dienās kopš pēdējās veiksmīgās tiešsaistes pieteikšanās)."
+"pierakstīšanās (dienās kopš pēdējās veiksmīgās tiešsaistes pierakstīšanās)."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1352 sssd.conf.5.xml:1365
@@ -2073,8 +2034,8 @@ msgid ""
 "If the authentication provider is offline, how many failed login attempts "
 "are allowed."
 msgstr ""
-"Ja autentifikācijas nodrošinātājs ir bezsaistē, cik neveiksmīgu pieteikšanās "
-"mēģinājumu ir atļauts."
+"Ja autentifikācijas nodrošinātājs ir bezsaistē, cik neveiksmīgu "
+"pierakstīšanās mēģinājumu ir atļauts."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><term>
 #: sssd.conf.5.xml:1371
@@ -2088,7 +2049,7 @@ msgid ""
 "has been reached before a new login attempt is possible."
 msgstr ""
 "Laiks minūtēs, kam jāpaiet pēc offline_failed_login_attempts sasniegšanas, "
-"pirms iespējams jauns pieteikšanās mēģinājums."
+"pirms iespējams jauns pierakstīšanās mēģinājums."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1379
@@ -2113,10 +2074,6 @@ msgstr "pam_verbosity (vesels skaitlis)"
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1394
-#, fuzzy
-#| msgid ""
-#| "Controls what kind of messages are shown to the user during "
-#| "authentication. The higher the number to more messages are displayed."
 msgid ""
 "Controls what kind of messages are shown to the user during authentication. "
 "The higher the number, the more messages are displayed."
@@ -2388,10 +2345,6 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1579
-#, fuzzy
-#| msgid ""
-#| "none (Untrusted users are not allowed to access any domains PAM in "
-#| "responder.)"
 msgid ""
 "none (Untrusted users are not allowed to access any domains in PAM "
 "responder.)"
@@ -2876,7 +2829,7 @@ msgid ""
 "the user is currently not logged in"
 msgstr ""
 "Veikt tiešsaistes uzmeklēšanu tikai tad, ja lietotājam nav aktīvas sesijas, "
-"t. i., ja lietotājs pašlaik nav pieteicies"
+"t. i., ja lietotājs pašlaik nav pierakstījies"
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para><itemizedlist><listitem><para>
 #: sssd.conf.5.xml:1928 sssd-ldap.5.xml:189
@@ -2901,7 +2854,7 @@ msgid ""
 "type=\"variablelist\" id=\"0\"/>"
 msgstr ""
 "PAM atbildētājs var piespiest tiešsaistes uzmeklēšanu, lai iegūtu "
-"pieteikties mēģinošā lietotāja pašreizējo grupu dalību. Šī opcija nosaka, "
+"pierakstīties mēģinošā lietotāja pašreizējo grupu dalību. Šī opcija nosaka, "
 "kad tas jādara, un atļautas šādas vērtības: <placeholder "
 "type=\"variablelist\" id=\"0\"/>"
 
@@ -3751,9 +3704,10 @@ msgid ""
 msgstr ""
 "Sesiju ierakstīšana darbojas kopā ar <citerefentry> <refentrytitle>tlog-rec-"
 "session</refentrytitle> <manvolnum>8</manvolnum> </citerefentry>, kas ir "
-"pakotnes tlog daļa, lai žurnalētu, ko lietotāji redz un raksta, piesakoties "
-"teksta terminālī.  Skatiet arī <citerefentry> <refentrytitle>sssd-session-"
-"recording</refentrytitle> <manvolnum>5</manvolnum> </citerefentry>."
+"pakotnes tlog daļa, lai žurnalētu, ko lietotāji redz un raksta, "
+"pierakstoties teksta terminālī.  Skatiet arī <citerefentry> <refentrytitle>"
+"sssd-session-recording</refentrytitle> <manvolnum>5</manvolnum> </"
+"citerefentry>."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><para>
 #: sssd.conf.5.xml:2526
@@ -4058,12 +4012,6 @@ msgstr "enumerate (Būla vērtība)"
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:2740
-#, fuzzy
-#| msgid ""
-#| "Determines if a domain can be enumerated, that is, whether the domain can "
-#| "list all the users and group it contains. Note that it is not required to "
-#| "enable enumeration in order for secondary groups to be displayed. This "
-#| "parameter can have one of the following values:"
 msgid ""
 "Determines if a domain can be enumerated, that is, whether the domain can "
 "list all the users and groups it contains. Note that it is not required to "
@@ -4496,7 +4444,7 @@ msgid ""
 msgstr ""
 "Fona atsvaidzināšana apstrādās kešatmiņā esošos lietotājus, grupas un tīkla "
 "grupas. Lietotājiem, kuri agrāk ir veikuši darbību initgroups (lietotāja "
-"grupu dalības iegūšana, parasti izpilda pieteikšanās laikā), tiek "
+"grupu dalības iegūšana, parasti izpilda pierakstīšanās laikā), tiek "
 "atjaunināts gan lietotāja ieraksts, gan grupu dalība."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
@@ -4610,7 +4558,7 @@ msgid ""
 "offline_credentials_expiration."
 msgstr ""
 "Dienu skaits, cik ilgi ieraksti tiek paturēti kešatmiņā pēc pēdējās "
-"veiksmīgās pieteikšanās, pirms tiek noņemti kešatmiņas tīrīšanas laikā. 0 "
+"veiksmīgās pierakstīšanās, pirms tiek noņemti kešatmiņas tīrīšanas laikā. 0 "
 "nozīmē paturēt mūžīgi.  Šī parametra vērtībai jābūt lielākai vai vienādai ar "
 "offline_credentials_expiration."
 
@@ -4729,7 +4677,7 @@ msgid ""
 "as the user's login name reported to NSS."
 msgstr ""
 "Izmantot pilno nosaukumu un domēnu (kā tos formatē domēna full_name_format) "
-"kā lietotāja pieteikšanās vārdu, par ko ziņo NSS."
+"kā lietotāja pierakstīšanās vārdu, par ko ziņo NSS."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:3223
@@ -4757,34 +4705,27 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:3238
-#, fuzzy
-#| msgid ""
-#| "Default: FALSE (TRUE for trusted domain/sub-domains or if "
-#| "default_domain_suffix is used)"
 msgid ""
 "Default: FALSE (TRUE for trusted domain/sub-domains or if "
 "default_domain_suffix is used<phrase condition=\"with_idp_provider\"> or if "
 "id_provider = idp</phrase>)"
 msgstr ""
-"Noklusējums: FALSE (TRUE uzticamajam domēnam/apakšdomēniem vai, ja tiek "
-"izmantots default_domain_suffix)"
+"Noklusējums: FALSE (TRUE uzticamam domēnam/apakšdomēniem vai ja tiek "
+"izmantots default_domain_suffix<phrase condition=\"with_idp_provider\"> vai "
+"ja id_provider = idp</phrase>)"
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:3244
-#, fuzzy
-#| msgid ""
-#| "For a detailed syntax reference, refer to the <quote>FILE FORMAT</quote> "
-#| "section of the <citerefentry> <refentrytitle>sssd.conf</refentrytitle> "
-#| "<manvolnum>5</manvolnum> </citerefentry> manual page."
 msgid ""
 "For details about fully qualified names with the IdP provider, see the "
 "<quote>FULLY QUALIFIED NAMES</quote> section of <citerefentry> "
 "<refentrytitle>sssd-idp</refentrytitle> <manvolnum>5</manvolnum> </"
 "citerefentry>."
 msgstr ""
-"Detalizētu sintakses aprakstu skatiet rokasgrāmatas lapas <citerefentry> "
-"<refentrytitle>sssd.conf</refentrytitle> <manvolnum>5</manvolnum> </"
-"citerefentry> sadaļā <quote>DATNES FORMĀTS</quote>."
+"Sīkāku informāciju par pilnībā kvalificētiem nosaukumiem ar IdP "
+"nodrošinātāju skatiet <citerefentry> <refentrytitle>sssd-idp</refentrytitle> "
+"<manvolnum>5</manvolnum> </citerefentry> sadaļā <quote>PILNĪBĀ KVALIFICĒTI "
+"NOSAUKUMI</quote>."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><term>
 #: sssd.conf.5.xml:3255
@@ -6046,16 +5987,6 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:4254
-#, fuzzy
-#| msgid ""
-#| "There are three possible values for this option: match, only, enable. "
-#| "<quote>match</quote> is used to match offline and online states for "
-#| "Kerberos methods. <quote>only</quote> ignores the online methods and only "
-#| "offer the local ones. enable allows explicitly defining the methods for "
-#| "local authentication. As an example, <quote>enable:passkey</quote>, only "
-#| "enables passkey for local authentication. Multiple enable values should "
-#| "be comma-separated, such as <quote>enable:passkey, enable:smartcard</"
-#| "quote>"
 msgid ""
 "There are three possible values for this option: match, only, enable. "
 "<quote>match</quote> is used to match offline and online states for Kerberos "
@@ -6438,20 +6369,6 @@ msgstr "Lietotņu domēni"
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><para>
 #: sssd.conf.5.xml:4506
-#, fuzzy
-#| msgid ""
-#| "SSSD, with its D-Bus interface (see <citerefentry> <refentrytitle>sssd-"
-#| "ifp</refentrytitle> <manvolnum>5</manvolnum> </citerefentry>) is "
-#| "appealing to applications as a gateway to an LDAP directory where users "
-#| "and groups are stored. However, contrary to the traditional SSSD "
-#| "deployment where all users and groups either have POSIX attributes or "
-#| "those attributes can be inferred from the Windows SIDs, in many cases the "
-#| "users and groups in the application support scenario have no POSIX "
-#| "attributes.  Instead of setting a <quote>[domain/<replaceable>NAME</"
-#| "replaceable>]</quote> section, the administrator can set up an "
-#| "<quote>[application/<replaceable>NAME</replaceable>]</quote> section that "
-#| "internally represents a domain with type <quote>application</quote> "
-#| "optionally inherits settings from a tradition SSSD domain."
 msgid ""
 "SSSD, with its D-Bus interface (see <citerefentry> <refentrytitle>sssd-ifp</"
 "refentrytitle> <manvolnum>5</manvolnum> </citerefentry>) is appealing to "
@@ -6473,10 +6390,10 @@ msgstr ""
 "grupām ir POSIX atribūti vai tos var atvasināt no Windows SID, lietotņu "
 "atbalsta scenārijā lietotājiem un grupām bieži nav POSIX atribūtu.  Tā "
 "vietā, lai iestatītu sadaļu <quote>[domain/<replaceable>NAME</replaceable>]</"
-"quote>, administrators var iestatīt sadaļu <quote>[application/"
-"<replaceable>NAME</replaceable>]</quote>, kas iekšēji attēlo domēnu ar tipu "
-"<quote>application</quote> un pēc izvēles manto iestatījumus no tradicionāla "
-"SSSD domēna."
+"quote>, administrators var iestatīt sadaļu <quote>[application/<replaceable>"
+"NAME</replaceable>]</quote>, kas iekšēji attēlo domēnu ar tipu <quote>"
+"application</quote> un pēc izvēles manto iestatījumus no tradicionāla SSSD "
+"domēna."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><para>
 #: sssd.conf.5.xml:4526
@@ -6810,8 +6727,8 @@ msgstr ""
 "Ja eksistē īpaša datne (<filename>/var/lib/sss/pubconf/"
 "pam_preauth_available</filename>), SSSD PAM modulis pam_sss lūgs SSSD "
 "noskaidrot, kuras autentifikācijas metodes ir pieejamas lietotājam, kas "
-"mēģina pieteikties.  Pamatojoties uz rezultātiem, pam_sss vaicās lietotājam "
-"atbilstošos akreditācijas datus."
+"mēģina pierakstīties.  Pamatojoties uz rezultātiem, pam_sss vaicās "
+"lietotājam atbilstošos akreditācijas datus."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd.conf.5.xml:4720
@@ -6903,7 +6820,7 @@ msgid ""
 msgstr ""
 "lai konfigurētu divfaktoru autentifikācijas uzvedni; atļautās opcijas: "
 "<placeholder type=\"variablelist\" id=\"0\"/> Ja otrais faktors nav obligāts "
-"un jābūt iespējai pieteikties vai nu tikai ar paroli, vai ar abiem "
+"un jābūt iespējai pierakstīties vai nu tikai ar paroli, vai ar abiem "
 "faktoriem, jāizmanto divu soļu uzvedne."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
@@ -7093,19 +7010,14 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd.conf.5.xml:4908
-#, fuzzy
-#| msgid ""
-#| "It is possible to add a subsection for specific PAM services, e.g. "
-#| "<quote>[prompting/password/sshd]</quote> to individual change the "
-#| "prompting for this service."
 msgid ""
 "It is possible to add a subsection for specific PAM services, e.g. "
 "<quote>[prompting/password/sshd]</quote> to individually change the "
 "prompting for this service."
 msgstr ""
-"Konkrētiem PAM pakalpojumiem var pievienot apakšsadaļu, piem., "
-"<quote>[prompting/password/sshd]</quote>, lai šim pakalpojumam atsevišķi "
-"mainītu uzvedni."
+"Konkrētiem PAM pakalpojumiem var pievienot apakšsadaļu, piem., <quote>"
+"[prompting/password/sshd]</quote>, lai šim pakalpojumam atsevišķi mainītu "
+"uzvedni."
 
 #. type: Content of: <reference><refentry><refsect1><title>
 #: sssd.conf.5.xml:4915 pam_sss_gss.8.xml:157 idmap_sss.8.xml:43
@@ -7188,14 +7100,6 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd.conf.5.xml:4947
-#, fuzzy
-#| msgid ""
-#| "2. The following example shows configuration of IPA AD trust where the AD "
-#| "forest consists of two domains in a parent-child structure.  Suppose IPA "
-#| "domain (ipa.com) has trust with AD domain(ad.com).  ad.com has child "
-#| "domain (child.ad.com). To enable shortnames in the child domain the "
-#| "following configuration should be used.  <placeholder "
-#| "type=\"programlisting\" id=\"0\"/>"
 msgid ""
 "2. The following example shows configuration of IPA AD trust where the AD "
 "forest consists of two domains in a parent-child structure.  Suppose IPA "
@@ -7208,8 +7112,8 @@ msgstr ""
 "mežs sastāv no diviem domēniem vecāka-bērna struktūrā.  Pieņemsim, ka IPA "
 "domēnam (ipa.com) ir uzticēšanās attiecības ar AD domēnu (ad.com).  ad.com "
 "ir bērndomēns (child.ad.com). Lai bērndomēnā iespējotu īsos nosaukumus, "
-"jāizmanto šāda konfigurācija.  <placeholder type=\"programlisting\" id=\"0\"/"
-">"
+"jāizmanto šāda konfigurācija.  <placeholder type=\"programlisting\" "
+"id=\"0\"/>"
 
 #. type: Content of: <reference><refentry><refsect1><para><programlisting>
 #: sssd.conf.5.xml:4964
@@ -7602,7 +7506,7 @@ msgid ""
 "not possible."
 msgstr ""
 "exop_force — mēģināt paroles maiņas paplašināto darbību (RFC 3062), pat ja "
-"nav palikušas atvieglojuma pieteikšanās reizes.  Atkarībā no LDAP servera "
+"nav palikušas atvieglojuma pierakstīšanās reizes.  Atkarībā no LDAP servera "
 "tipa un konfigurācijas paroles maiņa var neizdoties, jo autentificēta "
 "piesaiste nav iespējama."
 
@@ -7729,8 +7633,8 @@ msgid ""
 "space."
 msgstr ""
 "Nosaka, cik bieži pārbaudīt kešatmiņā neaktīvus ierakstus (piemēram, grupas "
-"bez dalībniekiem un lietotājus, kuri nekad nav pieteikušies) un noņemt tos, "
-"lai ietaupītu vietu."
+"bez dalībniekiem un lietotājus, kuri nekad nav pierakstījušies) un noņemt "
+"tos, lai ietaupītu vietu."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap.5.xml:392
@@ -8103,16 +8007,6 @@ msgstr "Atspējot Active Directory diapazona izgūšanu."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap.5.xml:739
-#, fuzzy
-#| msgid ""
-#| "Active Directory limits the number of members that can be retrieved in a "
-#| "single lookup using the MaxValRange policy, which defaults to 1500 "
-#| "members. If a group contains more than 1500 members, the reply includes "
-#| "an AD-specific range extension. When enabled, this option prevents SSSD "
-#| "from parsing the range extension. As a result large groups will appear as "
-#| "they have no members.  This option does not enable SSSD to read "
-#| "subsequent ranges. To retrieve all members of a group, you must increase "
-#| "the MaxValRange setting in Active Directory."
 msgid ""
 "Active Directory limits the number of members that can be retrieved in a "
 "single lookup using the MaxValRange policy, which defaults to 1500 members. "
@@ -8126,9 +8020,7 @@ msgstr ""
 "vairāk nekā 1500 dalībnieku, atbilde ietver AD specifisku diapazona "
 "paplašinājumu. Ja šī opcija ir iespējota, SSSD neparsē diapazona "
 "paplašinājumu. Tā rezultātā lielas grupas izskatīsies tā, it kā tām nebūtu "
-"dalībnieku.  Šī opcija neļauj SSSD nolasīt nākamos diapazonus. Lai izgūtu "
-"visus grupas dalībniekus, Active Directory jāpalielina iestatījums "
-"MaxValRange."
+"dalībnieku."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap.5.xml:749
@@ -8137,13 +8029,14 @@ msgid ""
 "to complete information.  The maximum number of queries is controlled by the "
 "<emphasis>ldap_range_retrieval_max_steps</emphasis> parameter."
 msgstr ""
+"Pēc noklusējuma SSSD veic papildu vaicājumus, lai iegūtu nākamos diapazonus "
+"un papildinātu informāciju.  Maksimālo vaicājumu skaitu nosaka parametrs "
+"<emphasis>ldap_range_retrieval_max_steps</emphasis>."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><term>
 #: sssd-ldap.5.xml:762
-#, fuzzy
-#| msgid "idmap_range_max (integer)"
 msgid "ldap_range_retrieval_max_steps (integer)"
-msgstr "idmap_range_max (vesels skaitlis)"
+msgstr "ldap_range_retrieval_max_steps (vesels skaitlis)"
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap.5.xml:765
@@ -8151,6 +8044,9 @@ msgid ""
 "Maximum number of range retrieval steps SSSD will perform when fetching "
 "multi-valued attributes that exceed the Active Directory MaxValRange limit."
 msgstr ""
+"Maksimālais diapazonu izgūšanas soļu skaits, ko SSSD veiks, ielādējot "
+"vairāku vērtību atribūtus, kuri pārsniedz Active Directory ierobežojumu "
+"MaxValRange."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap.5.xml:770
@@ -8160,6 +8056,10 @@ msgid ""
 "suggesting to increase this value. Setting this option to 0 disables the "
 "limit."
 msgstr ""
+"Katrā solī tiek izgūta viena papildu vērtību partija.  Ja ierobežojums ir "
+"sasniegts, pirms izgūtas visas vērtības, SSSD žurnālā ieraksta kritiskas "
+"kļūdas ziņojumu ar ieteikumu palielināt šo vērtību. Iestatot šo opciju uz 0, "
+"ierobežojums tiek atspējots."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><term>
 #: sssd-ldap.5.xml:783
@@ -8190,6 +8090,17 @@ msgid ""
 "<refentrytitle>sssd-ad</refentrytitle> <manvolnum>5</manvolnum> </"
 "citerefentry>), both options are set to 0 automatically."
 msgstr ""
+"Lūdzu, ņemiet vērā, ka Active Directory neatļauj vienā savienojumā vairākus "
+"šifrēšanas slāņus, t. i., SASL parakstīšanu vai šifrēšanu (sign vai seal), "
+"ko parasti pieprasa SASL/GSSAPI vai SASL/GSS-SPNEGO, nevar izmantot, ja "
+"savienojums ir aizsargāts ar TLS vai SSL. Ja tiek izmantots StartTLS "
+"(skatiet <emphasis>ldap_id_use_start_tls</emphasis>), gan <emphasis>"
+"ldap_sasl_minssf</emphasis>, gan <emphasis>ldap_sasl_maxssf</emphasis> "
+"jāiestata uz 0, lai atļautu autentifikāciju pret Active Directory. Ja ar AD "
+"nodrošinātāju tiek izmantots LDAPS (skatiet opciju <emphasis>ad_use_ldaps</"
+"emphasis> <citerefentry> <refentrytitle>sssd-ad</refentrytitle> <manvolnum>"
+"5</manvolnum> </citerefentry>), abas opcijas tiek automātiski iestatītas uz "
+"0."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap.5.xml:813 sssd-ldap.5.xml:850
@@ -8471,13 +8382,21 @@ msgid ""
 "emphasis> have to be set to 0 because the connection is already protected by "
 "TLS."
 msgstr ""
+"Lūdzu, ņemiet vērā, ka Active Directory neatļauj vienā savienojumā vairākus "
+"šifrēšanas slāņus. SASL/GSSAPI vai SASL/GSS-SPNEGO, ko autentifikācijai pēc "
+"noklusējuma izmanto AD nodrošinātājs vai, ja attiecīgi iestatīts <emphasis>"
+"ldap_sasl_mech</emphasis>, LDAP nodrošinātājs, parasti pieprasa SASL "
+"parakstīšanu vai šifrēšanu (sign vai seal). Tāpēc, izmantojot šo opciju, "
+"piesaiste Active Directory var neizdoties ar kļūdu <quote>Server is "
+"unwilling to perform</quote> un ziņojumu, piemēram, <quote>Cannot bind using "
+"sign/seal on a connection on which TLS or SSL is in effect</quote>. Šādā "
+"gadījumā <emphasis>ldap_sasl_minssf</emphasis> un <emphasis>"
+"ldap_sasl_maxssf</emphasis> jāiestata uz 0, jo savienojumu jau aizsargā TLS."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap.5.xml:1066
-#, fuzzy
-#| msgid "Default: True (False for AD provider)"
 msgid "Default: true, false for the AD and IPA provider"
-msgstr "Noklusējums: True (False AD nodrošinātājam)"
+msgstr "Noklusējums: true; AD un IPA nodrošinātājam — false"
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><term>
 #: sssd-ldap.5.xml:1073
@@ -9032,8 +8951,8 @@ msgid ""
 "while offline and vice versa."
 msgstr ""
 "Bezsaistes kešošana šim līdzeklim aprobežojas ar noteikšanu, vai lietotāja "
-"pēdējā tiešsaistes pieteikšanās reizē tika piešķirta piekļuves atļauja. Ja "
-"pēdējās pieteikšanās laikā piekļuve tika piešķirta, tā tiks piešķirta arī "
+"pēdējā tiešsaistes pierakstīšanās reizē tika piešķirta piekļuves atļauja. Ja "
+"pēdējās pierakstīšanās laikā piekļuve tika piešķirta, tā tiks piešķirta arī "
 "bezsaistē, un otrādi."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
@@ -9185,9 +9104,9 @@ msgstr ""
 "klāt un tā vērtība ir „000001010000Z” vai attēlo jebkuru laiku pagātnē.  "
 "Atribūta „pwdAccountLockedTime” vērtībai jābeidzas ar „Z”, kas apzīmē UTC "
 "laika joslu.  Citas laika joslas pašlaik netiek atbalstītas, un, lietotājiem "
-"mēģinot pieteikties, tās izraisīs \"access-denied\".  Lūdzu, skatiet opciju "
-"ldap_pwdlockout_dn.  Lūdzu, ņemiet vērā, ka, lai šis līdzeklis darbotos, "
-"jābūt iestatītam „access_provider = ldap”."
+"mēģinot pierakstīties, tās izraisīs \"access-denied\".  Lūdzu, skatiet "
+"opciju ldap_pwdlockout_dn.  Lūdzu, ņemiet vērā, ka, lai šis līdzeklis "
+"darbotos, jābūt iestatītam „access_provider = ldap”."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap.5.xml:1599
@@ -9220,12 +9139,12 @@ msgstr ""
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para><itemizedlist><listitem><para>
 #: sssd-ldap.5.xml:1618 sssd-ipa.5.xml:423
 msgid "pwd_expire_policy_reject - user is denied to log in,"
-msgstr "pwd_expire_policy_reject — lietotājam tiek liegta pieteikšanās,"
+msgstr "pwd_expire_policy_reject — lietotājam tiek liegta pierakstīšanās,"
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para><itemizedlist><listitem><para>
 #: sssd-ldap.5.xml:1624 sssd-ipa.5.xml:429
 msgid "pwd_expire_policy_warn - user is still able to log in,"
-msgstr "pwd_expire_policy_warn — lietotājs joprojām var pieteikties,"
+msgstr "pwd_expire_policy_warn — lietotājs joprojām var pierakstīties,"
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para><itemizedlist><listitem><para>
 #: sssd-ldap.5.xml:1630 sssd-ipa.5.xml:435
@@ -9505,9 +9424,9 @@ msgid ""
 msgstr ""
 "Piespiež paroles maiņu, ja ir iespējotas servera puses paroļu politikas "
 "vadīklas un pēc autentifikācijas servera atgrieztais atlikušo atvieglojuma "
-"pieteikšanās reižu skaits sasniedz slieksni vai ir zem tā.  Ņemiet vērā, ka "
-"minimālā lietderīgā vērtība ir 2, jo paroles maiņa patērē 2 papildu "
-"atvieglojuma pieteikšanās reizes — vienu pašreizējās paroles pārbaudei un "
+"pierakstīšanās reižu skaits sasniedz slieksni vai ir zem tā.  Ņemiet vērā, "
+"ka minimālā lietderīgā vērtība ir 2, jo paroles maiņa patērē 2 papildu "
+"atvieglojuma pierakstīšanās reizes — vienu pašreizējās paroles pārbaudei un "
 "otru paroles maiņas veikšanai."
 
 #. type: Content of: <reference><refentry><refsect1><para>
@@ -10227,12 +10146,12 @@ msgid ""
 "the content of the Smartcard, returns it to pam_sss which will finally put "
 "it on the PAM stack."
 msgstr ""
-"Pašreizējais lietojuma gadījums ir pieteikšanās pārvaldnieki, kas var "
+"Pašreizējais lietojuma gadījums ir pierakstīšanās pārvaldnieki, kas var "
 "uzraudzīt viedkaršu lasītāja karšu notikumus. Ja tiek ievietota viedkarte, "
-"pieteikšanās pārvaldnieks izsauks PAM steku, kurā ir, piemēram, šāda rinda: "
-"<placeholder type=\"programlisting\" id=\"0\"/> Šajā gadījumā SSSD mēģinās "
-"noteikt lietotājvārdu, pamatojoties uz viedkartes saturu, un atgriezīs to "
-"pam_sss, kas to visbeidzot novietos PAM stekā."
+"pierakstīšanās pārvaldnieks izsauks PAM steku, kurā ir, piemēram, šāda "
+"rinda: <placeholder type=\"programlisting\" id=\"0\"/> Šajā gadījumā SSSD "
+"mēģinās noteikt lietotājvārdu, pamatojoties uz viedkartes saturu, un "
+"atgriezīs to pam_sss, kas to visbeidzot novietos PAM stekā."
 
 #. type: Content of: <reference><refentry><refsect1><variablelist><varlistentry><term>
 #: pam_sss.8.xml:200
@@ -11273,7 +11192,7 @@ msgid ""
 "specified, all other users are denied unless they are members of groups "
 "listed in`simple_allow_groups`."
 msgstr ""
-"Ar komatiem atdalīts lietotāju saraksts, kuriem atļauts pieteikties. Ja šī "
+"Ar komatiem atdalīts lietotāju saraksts, kuriem atļauts pierakstīties. Ja šī "
 "opcija ir norādīta, visiem pārējiem lietotājiem piekļuve tiek liegta, ja "
 "vien tie nav `simple_allow_groups` uzskaitīto grupu dalībnieki."
 
@@ -11316,9 +11235,9 @@ msgid ""
 "specified, all other users are denied unless they are explicitly listed in "
 "`simple_allow_users`."
 msgstr ""
-"Ar komatiem atdalīts grupu saraksts, kurām atļauts pieteikties. Ja šī opcija "
-"ir norādīta, visiem pārējiem lietotājiem piekļuve tiek liegta, ja vien tie "
-"nav tieši uzskaitīti `simple_allow_users`."
+"Ar komatiem atdalīts grupu saraksts, kurām atļauts pierakstīties. Ja šī "
+"opcija ir norādīta, visiem pārējiem lietotājiem piekļuve tiek liegta, ja "
+"vien tie nav tieši uzskaitīti `simple_allow_users`."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-simple.5.xml:129
@@ -11326,7 +11245,7 @@ msgid ""
 "OR Logic Applies: A user can log in if they are listed in "
 "`simple_allow_users` or if they belong to a group in `simple_allow_groups`."
 msgstr ""
-"Tiek piemērota VAI loģika: lietotājs var pieteikties, ja tas ir uzskaitīts "
+"Tiek piemērota VAI loģika: lietotājs var pierakstīties, ja tas ir uzskaitīts "
 "`simple_allow_users` vai pieder kādai `simple_allow_groups` grupai."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
@@ -13473,7 +13392,7 @@ msgid ""
 "many user login requests made in a short period."
 msgstr ""
 "Laiks starp SELinux karšu uzmeklēšanām IPA serverī. Tas samazinās aizturi un "
-"IPA servera slodzi, ja īsā laikā tiek veikts daudz lietotāju pieteikšanās "
+"IPA servera slodzi, ja īsā laikā tiek veikts daudz lietotāju pierakstīšanās "
 "pieprasījumu."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><term>
@@ -14514,7 +14433,7 @@ msgid ""
 "<quote>ad_gpo_map</quote> options."
 msgstr ""
 "Uz GPO balstītā piekļuves vadības funkcionalitāte izmanto GPO politikas "
-"iestatījumus, lai noteiktu, vai konkrētam lietotājam atļauts pieteikties "
+"iestatījumus, lai noteiktu, vai konkrētam lietotājam atļauts pierakstīties "
 "resursdatorā.  Plašāku informāciju par atbalstītajiem politikas "
 "iestatījumiem skatiet opcijās <quote>ad_gpo_map</quote>."
 
@@ -14541,7 +14460,7 @@ msgid ""
 "following permissions on the GPO:"
 msgstr ""
 "Pirms piekļuves vadības veikšanas SSSD piemēro GPO grupu politikas drošības "
-"filtrēšanu. Katrai lietotāja pieteikšanās reizei tiek pārbaudīta ar "
+"filtrēšanu. Katrai lietotāja pierakstīšanās reizei tiek pārbaudīta ar "
 "resursdatoru saistīto GPO piemērojamība. Lai GPO attiektos uz lietotāju, "
 "lietotājam vai vismaz vienai grupai, kurai tas pieder, uz GPO jābūt šādām "
 "atļaujām:"
@@ -14594,14 +14513,14 @@ msgid ""
 "refentrytitle> <manvolnum>8</manvolnum> </citerefentry> manual page)."
 msgstr ""
 "PIEZĪME: Ja darbības režīms ir iestatīts uz enforcing, iespējams, ka "
-"lietotājiem, kuriem iepriekš bija atļauta pieteikšanās, tagad pieteikšanās "
-"tiks liegta (kā nosaka GPO politikas iestatījumi). Lai administratoriem "
-"atvieglotu raitu pāreju, ir pieejams atļaujošais režīms, kas piekļuves "
-"vadības kārtulas nepiespiedīs, bet tās izvērtēs un izvadīs syslog ziņojumu, "
-"ja piekļuve būtu liegta. Pārbaudot žurnālus, administratori pēc tam var "
-"veikt nepieciešamās izmaiņas, pirms iestata režīmu uz enforcing. Uz GPO "
-"balstītās piekļuves vadības žurnalēšanai nepieciešams atkļūdošanas līmenis "
-"„trace functions” (skatiet rokasgrāmatas lapu <citerefentry> "
+"lietotājiem, kuriem iepriekš bija atļauta pierakstīšanās, tagad "
+"pierakstīšanās tiks liegta (kā nosaka GPO politikas iestatījumi). Lai "
+"administratoriem atvieglotu raitu pāreju, ir pieejams atļaujošais režīms, "
+"kas piekļuves vadības kārtulas nepiespiedīs, bet tās izvērtēs un izvadīs "
+"syslog ziņojumu, ja piekļuve būtu liegta. Pārbaudot žurnālus, administratori "
+"pēc tam var veikt nepieciešamās izmaiņas, pirms iestata režīmu uz enforcing. "
+"Uz GPO balstītās piekļuves vadības žurnalēšanai nepieciešams atkļūdošanas "
+"līmenis „trace functions” (skatiet rokasgrāmatas lapu <citerefentry> "
 "<refentrytitle>sssctl</refentrytitle> <manvolnum>8</manvolnum> </"
 "citerefentry>)."
 
@@ -14678,7 +14597,7 @@ msgid ""
 msgstr ""
 "Tālāk dotās 2 tabulas ilustrē, kad lietotājam piekļuve tiek atļauta vai "
 "noraidīta, pamatojoties uz servera pusē definētajām atļaujas un lieguma "
-"pieteikšanās tiesībām un ad_gpo_implicit_deny iestatījumu."
+"pierakstīšanās tiesībām un ad_gpo_implicit_deny iestatījumu."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><informaltable><tgroup><thead><row><entry>
 #: sssd-ad.5.xml:522
@@ -14805,10 +14724,10 @@ msgstr ""
 "izvērtēti tikai tie GPO, kuriem lietotājam ir atļaujas Read un Apply Group "
 "Policy (skatiet opciju <quote>ad_gpo_access_control</quote>).  Ja "
 "izvērtētais GPO lietotājam vai kādai tā grupai satur interaktīvās "
-"pieteikšanās lieguma iestatījumu, lietotājam tiek liegta lokālā piekļuve.  "
-"Ja nevienā no izvērtētajiem GPO nav definētas interaktīvās pieteikšanās "
+"pierakstīšanās lieguma iestatījumu, lietotājam tiek liegta lokālā piekļuve.  "
+"Ja nevienā no izvērtētajiem GPO nav definētas interaktīvās pierakstīšanās "
 "tiesības, lietotājam tiek piešķirta lokālā piekļuve. Ja vismaz viens "
-"izvērtētais GPO satur interaktīvās pieteikšanās tiesību iestatījumus, "
+"izvērtētais GPO satur interaktīvās pierakstīšanās tiesību iestatījumus, "
 "lietotājam lokālā piekļuve tiek piešķirta tikai tad, ja tas vai vismaz viena "
 "tā grupa ir daļa no politikas iestatījumiem."
 
@@ -14845,7 +14764,7 @@ msgstr ""
 "Noklusējuma kopai var pievienot citu PAM pakalpojuma nosaukumu, izmantojot "
 "<quote>+service_name</quote>, vai tieši noņemt PAM pakalpojuma nosaukumu no "
 "noklusējuma kopas, izmantojot <quote>-service_name</quote>.  Piemēram, lai "
-"šīm pieteikšanās tiesībām noklusējuma PAM pakalpojuma nosaukumu (piem., "
+"šīm pierakstīšanās tiesībām noklusējuma PAM pakalpojuma nosaukumu (piem., "
 "<quote>login</quote>)  aizstātu ar pielāgotu pam pakalpojuma nosaukumu "
 "(piem., <quote>my_pam_service</quote>), izmantotu šādu konfigurāciju: "
 "<placeholder type=\"programlisting\" id=\"0\"/>"
@@ -14909,13 +14828,13 @@ msgstr ""
 "balstītā piekļuves vadība tiek izvērtēta, pamatojoties uz politikas "
 "iestatījumiem RemoteInteractiveLogonRight un "
 "DenyRemoteInteractiveLogonRight.  Tiek izvērtēti tikai tie GPO, kuriem "
-"lietotājam ir atļaujas Read un Apply Group Policy (skatiet opciju "
-"<quote>ad_gpo_access_control</quote>).  Ja izvērtētais GPO lietotājam vai "
-"kādai tā grupai satur attālās interaktīvās pieteikšanās lieguma iestatījumu, "
+"lietotājam ir atļaujas Read un Apply Group Policy (skatiet opciju <quote>"
+"ad_gpo_access_control</quote>).  Ja izvērtētais GPO lietotājam vai kādai tā "
+"grupai satur attālās interaktīvās pierakstīšanās lieguma iestatījumu, "
 "lietotājam tiek liegta attālā interaktīvā piekļuve.  Ja nevienā no "
-"izvērtētajiem GPO nav definētas attālās interaktīvās pieteikšanās tiesības, "
-"lietotājam tiek piešķirta attālā interaktīvā piekļuve. Ja vismaz viens "
-"izvērtētais GPO satur attālās interaktīvās pieteikšanās tiesību "
+"izvērtētajiem GPO nav definētas attālās interaktīvās pierakstīšanās "
+"tiesības, lietotājam tiek piešķirta attālā interaktīvā piekļuve. Ja vismaz "
+"viens izvērtētais GPO satur attālās interaktīvās pierakstīšanās tiesību "
 "iestatījumus, lietotājam attālā interaktīvā piekļuve tiek piešķirta tikai "
 "tad, ja tas vai vismaz viena tā grupa ir daļa no politikas iestatījumiem."
 
@@ -14954,7 +14873,7 @@ msgstr ""
 "Noklusējuma kopai var pievienot citu PAM pakalpojuma nosaukumu, izmantojot "
 "<quote>+service_name</quote>, vai tieši noņemt PAM pakalpojuma nosaukumu no "
 "noklusējuma kopas, izmantojot <quote>-service_name</quote>.  Piemēram, lai "
-"šīm pieteikšanās tiesībām noklusējuma PAM pakalpojuma nosaukumu (piem., "
+"šīm pierakstīšanās tiesībām noklusējuma PAM pakalpojuma nosaukumu (piem., "
 "<quote>sshd</quote>)  aizstātu ar pielāgotu pam pakalpojuma nosaukumu "
 "(piem., <quote>my_pam_service</quote>), izmantotu šādu konfigurāciju: "
 "<placeholder type=\"programlisting\" id=\"0\"/>"
@@ -14994,13 +14913,13 @@ msgstr ""
 "iestatījumiem NetworkLogonRight un DenyNetworkLogonRight.  Tiek izvērtēti "
 "tikai tie GPO, kuriem lietotājam ir atļaujas Read un Apply Group Policy "
 "(skatiet opciju <quote>ad_gpo_access_control</quote>).  Ja izvērtētais GPO "
-"lietotājam vai kādai tā grupai satur tīkla pieteikšanās lieguma iestatījumu, "
-"lietotājam tiek liegta pieteikšanās piekļuve.  Ja nevienā no izvērtētajiem "
-"GPO nav definētas tīkla pieteikšanās tiesības, lietotājam tiek piešķirta "
-"pieteikšanās piekļuve. Ja vismaz viens izvērtētais GPO satur tīkla "
-"pieteikšanās tiesību iestatījumus, lietotājam pieteikšanās piekļuve tiek "
-"piešķirta tikai tad, ja tas vai vismaz viena tā grupa ir daļa no politikas "
-"iestatījumiem."
+"lietotājam vai kādai tā grupai satur tīkla pierakstīšanās lieguma "
+"iestatījumu, lietotājam tiek liegta pierakstīšanās piekļuve.  Ja nevienā no "
+"izvērtētajiem GPO nav definētas tīkla pierakstīšanās tiesības, lietotājam "
+"tiek piešķirta pierakstīšanās piekļuve. Ja vismaz viens izvērtētais GPO "
+"satur tīkla pierakstīšanās tiesību iestatījumus, lietotājam pierakstīšanās "
+"piekļuve tiek piešķirta tikai tad, ja tas vai vismaz viena tā grupa ir daļa "
+"no politikas iestatījumiem."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ad.5.xml:798
@@ -15037,7 +14956,7 @@ msgstr ""
 "Noklusējuma kopai var pievienot citu PAM pakalpojuma nosaukumu, izmantojot "
 "<quote>+service_name</quote>, vai tieši noņemt PAM pakalpojuma nosaukumu no "
 "noklusējuma kopas, izmantojot <quote>-service_name</quote>.  Piemēram, lai "
-"šīm pieteikšanās tiesībām noklusējuma PAM pakalpojuma nosaukumu (piem., "
+"šīm pierakstīšanās tiesībām noklusējuma PAM pakalpojuma nosaukumu (piem., "
 "<quote>ftp</quote>)  aizstātu ar pielāgotu pam pakalpojuma nosaukumu (piem., "
 "<quote>my_pam_service</quote>), izmantotu šādu konfigurāciju: <placeholder "
 "type=\"programlisting\" id=\"0\"/>"
@@ -15076,11 +14995,11 @@ msgstr ""
 "iestatījumiem BatchLogonRight un DenyBatchLogonRight.  Tiek izvērtēti tikai "
 "tie GPO, kuriem lietotājam ir atļaujas Read un Apply Group Policy (skatiet "
 "opciju <quote>ad_gpo_access_control</quote>).  Ja izvērtētais GPO lietotājam "
-"vai kādai tā grupai satur pakešuzdevumu pieteikšanās lieguma iestatījumu, "
-"lietotājam tiek liegta pieteikšanās piekļuve.  Ja nevienā no izvērtētajiem "
-"GPO nav definētas pakešuzdevumu pieteikšanās tiesības, lietotājam tiek "
-"piešķirta pieteikšanās piekļuve. Ja vismaz viens izvērtētais GPO satur "
-"pakešuzdevumu pieteikšanās tiesību iestatījumus, lietotājam pieteikšanās "
+"vai kādai tā grupai satur pakešuzdevumu pierakstīšanās lieguma iestatījumu, "
+"lietotājam tiek liegta pierakstīšanās piekļuve.  Ja nevienā no izvērtētajiem "
+"GPO nav definētas pakešuzdevumu pierakstīšanās tiesības, lietotājam tiek "
+"piešķirta pierakstīšanās piekļuve. Ja vismaz viens izvērtētais GPO satur "
+"pakešuzdevumu pierakstīšanās tiesību iestatījumus, lietotājam pierakstīšanās "
 "piekļuve tiek piešķirta tikai tad, ja tas vai vismaz viena tā grupa ir daļa "
 "no politikas iestatījumiem."
 
@@ -15117,7 +15036,7 @@ msgstr ""
 "Noklusējuma kopai var pievienot citu PAM pakalpojuma nosaukumu, izmantojot "
 "<quote>+service_name</quote>, vai tieši noņemt PAM pakalpojuma nosaukumu no "
 "noklusējuma kopas, izmantojot <quote>-service_name</quote>.  Piemēram, lai "
-"šīm pieteikšanās tiesībām noklusējuma PAM pakalpojuma nosaukumu (piem., "
+"šīm pierakstīšanās tiesībām noklusējuma PAM pakalpojuma nosaukumu (piem., "
 "<quote>crond</quote>)  aizstātu ar pielāgotu pam pakalpojuma nosaukumu "
 "(piem., <quote>my_pam_service</quote>), izmantotu šādu konfigurāciju: "
 "<placeholder type=\"programlisting\" id=\"0\"/>"
@@ -15160,13 +15079,13 @@ msgstr ""
 "iestatījumiem ServiceLogonRight un DenyServiceLogonRight.  Tiek izvērtēti "
 "tikai tie GPO, kuriem lietotājam ir atļaujas Read un Apply Group Policy "
 "(skatiet opciju <quote>ad_gpo_access_control</quote>).  Ja izvērtētais GPO "
-"lietotājam vai kādai tā grupai satur pakalpojumu pieteikšanās lieguma "
-"iestatījumu, lietotājam tiek liegta pieteikšanās piekļuve.  Ja nevienā no "
-"izvērtētajiem GPO nav definētas pakalpojumu pieteikšanās tiesības, "
-"lietotājam tiek piešķirta pieteikšanās piekļuve. Ja vismaz viens izvērtētais "
-"GPO satur pakalpojumu pieteikšanās tiesību iestatījumus, lietotājam "
-"pieteikšanās piekļuve tiek piešķirta tikai tad, ja tas vai vismaz viena tā "
-"grupa ir daļa no politikas iestatījumiem."
+"lietotājam vai kādai tā grupai satur pakalpojumu pierakstīšanās lieguma "
+"iestatījumu, lietotājam tiek liegta pierakstīšanās piekļuve.  Ja nevienā no "
+"izvērtētajiem GPO nav definētas pakalpojumu pierakstīšanās tiesības, "
+"lietotājam tiek piešķirta pierakstīšanās piekļuve. Ja vismaz viens "
+"izvērtētais GPO satur pakalpojumu pierakstīšanās tiesību iestatījumus, "
+"lietotājam pierakstīšanās piekļuve tiek piešķirta tikai tad, ja tas vai "
+"vismaz viena tā grupa ir daļa no politikas iestatījumiem."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ad.5.xml:909
@@ -15217,7 +15136,7 @@ msgid ""
 msgstr ""
 "Ar komatiem atdalīts PAM pakalpojumu nosaukumu saraksts, kuriem uz GPO "
 "balstītā piekļuve vienmēr tiek piešķirta neatkarīgi no jebkādām GPO "
-"pieteikšanās tiesībām."
+"pierakstīšanās tiesībām."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para><programlisting>
 #: sssd-ad.5.xml:949
@@ -15266,7 +15185,7 @@ msgid ""
 msgstr ""
 "Ar komatiem atdalīts PAM pakalpojumu nosaukumu saraksts, kuriem uz GPO "
 "balstītā piekļuve vienmēr tiek liegta neatkarīgi no jebkādām GPO "
-"pieteikšanās tiesībām."
+"pierakstīšanās tiesībām."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para><programlisting>
 #: sssd-ad.5.xml:997
@@ -15298,8 +15217,8 @@ msgstr ""
 "Šī opcija nosaka, kā tiek izvērtēta piekļuves vadība PAM pakalpojumu "
 "nosaukumiem, kas nav tieši uzskaitīti kādā no opcijām ad_gpo_map_*. Šo "
 "opciju var iestatīt divējādi. Pirmkārt, to var iestatīt izmantot noklusējuma "
-"pieteikšanās tiesības. Piemēram, ja šī opcija ir iestatīta uz „interactive”, "
-"nekartētie PAM pakalpojumu nosaukumi tiks apstrādāti, pamatojoties uz "
+"pierakstīšanās tiesības. Piemēram, ja šī opcija ir iestatīta uz „interactive"
+"”, nekartētie PAM pakalpojumu nosaukumi tiks apstrādāti, pamatojoties uz "
 "politikas iestatījumiem InteractiveLogonRight un DenyInteractiveLogonRight. "
 "Alternatīvi šo opciju var iestatīt tā, lai nekartētiem PAM pakalpojumu "
 "nosaukumiem piekļuve vienmēr tiktu atļauta vai vienmēr liegta."
@@ -15695,14 +15614,6 @@ msgstr "SSSD konfigurēšana sudo kārtulu ienešanai"
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-sudo.5.xml:84
-#, fuzzy
-#| msgid ""
-#| "All configuration that is needed on SSSD side is to extend the list of "
-#| "<emphasis>services</emphasis> with \"sudo\" in [sssd] section of "
-#| "<citerefentry> <refentrytitle>sssd.conf</refentrytitle> <manvolnum>5</"
-#| "manvolnum> </citerefentry>. To speed up the LDAP lookups, you can also "
-#| "set search base for sudo rules using <emphasis>ldap_sudo_search_base</"
-#| "emphasis> option."
 msgid ""
 "All configuration that is needed on SSSD side is to extend the list of "
 "<emphasis>services</emphasis> with \"sudo\" in [sssd] section of "
@@ -15714,12 +15625,14 @@ msgid ""
 "SSSD accepts as sudo rules. See the <quote>SECURITY CONSIDERATIONS</quote> "
 "section below."
 msgstr ""
-"Viss SSSD pusē nepieciešamais konfigurējums ir paplašināt "
-"<emphasis>services</emphasis> sarakstu ar \"sudo\" datnes <citerefentry> "
-"<refentrytitle>sssd.conf</refentrytitle> <manvolnum>5</manvolnum> </"
-"citerefentry> sadaļā [sssd]. Lai paātrinātu LDAP uzmeklēšanu, sudo kārtulām "
-"var iestatīt arī meklēšanas bāzi ar opciju <emphasis>ldap_sudo_search_base</"
-"emphasis>."
+"SSSD pusē ir tikai jāpapildina <emphasis>services</emphasis> saraksts ar "
+"\"sudo\" datnes <citerefentry> <refentrytitle>sssd.conf</refentrytitle> "
+"<manvolnum>5</manvolnum> </citerefentry> sadaļā [sssd]. Lielākai drošībai, "
+"ja tiek izmantots LDAP vai AD nodrošinātājs, stingri ieteicams iestatīt arī "
+"sudo kārtulu meklēšanas bāzi ar opciju <emphasis>ldap_sudo_search_base</"
+"emphasis>. Tas ne tikai paātrina LDAP uzmeklēšanu, bet arī ierobežo LDAP "
+"ierakstu kopu, ko SSSD pieņem kā sudo kārtulas. Skatiet tālāk sadaļu <quote>"
+"DROŠĪBAS APSVĒRUMI</quote>."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-sudo.5.xml:97
@@ -15786,10 +15699,8 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><title>
 #: sssd-sudo.5.xml:130
-#, fuzzy
-#| msgid "SPECIAL SECTIONS"
 msgid "SECURITY CONSIDERATIONS"
-msgstr "ĪPAŠĀS SADAĻAS"
+msgstr "DROŠĪBAS APSVĒRUMI"
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-sudo.5.xml:132
@@ -15801,6 +15712,13 @@ msgid ""
 "create or modify such an entry anywhere under the configured search base can "
 "therefore grant themselves or others root privileges on the client machines."
 msgstr ""
+"SSSD katru ierakstu ar sudo kārtulas objektu klasi (pēc noklusējuma "
+"<emphasis>sudoRole</emphasis>), kas atrasts zem <emphasis>"
+"ldap_sudo_search_base</emphasis>, uzskata par derīgu sudo kārtulu un lieto "
+"to klientā. SSSD nepārbauda un nevar pārbaudīt, kas kārtulu izveidojis vai "
+"mainījis. Tāpēc ikviens, kurš var izveidot vai mainīt šādu ierakstu jebkur "
+"zem konfigurētās meklēšanas bāzes, var sev vai citiem piešķirt root "
+"privilēģijas klientu datoros."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-sudo.5.xml:142
@@ -15813,6 +15731,14 @@ msgid ""
 "service tools, delegated administrators or other services are allowed to "
 "create entries or to add object classes to existing entries."
 msgstr ""
+"Meklēšanas bāzei jānorāda tikai uz konteineru, kurā rakstīšanas piekļuve "
+"(ierakstu izveide, mainīšana, pārvietošana vai pārdēvēšana) ir tikai "
+"administratoriem, kuriem uzticēta sudo kārtulu pārvaldība. Jo īpaši "
+"neiestatiet <emphasis>ldap_sudo_search_base</emphasis> uz direktorijas bāzes "
+"DN (piem., dc=example,dc=com) vai citu apakškoku, kurā parastiem "
+"lietotājiem, pašapkalpošanās rīkiem, deleģētiem administratoriem vai citiem "
+"pakalpojumiem ir atļauts izveidot ierakstus vai pievienot objektu klases "
+"esošiem ierakstiem."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-sudo.5.xml:152
@@ -15827,6 +15753,14 @@ msgid ""
 "ou=sudoers,dc=example,dc=com, and to review the access control on that "
 "container."
 msgstr ""
+"Ņemiet vērā: ja ar LDAP un AD nodrošinātājiem <emphasis>"
+"ldap_sudo_search_base</emphasis> nav iestatīts, tā noklusējums ir <emphasis>"
+"ldap_search_base</emphasis> vērtība, kuras noklusējums savukārt ir no "
+"servera RootDSE noteiktais bāzes DN.  Šādā gadījumā SSSD sudo kārtulas meklē "
+"visā direktorijas kokā. Tāpēc administratoriem ieteicams <emphasis>"
+"ldap_sudo_search_base</emphasis> vienmēr tieši iestatīt uz atsevišķu "
+"konteineru, piemēram, ou=sudoers,dc=example,dc=com, un pārskatīt šī "
+"konteinera piekļuves vadību."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-sudo.5.xml:163
@@ -15835,6 +15769,9 @@ msgid ""
 "(cn=sudo,$SUFFIX), whose content is protected by the IPA access control. "
 "Overriding it with a broader search base weakens this protection."
 msgstr ""
+"Ar IPA nodrošinātāju noklusējuma meklēšanas bāze ir IPA savs sudo koks "
+"(cn=sudo,$SUFFIX), kura saturu aizsargā IPA piekļuves vadība. Aizstājot to "
+"ar plašāku meklēšanas bāzi, šī aizsardzība tiek vājināta."
 
 #. type: Content of: <reference><refentry><refsect1><title>
 #: sssd-sudo.5.xml:171
@@ -15994,10 +15931,6 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-sudo.5.xml:270
-#, fuzzy
-#| msgid ""
-#| "2. <emphasis>Set ldap_sudo_search_base</emphasis>. Set the search base to "
-#| "the container that holds the sudo rules to limit the scope of the lookup."
 msgid ""
 "2. <emphasis>Set ldap_sudo_search_base</emphasis>. Set the search base to "
 "the container that holds the sudo rules to limit the scope of the lookup. "
@@ -16006,7 +15939,8 @@ msgid ""
 msgstr ""
 "2. <emphasis>Iestatiet ldap_sudo_search_base</emphasis>. Iestatiet "
 "meklēšanas bāzi uz konteineru, kurā glabājas sudo kārtulas, lai ierobežotu "
-"uzmeklēšanas tvērumu."
+"uzmeklēšanas tvērumu. Tas ir svarīgi arī drošībai; skatiet sadaļu <quote>"
+"DROŠĪBAS APSVĒRUMI</quote>."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-sudo.5.xml:276
@@ -16097,7 +16031,7 @@ msgstr ""
 #. type: Content of: <reference><refentry><refsect1><title>
 #: sssd-idp.5.xml:54
 msgid "FULLY QUALIFIED NAMES"
-msgstr ""
+msgstr "PILNĪBĀ KVALIFICĒTI NOSAUKUMI"
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-idp.5.xml:56
@@ -16107,6 +16041,10 @@ msgid ""
 "names conflict with local system groups. Fully qualified names keep IdP "
 "groups distinct from local groups."
 msgstr ""
+"IdP nodrošinātājs <quote>use_fully_qualified_names</quote> pēc noklusējuma "
+"iestata uz true.  Identitātes nodrošinātāji var ļaut parastiem lietotājiem "
+"izveidot grupas, kuru nosaukumi konfliktē ar lokālajām sistēmas grupām. "
+"Pilnībā kvalificēti nosaukumi ļauj atšķirt IdP grupas no lokālajām grupām."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-idp.5.xml:63
@@ -16119,6 +16057,14 @@ msgid ""
 "quote> or <quote>libvirt@entra_id</quote> for an SSSD domain named "
 "<quote>entra_id</quote>, keeping them distinct from the local groups."
 msgstr ""
+"Piemēram, Entra ID pēc noklusējuma ļauj parastiem lietotājiem izveidot "
+"drošības grupas. Lietotājs varētu izveidot grupu ar nosaukumu <quote>wheel</"
+"quote> vai <quote>libvirt</quote> — šādus nosaukumus izmanto lokālās "
+"sistēmas grupas, kas ar <command>sudo</command> vai polkit kārtulām var "
+"piešķirt root piekļuvi. Ja pilnībā kvalificēti nosaukumi ir iespējoti, SSSD "
+"domēnā ar nosaukumu <quote>entra_id</quote> šīs grupas tiek uzrādītas kā "
+"<quote>wheel@entra_id</quote> vai <quote>libvirt@entra_id</quote>, tāpēc tās "
+"var atšķirt no lokālajām grupām."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-idp.5.xml:75
@@ -16130,6 +16076,12 @@ msgid ""
 "qualified names when conflicting groups exist, or users can create such "
 "groups, is a misconfiguration of SSSD."
 msgstr ""
+"Pirms iestatīt <quote>use_fully_qualified_names = false</quote>, "
+"administratoriem jāpārbauda, vai neviens IdP grupas nosaukums nekonfliktē ar "
+"lokālo sistēmas grupu nosaukumiem un vai parastie lietotāji paši nevar "
+"izveidot grupas. Konfliktējoši nosaukumi var izraisīt nedefinētu rīcību. "
+"Pilnībā kvalificētu nosaukumu atspējošana, ja pastāv konfliktējošas grupas "
+"vai lietotāji tādas var izveidot, ir nepareiza SSSD konfigurācija."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-idp.5.xml:85
@@ -16141,6 +16093,12 @@ msgid ""
 "or permissions allowing them to create groups. SSSD does not check this "
 "policy automatically."
 msgstr ""
+"Entra ID gadījumā jāpārbauda arī, vai autorizācijas politikas īpašība <quote>"
+"defaultUserRolePermissions.allowedToCreateSecurityGroups</quote> ir "
+"iestatīta uz <quote>false</quote>. Šī īpašība nosaka noklusējuma lietotāja "
+"lomu; administratoriem jāpārbauda arī, vai parastajiem lietotājiem nav "
+"papildu lomu vai atļauju, kas ļauj izveidot grupas. SSSD šo politiku "
+"automātiski nepārbauda."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-idp.5.xml:94
@@ -16151,6 +16109,12 @@ msgid ""
 "<refentrytitle>sssd.conf</refentrytitle> <manvolnum>5</manvolnum> </"
 "citerefentry> for details. These options filter name-based lookups only."
 msgstr ""
+"Iestatot <quote>use_fully_qualified_names = false</quote>, administratoriem "
+"lokālo lietotāju vārdi jāpievieno <quote>filter_users</quote>, bet lokālo "
+"grupu nosaukumi — <quote>filter_groups</quote>. Sīkāku informāciju skatiet "
+"<citerefentry> <refentrytitle>sssd.conf</refentrytitle> <manvolnum>5</"
+"manvolnum> </citerefentry>. Šīs opcijas filtrē tikai uzmeklēšanu pēc "
+"nosaukuma."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><term>
 #: sssd-idp.5.xml:115
@@ -16310,7 +16274,7 @@ msgstr ""
 "Pašlaik lietotāja autentifikācijas laikā atgrieztie marķieri netiek "
 "izmantoti citiem mērķiem, tāpēc vienīgais svarīgais apgalvojums ir subjekta "
 "identifikators „sub”, ko izmanto, lai pārbaudītu, vai autentificētais "
-"lietotājs ir tas, kas mēģina pieteikties.  Tas nākotnē var mainīties."
+"lietotājs ir tas, kas mēģina pierakstīties.  Tas nākotnē var mainīties."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><term>
 #: sssd-idp.5.xml:246
@@ -17581,10 +17545,10 @@ msgid ""
 "<citerefentry> <refentrytitle>kinit</refentrytitle> <manvolnum>1</manvolnum> "
 "</citerefentry>.  Authentication fails if the directory is missing."
 msgstr ""
-"SSSD šo direktoriju neveido. Tai jau jāeksistē, un lietotājam, kas piesakās, "
-"tai jābūt „rwx” piekļuvei, kas atbilst <citerefentry> <refentrytitle>kinit</"
-"refentrytitle> <manvolnum>1</manvolnum> </citerefentry> rīcībai.  Ja "
-"direktorijas nav, autentifikācija neizdodas."
+"SSSD šo direktoriju neveido. Tai jau jāeksistē, un lietotājam, kas "
+"pierakstās, tai jābūt „rwx” piekļuvei, kas atbilst <citerefentry> "
+"<refentrytitle>kinit</refentrytitle> <manvolnum>1</manvolnum> </"
+"citerefentry> rīcībai.  Ja direktorijas nav, autentifikācija neizdodas."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-krb5.5.xml:155
@@ -17604,7 +17568,7 @@ msgstr "%u"
 #. type: Content of: <varlistentry><listitem><para><variablelist><varlistentry><listitem><para>
 #: sssd-krb5.5.xml:176 include/override_homedir.xml:12
 msgid "login name"
-msgstr "pieteikšanās vārds"
+msgstr "pierakstīšanās vārds"
 
 #. type: Content of: <varlistentry><listitem><para><variablelist><varlistentry><term>
 #: sssd-krb5.5.xml:179 include/override_homedir.xml:15
@@ -17614,7 +17578,7 @@ msgstr "%U"
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para><variablelist><varlistentry><listitem><para>
 #: sssd-krb5.5.xml:180
 msgid "login UID"
-msgstr "pieteikšanās UID"
+msgstr "pierakstīšanās UID"
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para><variablelist><varlistentry><term>
 #: sssd-krb5.5.xml:183
@@ -18552,7 +18516,7 @@ msgstr ""
 #: sss_seed.8.xml:129
 msgid "Set the login shell of the user to <replaceable>SHELL</replaceable>."
 msgstr ""
-"Iestatīt lietotāja pieteikšanās čaulu uz <replaceable>SHELL</replaceable>."
+"Iestatīt lietotāja pierakstīšanās čaulu uz <replaceable>SHELL</replaceable>."
 
 #. type: Content of: <reference><refentry><refsect1><variablelist><varlistentry><listitem><para>
 #: sss_seed.8.xml:140
@@ -18725,7 +18689,7 @@ msgstr "name"
 #. type: Content of: <reference><refentry><refsect1><variablelist><varlistentry><listitem><para><variablelist><varlistentry><listitem><para>
 #: sssd-ifp.5.xml:112
 msgid "user's login name"
-msgstr "lietotāja pieteikšanās vārds"
+msgstr "lietotāja pierakstīšanās vārds"
 
 #. type: Content of: <reference><refentry><refsect1><variablelist><varlistentry><listitem><para><variablelist><varlistentry><term>
 #: sssd-ifp.5.xml:115
@@ -19538,9 +19502,9 @@ msgid ""
 msgstr ""
 "SSSD var iestatīt, lai tas iespējotu visa, ko konkrēti lietotāji redz vai "
 "raksta savās sesijās teksta termināļos, ierakstīšanu. Piem.,  kad lietotāji "
-"piesakās konsolē vai caur SSH. Pats SSSD neko neieraksta, bet nodrošina, ka "
-"lietotāja pieteikšanās laikā tiek palaists tlog-rec-session, lai tas varētu "
-"ierakstīt atbilstoši savai konfigurācijai."
+"pierakstās konsolē vai caur SSH. Pats SSSD neko neieraksta, bet nodrošina, "
+"ka lietotāja pierakstīšanās laikā tiek palaists tlog-rec-session, lai tas "
+"varētu ierakstīt atbilstoši savai konfigurācijai."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-session-recording.5.xml:48
@@ -20697,7 +20661,7 @@ msgstr "ldap_user_name (virkne)"
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap-attributes.5.xml:57
 msgid "The LDAP attribute that corresponds to the user's login name."
-msgstr "LDAP atribūts, kas atbilst lietotāja pieteikšanās vārdam."
+msgstr "LDAP atribūts, kas atbilst lietotāja pierakstīšanās vārdam."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap-attributes.5.xml:61
@@ -21329,11 +21293,10 @@ msgid ""
 "Therefore when using service-based access control, the <quote>systemd-user</"
 "quote> service might need to be added to the list of allowed services."
 msgstr ""
-"Dažas distribūcijas (piemēram, Fedora-29+ vai RHEL-8) pieteikšanās procesā "
+"Dažas distribūcijas (piemēram, Fedora-29+ vai RHEL-8) pierakstīšanās procesā "
 "vienmēr iekļauj PAM pakalpojumu <quote>systemd-user</quote>. Tāpēc, "
-"izmantojot uz pakalpojumiem balstītu piekļuves vadību, pakalpojums "
-"<quote>systemd-user</quote>, iespējams, jāpievieno atļauto pakalpojumu "
-"sarakstam."
+"izmantojot uz pakalpojumiem balstītu piekļuves vadību, pakalpojums <quote>"
+"systemd-user</quote>, iespējams, jāpievieno atļauto pakalpojumu sarakstam."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap-attributes.5.xml:545
@@ -21458,10 +21421,10 @@ msgid ""
 msgstr ""
 "Piezīme: ja lietotāja e-pasta adrese konfliktē ar cita lietotāja e-pasta "
 "adresi vai pilnībā kvalificēto nosaukumu, SSSD nevarēs pareizi apkalpot šos "
-"lietotājus. Šī opcija ļauj lietotājiem pieteikties ar (1) lietotājvārdu un "
+"lietotājus. Šī opcija ļauj lietotājiem pierakstīties ar (1) lietotājvārdu un "
 "(2) e-pasta adresi.  Ja kāda iemesla dēļ vairākiem lietotājiem jākoplieto "
 "viena e-pasta adrese, iestatiet šo opciju uz neeksistējoša atribūta "
-"nosaukumu, lai atspējotu lietotāju uzmeklēšanu/pieteikšanos pēc e-pasta."
+"nosaukumu, lai atspējotu lietotāju uzmeklēšanu/pierakstīšanos pēc e-pasta."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap-attributes.5.xml:637
@@ -23037,7 +23000,7 @@ msgid ""
 msgstr ""
 "PIEZĪME: Šīs opcijas vērtībai jābūt vismaz tik lielai kā lielākais lietotāja "
 "RID, ko plānots izmantot Active Directory serverī. Jebkuram lietotājam, kura "
-"RID ir lielāks par šo vērtību, uzmeklēšana un pieteikšanās neizdosies."
+"RID ir lielāks par šo vērtību, uzmeklēšana un pierakstīšanās neizdosies."
 
 #. type: Content of: <refsect1><refsect2><refsect3><variablelist><varlistentry><listitem><para>
 #: include/ldap_id_mapping.xml:185
@@ -23648,7 +23611,7 @@ msgstr "%l"
 #. type: Content of: <varlistentry><listitem><para><variablelist><varlistentry><listitem><para>
 #: include/override_homedir.xml:28
 msgid "The first letter of the login name."
-msgstr "Pieteikšanās vārda pirmais burts."
+msgstr "Pierakstīšanās vārda pirmais burts."
 
 #. type: Content of: <varlistentry><listitem><para><variablelist><varlistentry><listitem><para>
 #: include/override_homedir.xml:32
