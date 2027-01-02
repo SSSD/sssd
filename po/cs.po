@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: sssd-devel@lists.fedorahosted.org\n"
 "POT-Creation-Date: 2026-12-21 12:41+0000\n"
-"PO-Revision-Date: 2026-12-16 18:17+0000\n"
+"PO-Revision-Date: 2026-12-22 22:54+0000\n"
 "Last-Translator: Daniel Rusek <mail@asciiwolf.com>\n"
 "Language-Team: Czech <https://translate.fedoraproject.org/projects/sssd/sssd-"
 "master/cs/>\n"
@@ -352,7 +352,7 @@ msgstr "Zpráva vypisovaná když je účet uživatele uzamčen."
 
 #: src/config/SSSDConfig/sssdoptions.py:98
 msgid "Allow certificate based/Smartcard authentication."
-msgstr "Umožnit ověřování založené na certifikátu/Smartcard."
+msgstr "Umožnit ověřování založené na certifikátu/čipové kartě."
 
 #: src/config/SSSDConfig/sssdoptions.py:99
 msgid "Path to certificate database with PKCS#11 modules."
@@ -372,7 +372,7 @@ msgstr "Kterým PAM službám je umožněno kontaktovat aplikační domény"
 
 #: src/config/SSSDConfig/sssdoptions.py:103
 msgid "Allowed services for using smartcards"
-msgstr "Aplikace které je možné použít se SmartCard kartami"
+msgstr "Aplikace, které je možné použít s čipovými kartami"
 
 #: src/config/SSSDConfig/sssdoptions.py:104
 msgid "Additional timeout to wait for a card if requested"
@@ -381,7 +381,8 @@ msgstr "Dodatečný časový limit po který čekat pokud je vyžádána karta"
 #: src/config/SSSDConfig/sssdoptions.py:105
 msgid ""
 "PKCS#11 URI to restrict the selection of devices for Smartcard authentication"
-msgstr "PKCS#11 URI pro omezení výběru zařízení pro ověřování pomocí Smartcard"
+msgstr ""
+"PKCS#11 URI pro omezení výběru zařízení pro ověřování pomocí čipové karty"
 
 #: src/config/SSSDConfig/sssdoptions.py:106
 msgid "When shall the PAM responder force an initgroups request"
@@ -417,7 +418,7 @@ msgstr ""
 
 #: src/config/SSSDConfig/sssdoptions.py:114
 msgid "Allow passkey device authentication."
-msgstr "Umožnit ověřování založené na certifikátu/Smartcard."
+msgstr "Umožnit ověřování založené na zařízení s přístupovým klíčem."
 
 #: src/config/SSSDConfig/sssdoptions.py:115
 msgid "How many seconds will pam_sss wait for passkey_child to finish"
@@ -2297,7 +2298,7 @@ msgstr "Ověřte se PIN kódem „%1$s“ na „%2$s“."
 
 #: src/sss_client/pam_sss.c:2470
 msgid "Please (re)insert (different) Smartcard"
-msgstr "(Znovu) vložte (jinou?) Smartcard kartu"
+msgstr "(Znovu) vložte (jinou) čipovou kartu"
 
 #: src/sss_client/pam_sss.c:2700
 msgid "New Password: "
@@ -2342,14 +2343,12 @@ msgid "Current Password: "
 msgstr "Stávající heslo: "
 
 #: src/sss_client/pam_sss.c:3186
-#, fuzzy
 msgid "Please insert smart card labeled\n"
-msgstr "(Znovu) vložte (jinou?) Smartcard kartu"
+msgstr "Vložte prosím čipovou kartu označenou\n"
 
 #: src/sss_client/pam_sss.c:3187
-#, fuzzy
 msgid "Please insert smart card"
-msgstr "(Znovu) vložte (jinou?) Smartcard kartu"
+msgstr "Vložte prosím čipovou kartu"
 
 #: src/sss_client/pam_sss.c:3485
 msgid "Password expired. Change your password now."

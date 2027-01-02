@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: sssd-docs 2.3.0\n"
 "Report-Msgid-Bugs-To: sssd-devel@redhat.com\n"
 "POT-Creation-Date: 2026-12-21 17:22+0000\n"
-"PO-Revision-Date: 2026-11-04 22:27+0000\n"
+"PO-Revision-Date: 2026-12-22 19:30+0000\n"
 "Last-Translator: Américo Monteiro <a_monteiro@gmx.com>\n"
 "Language-Team: Portuguese <https://translate.fedoraproject.org/projects/sssd/"
 "sssd-manpage-master/pt/>\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Generator: Weblate 2026.11\n"
+"X-Generator: Weblate 2026.12.2\n"
 
 #. type: Content of: <reference><title>
 #: sssd.conf.5.xml:10 sssd-ldap.5.xml:5 pam_sss.8.xml:5 pam_sss_gss.8.xml:5
@@ -211,14 +211,6 @@ msgstr "CONFIGURAÇÃO FORNECIDA PELO FORNECEDOR"
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd.conf.5.xml:111
-#, fuzzy
-#| msgid ""
-#| "The vendor provided configuration file is installed in "
-#| "<filename>&sssd_vendor_dir;/sssd.conf</filename>, but this file must not "
-#| "be directly edited. It can be completely masked by creating the system "
-#| "specific configuration file <filename>&sssd_conf_dir;/sssd.conf</"
-#| "filename>, or partly overriden by creating config snippets in "
-#| "<filename>&sssd_conf_dir;/conf.d</filename> directory."
 msgid ""
 "The vendor provided configuration file is installed in "
 "<filename>&sssd_vendor_dir;/sssd.conf</filename>, but this file must not be "
@@ -1054,20 +1046,6 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:649
-#, fuzzy
-#| msgid ""
-#| "Please, note that when this option is set the output format of all "
-#| "commands is always fully-qualified even when using short names for "
-#| "input.  In case the administrator wants the output not fully-qualified, "
-#| "the full_name_format option can be used as shown below: "
-#| "<quote>full_name_format=%1$s</quote> However, keep in mind that during "
-#| "login, login applications often canonicalize the username by calling "
-#| "<citerefentry> <refentrytitle>getpwnam</refentrytitle> <manvolnum>3</"
-#| "manvolnum> </citerefentry> which, if a shortname is returned for a "
-#| "qualified input (while trying to reach a user which exists in multiple "
-#| "domains) might re-route the login attempt into the domain which uses "
-#| "shortnames, making this workaround totally not recommended in cases where "
-#| "usernames may overlap between domains."
 msgid ""
 "Please note that when this option is set the output format of all commands "
 "is always fully-qualified even when using short names for input.  In case "
@@ -1081,7 +1059,7 @@ msgid ""
 "domain which uses shortnames, making this workaround totally not recommended "
 "in cases where usernames may overlap between domains."
 msgstr ""
-"Por favor, note que quando esta opção está definida o formato de saída de "
+"Por favor note que quando esta opção está definida o formato de saída de "
 "todos os comandos é sempre totalmente-qualificado mesmo quando se usa nomes "
 "curtos para a entrada. No caso do administrador querer os resultados não "
 "totalmente-qualificados, a opção full_name_format pode ser usada como "
@@ -1146,6 +1124,10 @@ msgid ""
 "etc. Setting the option in a service section overrides the global value for "
 "that service."
 msgstr ""
+"Isto também pode ser definido globalmente na secção <quote>[sssd]</quote>, "
+"ou para um serviço ou respondedor específico, <quote>[nss]</quote>, <quote>"
+"[kcm]</quote>, etc. Definir a opção numa secção de serviço sobrepõe o valor "
+"global para esse serviço."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:711
@@ -1153,6 +1135,8 @@ msgid ""
 "Take a note that <quote>sssd_kcm</quote> reads only its own <quote>[kcm]</"
 "quote> section and always ignores the global setting."
 msgstr ""
+"Tome nota que o <quote>sssd_kcm</quote> lê apenas o a sua própria secção "
+"<quote>[kcm]</quote> e ignora sempre a definição global."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:716
@@ -1652,28 +1636,15 @@ msgstr "override_shell (string)"
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1038
-#, fuzzy
-#| msgid ""
-#| "Override the login shell for all users. This option supersedes any other "
-#| "shell options if it takes effect and can be set either in the [nss] "
-#| "section or per-domain."
 msgid ""
 "Override the login shell for all users. This option can be set either in the "
 "[nss] section or per-domain."
 msgstr ""
-"Sobrepõe a shell de login para todos os utilizadores. Esta opção suplanta "
-"quaisquer outras opções de shell se tomar efeito e pode ser definida ou na "
-"secção [nss] ou por-domínio."
+"Sobrepõe a shell de login para todos os utilizadores. Esta opção pode ser "
+"definida ou na secção [nss] ou por-domínio."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1042
-#, fuzzy
-#| msgid ""
-#| "Please note, the home directory from a specific override for the user, "
-#| "either locally (see <citerefentry><refentrytitle>sss_override</"
-#| "refentrytitle> <manvolnum>8</manvolnum></citerefentry>) or centrally "
-#| "managed IPA id-overrides, has a higher precedence and will be used "
-#| "instead of the value given by override_homedir."
 msgid ""
 "Please note, the login shell from a specific override for the user, either "
 "locally (see <citerefentry><refentrytitle>sss_override</refentrytitle> "
@@ -1681,11 +1652,11 @@ msgid ""
 "overrides, has a higher precedence and will be used instead of the value "
 "given by override_shell."
 msgstr ""
-"Por favor note, o directório home duma sobreposição específica para o "
+"Por favor note, a shell de login duma sobreposição específica para o "
 "utilizador, seja localmente (veja <citerefentry><refentrytitle>sss_override</"
 "refentrytitle> <manvolnum>8</manvolnum></citerefentry>) ou centralmente "
-"gerida por id-overrides de IPA , tem uma precedência mais alta e será usada "
-"em vez do valor dado por override_homedir."
+"gerida por id-overrides de IPA, tem uma precedência mais alta e será usada "
+"em vez do valor dado por override_shell."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1050
@@ -1735,11 +1706,6 @@ msgstr "O asterisco (*) pode ser usado para permitir qualquer shell."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1079
-#, fuzzy
-#| msgid ""
-#| "The (*) is useful if you want to use shell_fallback in case that user's "
-#| "shell is not in <quote>/etc/shells</quote> and maintaining list of all "
-#| "allowed shells in allowed_shells would be to much overhead."
 msgid ""
 "The (*) is useful if you want to use shell_fallback in case that user's "
 "shell is not in <quote>/etc/shells</quote> and maintaining list of all "
@@ -1747,7 +1713,7 @@ msgid ""
 msgstr ""
 "O (*) é útil se você desejar usar shell_fallback no caso da shell do "
 "utilizador não esteja em <quote>/etc/shells</quote> e mantendo a lista de "
-"todas as shells permitidas em allowed_shells seria grande sobrecarga."
+"todas as shells permitidas em allowed_shells seria demasiada sobrecarga."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1086
@@ -1988,10 +1954,6 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1292
-#, fuzzy
-#| msgid ""
-#| "To make configuration more easy the NSS responder will check the InfoPipe "
-#| "option if it is not set for the NSS responder."
 msgid ""
 "To make configuration easier the NSS responder will check the InfoPipe "
 "option if it is not set for the NSS responder."
@@ -2139,16 +2101,12 @@ msgstr "pam_verbosity (inteiro)"
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1394
-#, fuzzy
-#| msgid ""
-#| "Controls what kind of messages are shown to the user during "
-#| "authentication. The higher the number to more messages are displayed."
 msgid ""
 "Controls what kind of messages are shown to the user during authentication. "
 "The higher the number, the more messages are displayed."
 msgstr ""
 "Contra que tipo de mensagens são mostradas ao utilizador durante a "
-"autenticação. Quanto mais alto o número mais mensagens são mostradas."
+"autenticação. Quanto mais alto o número, mais mensagens são mostradas."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1399
@@ -2417,16 +2375,12 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1579
-#, fuzzy
-#| msgid ""
-#| "none (Untrusted users are not allowed to access any domains PAM in "
-#| "responder.)"
 msgid ""
 "none (Untrusted users are not allowed to access any domains in PAM "
 "responder.)"
 msgstr ""
 "none (Utilizadores não de confiança não têm permissão de acesso a nenhum "
-"domínio PAM no respondedor.)"
+"domínio no respondedor PAM.)"
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1583 sssd.conf.5.xml:1608 sssd.conf.5.xml:1627
@@ -4116,12 +4070,6 @@ msgstr "enumerate (booleano)"
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:2740
-#, fuzzy
-#| msgid ""
-#| "Determines if a domain can be enumerated, that is, whether the domain can "
-#| "list all the users and group it contains. Note that it is not required to "
-#| "enable enumeration in order for secondary groups to be displayed. This "
-#| "parameter can have one of the following values:"
 msgid ""
 "Determines if a domain can be enumerated, that is, whether the domain can "
 "list all the users and groups it contains. Note that it is not required to "
@@ -4825,34 +4773,27 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:3238
-#, fuzzy
-#| msgid ""
-#| "Default: FALSE (TRUE for trusted domain/sub-domains or if "
-#| "default_domain_suffix is used)"
 msgid ""
 "Default: FALSE (TRUE for trusted domain/sub-domains or if "
 "default_domain_suffix is used<phrase condition=\"with_idp_provider\"> or if "
 "id_provider = idp</phrase>)"
 msgstr ""
 "Predefinição: FALSE (TRUE para domínios/sub-domínios ou se "
-"default_domain_suffix for usado)"
+"default_domain_suffix for usado<phrase condition=\"with_idp_provider\"> ou "
+"se id_provider = idp</phrase>)"
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:3244
-#, fuzzy
-#| msgid ""
-#| "For a detailed syntax reference, refer to the <quote>FILE FORMAT</quote> "
-#| "section of the <citerefentry> <refentrytitle>sssd.conf</refentrytitle> "
-#| "<manvolnum>5</manvolnum> </citerefentry> manual page."
 msgid ""
 "For details about fully qualified names with the IdP provider, see the "
 "<quote>FULLY QUALIFIED NAMES</quote> section of <citerefentry> "
 "<refentrytitle>sssd-idp</refentrytitle> <manvolnum>5</manvolnum> </"
 "citerefentry>."
 msgstr ""
-"Para uma referência detalhada de sintaxe, consulte a secção <quote>FORMATO "
-"DE FICHEIRO</quote> do manual <citerefentry> <refentrytitle>sssd.conf</"
-"refentrytitle> <manvolnum>5</manvolnum> </citerefentry>."
+"Para detalhes sobre nomes totalmente qualificados com o provedor IdP, veja a "
+"secção <quote>NOMES TOTALMENTE QUALIFICADOS</quote> do <citerefentry> "
+"<refentrytitle>sssd-idp</refentrytitle> <manvolnum>5</manvolnum> </"
+"citerefentry>."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><term>
 #: sssd.conf.5.xml:3255
@@ -6128,16 +6069,6 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:4254
-#, fuzzy
-#| msgid ""
-#| "There are three possible values for this option: match, only, enable. "
-#| "<quote>match</quote> is used to match offline and online states for "
-#| "Kerberos methods. <quote>only</quote> ignores the online methods and only "
-#| "offer the local ones. enable allows explicitly defining the methods for "
-#| "local authentication. As an example, <quote>enable:passkey</quote>, only "
-#| "enables passkey for local authentication. Multiple enable values should "
-#| "be comma-separated, such as <quote>enable:passkey, enable:smartcard</"
-#| "quote>"
 msgid ""
 "There are three possible values for this option: match, only, enable. "
 "<quote>match</quote> is used to match offline and online states for Kerberos "
@@ -6147,8 +6078,8 @@ msgid ""
 "passkey for local authentication. Multiple enable values should be comma-"
 "separated, such as <quote>enable:passkey, enable:smartcard</quote>"
 msgstr ""
-"Existem três valores possíveis para esta opção: match, only, enable. "
-"<quote>match</quote> é usada para corresponder estados offline e online para "
+"Existem três valores possíveis para esta opção: match, only, enable. <quote>"
+"match</quote> é usada para corresponder estados offline e online para "
 "métodos do Kerberos. <quote>only</quote> ignora os métodos online e apenas "
 "oferece os locais. enable permite definir explicitamente os métodos para "
 "autenticação local. Como exemplo, <quote>enable:passkey</quote>, apenas "
@@ -6524,20 +6455,6 @@ msgstr "Domínios Application"
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><para>
 #: sssd.conf.5.xml:4506
-#, fuzzy
-#| msgid ""
-#| "SSSD, with its D-Bus interface (see <citerefentry> <refentrytitle>sssd-"
-#| "ifp</refentrytitle> <manvolnum>5</manvolnum> </citerefentry>) is "
-#| "appealing to applications as a gateway to an LDAP directory where users "
-#| "and groups are stored. However, contrary to the traditional SSSD "
-#| "deployment where all users and groups either have POSIX attributes or "
-#| "those attributes can be inferred from the Windows SIDs, in many cases the "
-#| "users and groups in the application support scenario have no POSIX "
-#| "attributes.  Instead of setting a <quote>[domain/<replaceable>NAME</"
-#| "replaceable>]</quote> section, the administrator can set up an "
-#| "<quote>[application/<replaceable>NAME</replaceable>]</quote> section that "
-#| "internally represents a domain with type <quote>application</quote> "
-#| "optionally inherits settings from a tradition SSSD domain."
 msgid ""
 "SSSD, with its D-Bus interface (see <citerefentry> <refentrytitle>sssd-ifp</"
 "refentrytitle> <manvolnum>5</manvolnum> </citerefentry>) is appealing to "
@@ -7032,7 +6949,7 @@ msgid ""
 msgstr ""
 "valor booleano, se True incita uma mensagem e espera antes de testar a "
 "presença dum dispositivo passkey.  Recomendado se o seu dispositivo não "
-"tiver um gatilho táctico."
+"tiver um gatilho táctil."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para><variablelist><varlistentry><term>
 #: sssd.conf.5.xml:4801 sssd.conf.5.xml:4851
@@ -7185,11 +7102,6 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd.conf.5.xml:4908
-#, fuzzy
-#| msgid ""
-#| "It is possible to add a subsection for specific PAM services, e.g. "
-#| "<quote>[prompting/password/sshd]</quote> to individual change the "
-#| "prompting for this service."
 msgid ""
 "It is possible to add a subsection for specific PAM services, e.g. "
 "<quote>[prompting/password/sshd]</quote> to individually change the "
@@ -7281,14 +7193,6 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd.conf.5.xml:4947
-#, fuzzy
-#| msgid ""
-#| "2. The following example shows configuration of IPA AD trust where the AD "
-#| "forest consists of two domains in a parent-child structure.  Suppose IPA "
-#| "domain (ipa.com) has trust with AD domain(ad.com).  ad.com has child "
-#| "domain (child.ad.com). To enable shortnames in the child domain the "
-#| "following configuration should be used.  <placeholder "
-#| "type=\"programlisting\" id=\"0\"/>"
 msgid ""
 "2. The following example shows configuration of IPA AD trust where the AD "
 "forest consists of two domains in a parent-child structure.  Suppose IPA "
@@ -8216,16 +8120,6 @@ msgstr "Desactiva a obtenção de alcance Active Directory."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap.5.xml:739
-#, fuzzy
-#| msgid ""
-#| "Active Directory limits the number of members that can be retrieved in a "
-#| "single lookup using the MaxValRange policy, which defaults to 1500 "
-#| "members. If a group contains more than 1500 members, the reply includes "
-#| "an AD-specific range extension. When enabled, this option prevents SSSD "
-#| "from parsing the range extension. As a result large groups will appear as "
-#| "they have no members.  This option does not enable SSSD to read "
-#| "subsequent ranges. To retrieve all members of a group, you must increase "
-#| "the MaxValRange setting in Active Directory."
 msgid ""
 "Active Directory limits the number of members that can be retrieved in a "
 "single lookup using the MaxValRange policy, which defaults to 1500 members. "
@@ -8237,11 +8131,9 @@ msgstr ""
 "Active Directory limita o número de membros que podem ser obtidos numa única "
 "pesquisa usando a política MaxValRange, que vem predefinida para 1500 "
 "membros. Se um grupo conter mais de 1500 membros, a resposta inclui uma "
-"extensão de alcance específica de AD, Quando ativa, esta opção previne o "
+"extensão de alcance específica de AD. Quando ativa, esta opção previne o "
 "SSSD de analisar a extensão do alcance. Como resultado os grupos grandes "
-"irão aparecer como se não tivessem membros.  Esta opção não ativa o SSSD a "
-"ler alcances subsequentes. Para obter todos os membros de um grupo, você tem "
-"de aumentar a definição MaxValRange no Active Directory."
+"irão aparecer como se não tivessem membros."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap.5.xml:749
@@ -8250,13 +8142,15 @@ msgid ""
 "to complete information.  The maximum number of queries is controlled by the "
 "<emphasis>ldap_range_retrieval_max_steps</emphasis> parameter."
 msgstr ""
+"Por predefinição, o SSSD efetua consultas adicionais para obter gamas "
+"subsequentes e para completar a informação.  O número máximo de consultas é "
+"controlado pelo parâmetro <emphasis>ldap_range_retrieval_max_steps</emphasis>"
+"."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><term>
 #: sssd-ldap.5.xml:762
-#, fuzzy
-#| msgid "idmap_range_max (integer)"
 msgid "ldap_range_retrieval_max_steps (integer)"
-msgstr "idmap_range_max (inteiro)"
+msgstr "ldap_range_retrieval_max_steps (inteiro)"
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap.5.xml:765
@@ -8264,6 +8158,9 @@ msgid ""
 "Maximum number of range retrieval steps SSSD will perform when fetching "
 "multi-valued attributes that exceed the Active Directory MaxValRange limit."
 msgstr ""
+"Número máximo de passos de recuperação de gama que o SSSD vai efetuar que "
+"busca atributos de multi-valor que excedem o limite MaxValRange do Active "
+"Directory."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap.5.xml:770
@@ -8273,6 +8170,10 @@ msgid ""
 "suggesting to increase this value. Setting this option to 0 disables the "
 "limit."
 msgstr ""
+"Cada passo recupera um lote de valores adicional.  Se o limite for alcançado "
+"antes de todos os valores serem recuperados, o SSSD relata uma mensagem de "
+"erro crítico a sugerir aumentar este valor. Definir esta opção para 0 "
+"desativa o limite."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><term>
 #: sssd-ldap.5.xml:783
@@ -8304,6 +8205,17 @@ msgid ""
 "<refentrytitle>sssd-ad</refentrytitle> <manvolnum>5</manvolnum> </"
 "citerefentry>), both options are set to 0 automatically."
 msgstr ""
+"Por favor note que o Active Directory não permite múltiplas camadas de "
+"encriptação numa única ligação, isto é, SASL assinado ou selado como pedido "
+"tipicamente pelo SASL/GSSAPI ou SASL/GSS-SPNEGO não pode ser usado se a "
+"ligação for protegida com TLS ou SSL. Se o StartTLS for usado (veja "
+"<emphasis>ldap_id_use_start_tls</emphasis>), ambos <emphasis>"
+"ldap_sasl_minssf</emphasis> e <emphasis>ldap_sasl_maxssf</emphasis> têm de "
+"ser definidos para 0 para permitir autenticação contra Active Directory. Se "
+"LDAPS for usado com o provedor AD (veja a opção <emphasis>ad_use_ldaps</"
+"emphasis> em <citerefentry> <refentrytitle>sssd-ad</refentrytitle> "
+"<manvolnum>5</manvolnum> </citerefentry>), ambas opções são definidas para 0 "
+"automaticamente."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap.5.xml:813 sssd-ldap.5.xml:850
@@ -8590,13 +8502,22 @@ msgid ""
 "emphasis> have to be set to 0 because the connection is already protected by "
 "TLS."
 msgstr ""
+"Por favor note que o Active Directory não permite múltiplas camadas de "
+"encriptação numa única ligação. Como SASL/GSSAPI ou SASL/GSS-SPNEGO, os "
+"quais são usados para autenticação pelo provedor AD por predefinição ou pelo "
+"provedor LDAP se <emphasis>ldap_sasl_mech</emphasis> estiver definido de "
+"acordo com isso, o pedido típico de assinatura ou selo SASL, o vínculo "
+"contra Active Directory pode falhar com <quote>Servidor é incapaz de "
+"efetuar</quote> e uma mensagem como <quote>Não pode vincular usando "
+"assinatura/selo numa ligação na qual TLS ou SSL é efetivo</quote> se esta "
+"opção for usada. Neste caso <emphasis>ldap_sasl_minssf</emphasis> e "
+"<emphasis>ldap_sasl_maxssf</emphasis> têm de ser definidos para 0 porque a "
+"ligação já está protegida por TLS."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap.5.xml:1066
-#, fuzzy
-#| msgid "Default: True (False for AD provider)"
 msgid "Default: true, false for the AD and IPA provider"
-msgstr "Predefinição: True (False para provedor AD)"
+msgstr "Predefinição: verdadeiro (falso para provedor AD e IPA)"
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><term>
 #: sssd-ldap.5.xml:1073
@@ -15941,14 +15862,6 @@ msgstr "Configurar SSSD para obter regras sudo"
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-sudo.5.xml:84
-#, fuzzy
-#| msgid ""
-#| "All configuration that is needed on SSSD side is to extend the list of "
-#| "<emphasis>services</emphasis> with \"sudo\" in [sssd] section of "
-#| "<citerefentry> <refentrytitle>sssd.conf</refentrytitle> <manvolnum>5</"
-#| "manvolnum> </citerefentry>. To speed up the LDAP lookups, you can also "
-#| "set search base for sudo rules using <emphasis>ldap_sudo_search_base</"
-#| "emphasis> option."
 msgid ""
 "All configuration that is needed on SSSD side is to extend the list of "
 "<emphasis>services</emphasis> with \"sudo\" in [sssd] section of "
@@ -15963,9 +15876,12 @@ msgstr ""
 "Toda a configuração que é necessária no lado SSSD é estender a lista de "
 "<emphasis>services</emphasis> com \"sudo\" na secção [sssd] de "
 "<citerefentry> <refentrytitle>sssd.conf</refentrytitle> <manvolnum>5</"
-"manvolnum> </citerefentry>. Para acelerar as procuras LDAP, você pode também "
-"definir uma base de busca para regras sudo usando a opção "
-"<emphasis>ldap_sudo_search_base</emphasis>."
+"manvolnum> </citerefentry>. Para segurança avançada se usar provedor LDAP ou "
+"AD é fortemente recomendado também definir a base de busca para regras do "
+"sudo usando a opção <emphasis>ldap_sudo_search_base</emphasis>. Além de "
+"acelerar as procuras do LDAP, isto restringe o conjunto de entradas LDAP que "
+"o SSSD aceita como regras sudo. Veja a secção <quote>CONSIDERAÇÕES DE "
+"SEGURANÇA</quote> em baixo."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-sudo.5.xml:97
@@ -16033,10 +15949,8 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><title>
 #: sssd-sudo.5.xml:130
-#, fuzzy
-#| msgid "SPECIAL SECTIONS"
 msgid "SECURITY CONSIDERATIONS"
-msgstr "SECÇÕES ESPECIAIS"
+msgstr "CONSIDERAÇÕES DE SEGURANÇA"
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-sudo.5.xml:132
@@ -16048,6 +15962,13 @@ msgid ""
 "create or modify such an entry anywhere under the configured search base can "
 "therefore grant themselves or others root privileges on the client machines."
 msgstr ""
+"O SSSD trata cada entrada com a classe de objeto de regra sudo (<emphasis>"
+"sudoRole</emphasis> por predefinição) encontrada sob <emphasis>"
+"ldap_sudo_search_base</emphasis> como uma regra sudo válida e aplica-a no "
+"cliente. O SSSD não faz, e não consegue, verificar quem criou ou modificou a "
+"regra. Qualquer pessoa que seja capaz de criar ou modificar tal entrada em "
+"qualquer ponto sob a base de busca configurada pode assim conceder a si, ou "
+"a outros, privilégios de root nas máquinas cliente."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-sudo.5.xml:142
@@ -16060,6 +15981,14 @@ msgid ""
 "service tools, delegated administrators or other services are allowed to "
 "create entries or to add object classes to existing entries."
 msgstr ""
+"A base de busca deve apontar apenas a um contentor onde o acesso de escrita "
+"(criar, modificar, mover ou renomear entradas) é limitado aos "
+"administradores de confiança para gerirem regras sudo. Em particular, não "
+"defina <emphasis>ldap_sudo_search_base</emphasis> para o DN base do "
+"diretório (ex. dc=example,dc=com) nem para qualquer outra sub-árvore onde os "
+"utilizadores normais, ferramentas de auto-atendimento, administradores "
+"delegados ou outros serviços tenham permissão de criar entradas ou adicionar "
+"classes de objeto às entradas existentes."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-sudo.5.xml:152
@@ -16074,6 +16003,14 @@ msgid ""
 "ou=sudoers,dc=example,dc=com, and to review the access control on that "
 "container."
 msgstr ""
+"Note que com os provedores LDAP e AD, se <emphasis>ldap_sudo_search_base</"
+"emphasis> não estiver definido, predefine para o valor de <emphasis>"
+"ldap_search_base</emphasis>, que por sua vez predefine para o DN base "
+"descoberto a partir do RootDSE do servidor.  Nesse caso o SSSD procura na "
+"árvore de directórios completa por regras sudo. Assim os administradores são "
+"encorajados a definir sempre <emphasis>ldap_sudo_search_base</emphasis> "
+"explicitamente para um contentor dedicado, tal como "
+"ou=sudoers,dc=example,dc=com, e a rever o controle de acesso nesse contentor."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-sudo.5.xml:163
@@ -16082,6 +16019,9 @@ msgid ""
 "(cn=sudo,$SUFFIX), whose content is protected by the IPA access control. "
 "Overriding it with a broader search base weakens this protection."
 msgstr ""
+"Com o provedor IPA, a base de busca predefinida é a árvore sudo nativa do "
+"IPA (cn=sudo,$SUFFIX), cujo conteúdo é protegido pelo controle de acesso do "
+"IPA. Sobrepor isso com uma base de busca mais larga enfraquece esta proteção."
 
 #. type: Content of: <reference><refentry><refsect1><title>
 #: sssd-sudo.5.xml:171
@@ -16243,19 +16183,16 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-sudo.5.xml:270
-#, fuzzy
-#| msgid ""
-#| "2. <emphasis>Set ldap_sudo_search_base</emphasis>. Set the search base to "
-#| "the container that holds the sudo rules to limit the scope of the lookup."
 msgid ""
 "2. <emphasis>Set ldap_sudo_search_base</emphasis>. Set the search base to "
 "the container that holds the sudo rules to limit the scope of the lookup. "
 "This is also important for security, see the <quote>SECURITY CONSIDERATIONS</"
 "quote> section."
 msgstr ""
-"2. <emphasis>Definir ldap_sudo_search_base</emphasis>. Definir a base de "
+"2. <emphasis>Definir ldap_sudo_search_base</emphasis>. Define a base de "
 "busca para o contentor que guarda as regras sudo para limitar o escopo da "
-"procura."
+"procura. Isto também é importante para segurança, veja a secção <quote>"
+"CONSIDERAÇÕES DE SEGURANÇA</quote>."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-sudo.5.xml:276
@@ -16270,11 +16207,11 @@ msgid ""
 msgstr ""
 "3. <emphasis>Definir intervalo de refrescamento full e smart</emphasis>. Se "
 "as suas regras sudo não mudam com frequência e você não requer actualizações "
-"rápidas ou regras em cache nos seus clientes, você pode considerar aumentar "
-"<emphasis>ldap_sudo_full_refresh_interval</emphasis> e "
-"<emphasis>ldap_sudo_smart_refresh_interval</emphasis>. Você pode também "
-"considerar desactivar o refrescamento smart ao definir "
-"<emphasis>ldap_sudo_smart_refresh_interval = 0</emphasis>."
+"rápidas ou regras em cache nos seus clientes, pode considerar aumentar "
+"<emphasis>ldap_sudo_full_refresh_interval</emphasis> e <emphasis>"
+"ldap_sudo_smart_refresh_interval</emphasis>. Pode também considerar "
+"desactivar o refrescamento smart ao definir <emphasis>"
+"ldap_sudo_smart_refresh_interval = 0</emphasis>."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-sudo.5.xml:285
@@ -16283,7 +16220,7 @@ msgid ""
 "value of <emphasis>ldap_sudo_random_offset</emphasis> to distribute the load "
 "on the server better."
 msgstr ""
-"4. Se você tem um grande número de clientes, você pode considerar aumentar o "
+"4. Se você tem um grande número de clientes, pode considerar aumentar o "
 "valor de <emphasis>ldap_sudo_random_offset</emphasis> para distribuir melhor "
 "a carga no servidor."
 
@@ -16349,7 +16286,7 @@ msgstr ""
 #. type: Content of: <reference><refentry><refsect1><title>
 #: sssd-idp.5.xml:54
 msgid "FULLY QUALIFIED NAMES"
-msgstr ""
+msgstr "NOMES TOTALMENTE QUALIFICADOS"
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-idp.5.xml:56
@@ -16359,6 +16296,11 @@ msgid ""
 "names conflict with local system groups. Fully qualified names keep IdP "
 "groups distinct from local groups."
 msgstr ""
+"O provedor IdP define <quote>use_fully_qualified_names</quote> para "
+"verdadeiro por predefinição.  Os provedores de identidade podem permitir que "
+"utilizadores normais criem grupos cujos nomes entrem em conflito com grupos "
+"do sistema local. Os nomes totalmente qualificados mantêm os grupos IdP "
+"distintos dos grupos locais."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-idp.5.xml:63
@@ -16371,6 +16313,14 @@ msgid ""
 "quote> or <quote>libvirt@entra_id</quote> for an SSSD domain named "
 "<quote>entra_id</quote>, keeping them distinct from the local groups."
 msgstr ""
+"Por exemplo, Entra ID permite a utilizadores normais criarem grupos de "
+"segurança por predefinição. Um utilizador pode criar um grupo chamado <quote>"
+"wheel</quote> ou <quote>libvirt</quote>, nomes usados por grupos de sistema "
+"local que concedem acesso de root a <command>sudo</command> ou regras "
+"polkit. Com os nomes totalmente qualificados ativos, o SSSD reporta estes "
+"grupos como <quote>wheel@entra_id</quote> ou <quote>libvirt@entra_id</quote> "
+"para um domínio SSSD chamado <quote>entra_id</quote>, mantendo-os distintos "
+"dos grupos locais."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-idp.5.xml:75
@@ -16382,6 +16332,13 @@ msgid ""
 "qualified names when conflicting groups exist, or users can create such "
 "groups, is a misconfiguration of SSSD."
 msgstr ""
+"Antes de definir <quote>use_fully_qualified_names = false</quote>, os "
+"administradores têm de verificar que nenhuns nomes de grupo IdP fazem "
+"conflito com nomes de grupos do sistema local e que o utilizadores normais "
+"não podem criar grupos eles próprios. Nomes em conflito podem resultar em "
+"comportamentos não definidos. Desativar os nomes totalmente qualificados "
+"quando existem grupos em conflito, ou os utilizadores poderem criar tais "
+"grupos, é uma má configuração do SSSD."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-idp.5.xml:85
@@ -16393,6 +16350,13 @@ msgid ""
 "or permissions allowing them to create groups. SSSD does not check this "
 "policy automatically."
 msgstr ""
+"Para Entra ID, isto inclui verificar que a propriedade de política de "
+"autorização <quote>defaultUserRolePermissions.allowedToCreateSecurityGroups</"
+"quote> é definida para <quote>false</quote>. Esta propriedade controla a "
+"função de utilizador predefinida; os administradores também têm que "
+"verificar que os utilizadores normais não têm funções adicionais ou "
+"permissões que lhes permita criarem grupos. O SSSD não verifica esta "
+"política automaticamente."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-idp.5.xml:94
@@ -16403,6 +16367,12 @@ msgid ""
 "<refentrytitle>sssd.conf</refentrytitle> <manvolnum>5</manvolnum> </"
 "citerefentry> for details. These options filter name-based lookups only."
 msgstr ""
+"Quando se define <quote>use_fully_qualified_names = false</quote>, os "
+"administradores devem adicionar os nomes de utilizadores locais a <quote>"
+"filter_users</quote> e os nomes de grupos locais a <quote>filter_groups</"
+"quote>. Veja <citerefentry> <refentrytitle>sssd.conf</refentrytitle> "
+"<manvolnum>5</manvolnum> </citerefentry> para detalhes. Estas opções filtram "
+"apenas as procuras baseadas em nomes."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><term>
 #: sssd-idp.5.xml:115

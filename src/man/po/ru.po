@@ -9,8 +9,8 @@ msgstr ""
 "Project-Id-Version: sssd-docs 2.3.0\n"
 "Report-Msgid-Bugs-To: sssd-devel@redhat.com\n"
 "POT-Creation-Date: 2026-12-21 17:22+0000\n"
-"PO-Revision-Date: 2026-11-05 13:56+0000\n"
-"Last-Translator: Andrei Stepanov <adem4ik@gmail.com>\n"
+"PO-Revision-Date: 2026-12-25 11:02+0000\n"
+"Last-Translator: Elena Mishina <lepata@basealt.ru>\n"
 "Language-Team: Russian <https://translate.fedoraproject.org/projects/sssd/"
 "sssd-manpage-master/ru/>\n"
 "Language: ru\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
-"X-Generator: Weblate 2026.11.1\n"
+"X-Generator: Weblate 2026.12.2\n"
 
 #. type: Content of: <reference><title>
 #: sssd.conf.5.xml:10 sssd-ldap.5.xml:5 pam_sss.8.xml:5 pam_sss_gss.8.xml:5
@@ -214,14 +214,6 @@ msgstr "КОНФИГУРАЦИЯ, ПРЕДОСТАВЛЯЕМАЯ ПОСТАВЩ�
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd.conf.5.xml:111
-#, fuzzy
-#| msgid ""
-#| "The vendor provided configuration file is installed in "
-#| "<filename>&sssd_vendor_dir;/sssd.conf</filename>, but this file must not "
-#| "be directly edited. It can be completely masked by creating the system "
-#| "specific configuration file <filename>&sssd_conf_dir;/sssd.conf</"
-#| "filename>, or partly overriden by creating config snippets in "
-#| "<filename>&sssd_conf_dir;/conf.d</filename> directory."
 msgid ""
 "The vendor provided configuration file is installed in "
 "<filename>&sssd_vendor_dir;/sssd.conf</filename>, but this file must not be "
@@ -230,11 +222,11 @@ msgid ""
 "overridden by creating config snippets in <filename>&sssd_conf_dir;/conf.d</"
 "filename> directory."
 msgstr ""
-"Файл конфигурации, предоставляемый поставщиком, устанавливается в "
-"<filename>&sssd_vendor_dir;/sssd.conf</filename>, но этот файл не должен "
-"редактироваться напрямую. Его можно полностью перекрыть, создав "
-"общесистемный файл конфигурации <filename>&sssd_conf_dir;/sssd.conf</"
-"filename>, или частично переопределить, создав фрагменты конфигурации в "
+"Файл конфигурации, предоставляемый поставщиком, устанавливается в <filename>"
+"&sssd_vendor_dir;/sssd.conf</filename>, однако его не следует редактировать "
+"непосредственно. Этот файл можно полностью перекрыть, создав общесистемный "
+"файл конфигурации <filename>&sssd_conf_dir;/sssd.conf</filename>, или "
+"частично переопределить его настройки, создав фрагменты конфигурации в "
 "каталоге <filename>&sssd_conf_dir;/conf.d</filename>."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><title>
@@ -1058,20 +1050,6 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:649
-#, fuzzy
-#| msgid ""
-#| "Please, note that when this option is set the output format of all "
-#| "commands is always fully-qualified even when using short names for "
-#| "input.  In case the administrator wants the output not fully-qualified, "
-#| "the full_name_format option can be used as shown below: "
-#| "<quote>full_name_format=%1$s</quote> However, keep in mind that during "
-#| "login, login applications often canonicalize the username by calling "
-#| "<citerefentry> <refentrytitle>getpwnam</refentrytitle> <manvolnum>3</"
-#| "manvolnum> </citerefentry> which, if a shortname is returned for a "
-#| "qualified input (while trying to reach a user which exists in multiple "
-#| "domains) might re-route the login attempt into the domain which uses "
-#| "shortnames, making this workaround totally not recommended in cases where "
-#| "usernames may overlap between domains."
 msgid ""
 "Please note that when this option is set the output format of all commands "
 "is always fully-qualified even when using short names for input.  In case "
@@ -1085,19 +1063,19 @@ msgid ""
 "domain which uses shortnames, making this workaround totally not recommended "
 "in cases where usernames may overlap between domains."
 msgstr ""
-"Обратите внимание: когда этот параметр задан, для вывода всех команд будет "
-"использоваться полный формат, даже если во входных данных использовались "
-"краткие имена . Если администратору не требуется полный формат, параметр "
-"full_name_format можно использовать следующим образом: "
-"<quote>full_name_format=%1$s</quote>. Но следует учитывать, что при входе "
-"приложения часто преобразуют имя пользователя в каноническую форму, вызывая "
-"программу <citerefentry> <refentrytitle>getpwnam</refentrytitle> "
-"<manvolnum>3</manvolnum> </citerefentry>, которая, если для входных данных в "
-"полной форме возвращается краткое имя (при попытке обработки данных "
-"пользователя, существующего в нескольких доменах), может перенаправить "
-"попытку входа в домен, который использует краткие имена; следовательно, "
-"такое использование параметра категорически не рекомендуется, когда имена "
-"пользователей в разных доменах могут быть одинаковыми."
+"Обратите внимание, если этот параметр задан, все команды всегда выводят "
+"имена в полном квалифицированном формате, даже если во входных данных "
+"используются краткие имена. Если администратору не требуется полный формат, "
+"параметр full_name_format можно использовать следующим образом: <quote>"
+"full_name_format=%1$s</quote>. Однако следует учитывать, что при входе в "
+"систему приложения часто приводят имя пользователя к канонической форме, "
+"вызывая функцию <citerefentry> <refentrytitle>getpwnam</refentrytitle> "
+"<manvolnum>3</manvolnum> </citerefentry>. Если при передаче полного имени "
+"функция возвращает краткое имя (например, при попытке обратиться к "
+"пользователю, существующему в нескольких доменах), это может привести к "
+"перенаправлению попытки входа в домен, в котором используются краткие имена. "
+"Поэтому данный способ категорически не рекомендуется, если в разных доменах "
+"могут существовать пользователи с одинаковыми именами."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:673 sssd.conf.5.xml:1104 sssd.conf.5.xml:1767
@@ -1150,6 +1128,11 @@ msgid ""
 "etc. Setting the option in a service section overrides the global value for "
 "that service."
 msgstr ""
+"Этот параметр также можно задать глобально в секции <quote>[sssd]</quote> "
+"или отдельно для конкретной службы или ответчика, например в секции <quote>"
+"[nss]</quote>, <quote>[kcm]</quote> и т. д. Значение параметра, заданное в "
+"секции службы или ответчика, имеет приоритет над глобальным значением для "
+"соответствующей службы или ответчика."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:711
@@ -1157,6 +1140,9 @@ msgid ""
 "Take a note that <quote>sssd_kcm</quote> reads only its own <quote>[kcm]</"
 "quote> section and always ignores the global setting."
 msgstr ""
+"Обратите внимание, что <quote>sssd_kcm</quote> считывает настройки только из "
+"собственной секции <quote>[kcm]</quote> и всегда игнорирует глобальное "
+"значение параметра."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:716
@@ -1395,9 +1381,9 @@ msgid ""
 "if they are requested beyond a percentage of the entry_cache_timeout value "
 "for the domain."
 msgstr ""
-"Можно настроить кэш записей на автоматическое обновление записей в фоновом "
-"режиме, если запрос о них поступает в срок, определённый в процентах от "
-"значения entry_cache_timeout для домена."
+"Можно настроить кэш записей на автоматическое обновление в фоновом режиме, "
+"если запрос записи поступает после истечения заданной доли времени, "
+"определяемой значением параметра entry_cache_timeout для домена."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:877
@@ -1660,29 +1646,16 @@ msgstr "override_shell (строка)"
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1038
-#, fuzzy
-#| msgid ""
-#| "Override the login shell for all users. This option supersedes any other "
-#| "shell options if it takes effect and can be set either in the [nss] "
-#| "section or per-domain."
 msgid ""
 "Override the login shell for all users. This option can be set either in the "
 "[nss] section or per-domain."
 msgstr ""
 "Переопределить командную оболочку входа для всех пользователей. Этот "
-"параметр имеет приоритет над любыми другими параметрами оболочки, когда "
-"действует. Его возможно установить либо в разделе [nss], либо для каждого "
-"домена отдельно."
+"параметр можно установить либо в разделе [nss], либо для каждого домена "
+"отдельно."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1042
-#, fuzzy
-#| msgid ""
-#| "Please note, the home directory from a specific override for the user, "
-#| "either locally (see <citerefentry><refentrytitle>sss_override</"
-#| "refentrytitle> <manvolnum>8</manvolnum></citerefentry>) or centrally "
-#| "managed IPA id-overrides, has a higher precedence and will be used "
-#| "instead of the value given by override_homedir."
 msgid ""
 "Please note, the login shell from a specific override for the user, either "
 "locally (see <citerefentry><refentrytitle>sss_override</refentrytitle> "
@@ -1690,12 +1663,12 @@ msgid ""
 "overrides, has a higher precedence and will be used instead of the value "
 "given by override_shell."
 msgstr ""
-"Обратите внимание, что домашний каталог из конкретного переопределения для "
-"пользователя, локально (см. <citerefentry><refentrytitle>sss_override</"
-"refentrytitle> <manvolnum>8</manvolnum></citerefentry>) или централизованно "
-"управляемых переопределений идентификаторов IPA, обладает более высоким "
-"приоритетом и будет использоваться вместо значения, указанного с помощью "
-"override_homedir."
+"Обратите внимание, оболочка входа в систему, заданная в индивидуальном "
+"переопределении для пользователя — локально (см. <citerefentry>"
+"<refentrytitle>sss_override</refentrytitle> <manvolnum>8</manvolnum></"
+"citerefentry>) или централизованно с помощью переопределений идентификаторов "
+"IPA, имеет более высокий приоритет и будет использоваться вместо значения, "
+"заданного параметром override_shell."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1050
@@ -1751,19 +1724,15 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1079
-#, fuzzy
-#| msgid ""
-#| "The (*) is useful if you want to use shell_fallback in case that user's "
-#| "shell is not in <quote>/etc/shells</quote> and maintaining list of all "
-#| "allowed shells in allowed_shells would be to much overhead."
 msgid ""
 "The (*) is useful if you want to use shell_fallback in case that user's "
 "shell is not in <quote>/etc/shells</quote> and maintaining list of all "
 "allowed shells in allowed_shells would be too much overhead."
 msgstr ""
-"Знаком (*) можно воспользоваться, чтобы использовать shell_fallback, когда "
-"оболочка пользователя отсутствует в файле <quote>/etc/shells</quote>, а "
-"ведение списка всех разрешённых оболочек в allowed_shells было бы излишним."
+"Символ (*) полезен, если требуется использовать значение параметра "
+"shell_fallback в тех случаях, когда оболочка пользователя не указана в файле "
+"<quote>/etc/shells</quote>, а ведение полного списка всех разрешённых "
+"оболочек в параметре allowed_shells было бы слишком трудоёмким."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1086
@@ -2005,16 +1974,13 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1292
-#, fuzzy
-#| msgid ""
-#| "To make configuration more easy the NSS responder will check the InfoPipe "
-#| "option if it is not set for the NSS responder."
 msgid ""
 "To make configuration easier the NSS responder will check the InfoPipe "
 "option if it is not set for the NSS responder."
 msgstr ""
-"Для упрощения настройки ответчик NSS проверит параметр InfoPipe на то, задан "
-"ли он для ответчика NSS."
+"Для упрощения настройки, если параметр не задан для ответчика NSS, "
+"используется значение соответствующего параметра, заданное для ответчика "
+"InfoPipe."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1297
@@ -2159,16 +2125,12 @@ msgstr "pam_verbosity (целое число)"
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1394
-#, fuzzy
-#| msgid ""
-#| "Controls what kind of messages are shown to the user during "
-#| "authentication. The higher the number to more messages are displayed."
 msgid ""
 "Controls what kind of messages are shown to the user during authentication. "
 "The higher the number, the more messages are displayed."
 msgstr ""
-"Управляет тем, какие сообщения будут показаны пользователю во время проверки "
-"подлинности. Чем больше число, тем больше сообщений будет показано."
+"Определяет, какие сообщения отображаются пользователю в процессе "
+"аутентификации. Чем выше значение, тем больше сообщений отображается."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1399
@@ -2437,16 +2399,12 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1579
-#, fuzzy
-#| msgid ""
-#| "none (Untrusted users are not allowed to access any domains PAM in "
-#| "responder.)"
 msgid ""
 "none (Untrusted users are not allowed to access any domains in PAM "
 "responder.)"
 msgstr ""
-"none (недоверенным пользователя запрещён доступ ко всем доменам в ответчике "
-"PAM)"
+"none (недоверенным пользователя запрещён доступ к любым доменам через "
+"ответчик PAM)"
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:1583 sssd.conf.5.xml:1608 sssd.conf.5.xml:1627
@@ -4147,22 +4105,17 @@ msgstr "enumerate (логическое значение)"
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:2740
-#, fuzzy
-#| msgid ""
-#| "Determines if a domain can be enumerated, that is, whether the domain can "
-#| "list all the users and group it contains. Note that it is not required to "
-#| "enable enumeration in order for secondary groups to be displayed. This "
-#| "parameter can have one of the following values:"
 msgid ""
 "Determines if a domain can be enumerated, that is, whether the domain can "
 "list all the users and groups it contains. Note that it is not required to "
 "enable enumeration in order for secondary groups to be displayed. This "
 "parameter can have one of the following values:"
 msgstr ""
-"Определяет, можно ли выполнить перечисление для домена, то есть может ли "
-"домен вывести перечень всех содержащихся в нём пользователей и групп. "
-"Обратите внимание, что перечисление не требуется включать для просмотра "
-"вторичных групп. Этот параметр может иметь одно из следующих значений:"
+"Определяет, может ли выполняться перечисление объектов домена, то есть "
+"получение полного списка пользователей и групп, содержащихся в домене. "
+"Обратите внимание, что для отображения дополнительных групп включать "
+"перечисление не требуется. Этот параметр может принимать одно из следующих "
+"значений:"
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:2748
@@ -4863,34 +4816,27 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:3238
-#, fuzzy
-#| msgid ""
-#| "Default: FALSE (TRUE for trusted domain/sub-domains or if "
-#| "default_domain_suffix is used)"
 msgid ""
 "Default: FALSE (TRUE for trusted domain/sub-domains or if "
 "default_domain_suffix is used<phrase condition=\"with_idp_provider\"> or if "
 "id_provider = idp</phrase>)"
 msgstr ""
-"По умолчанию: FALSE (TRUE для доверенных доменов/поддоменов или в случае "
-"использования default_domain_suffix)"
+"По умолчанию: FALSE (TRUE для доверенных доменов/поддоменов или при "
+"использовании параметра default_domain_suffix<phrase "
+"condition=\"with_idp_provider\"> или при id_provider = idp</phrase>)"
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:3244
-#, fuzzy
-#| msgid ""
-#| "For a detailed syntax reference, refer to the <quote>FILE FORMAT</quote> "
-#| "section of the <citerefentry> <refentrytitle>sssd.conf</refentrytitle> "
-#| "<manvolnum>5</manvolnum> </citerefentry> manual page."
 msgid ""
 "For details about fully qualified names with the IdP provider, see the "
 "<quote>FULLY QUALIFIED NAMES</quote> section of <citerefentry> "
 "<refentrytitle>sssd-idp</refentrytitle> <manvolnum>5</manvolnum> </"
 "citerefentry>."
 msgstr ""
-"Подробные сведения о синтаксисе доступны в разделе <quote>ФОРМАТ ФАЙЛА</"
-"quote> справочной страницы <citerefentry> <refentrytitle>sssd.conf</"
-"refentrytitle> <manvolnum>5</manvolnum> </citerefentry>."
+"Подробную информацию об использовании полных квалифицированных имён с "
+"поставщиком IdP см. в разделе <quote>ПОЛНЫЕ КВАЛИФИЦИРОВАННЫЕ ИМЕНА</quote> "
+"справочной страницы <citerefentry> <refentrytitle>sssd-idp</refentrytitle> "
+"<manvolnum>5</manvolnum> </citerefentry>."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><term>
 #: sssd.conf.5.xml:3255
@@ -6179,16 +6125,6 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:4254
-#, fuzzy
-#| msgid ""
-#| "There are three possible values for this option: match, only, enable. "
-#| "<quote>match</quote> is used to match offline and online states for "
-#| "Kerberos methods. <quote>only</quote> ignores the online methods and only "
-#| "offer the local ones. enable allows explicitly defining the methods for "
-#| "local authentication. As an example, <quote>enable:passkey</quote>, only "
-#| "enables passkey for local authentication. Multiple enable values should "
-#| "be comma-separated, such as <quote>enable:passkey, enable:smartcard</"
-#| "quote>"
 msgid ""
 "There are three possible values for this option: match, only, enable. "
 "<quote>match</quote> is used to match offline and online states for Kerberos "
@@ -6199,13 +6135,14 @@ msgid ""
 "separated, such as <quote>enable:passkey, enable:smartcard</quote>"
 msgstr ""
 "Для этого параметра предусмотрено три возможных значения: match, only, "
-"enable. <quote>match</quote> используется для установления соответствия "
-"между автономными и сетевыми состояниями методов Kerberos. <quote>only</"
-"quote> – игнорировать сетевые методы и предлагать только локальные. enable – "
-"позволяет явно определить методы локальной аутентификации. Например, "
-"<quote>enable:passkey</quote>, включает для локальной аутентификации только "
-"метод на основе ключа доступа. Несколько значений enable должны быть "
-"разделены запятыми, например, <quote>enable:passkey, enable:smartcard</quote>"
+"enable. <quote>match</quote> – используется для согласования автономного и "
+"сетевого режимов работы методов Kerberos. <quote>only</quote> – игнорирует "
+"методы, доступные в сетевом режиме, и предлагает только локальные методы. "
+"enable – позволяет явно указать методы, используемые для локальной "
+"аутентификации. Например, значение <quote>enable:passkey</quote> включает "
+"для локальной аутентификации только метод на основе ключа доступа. Несколько "
+"значений enable следует разделять запятыми, например: <quote>enable:passkey, "
+"enable:smartcard</quote>"
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd.conf.5.xml:4267
@@ -6579,20 +6516,6 @@ msgstr "Домены приложений"
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><para>
 #: sssd.conf.5.xml:4506
-#, fuzzy
-#| msgid ""
-#| "SSSD, with its D-Bus interface (see <citerefentry> <refentrytitle>sssd-"
-#| "ifp</refentrytitle> <manvolnum>5</manvolnum> </citerefentry>) is "
-#| "appealing to applications as a gateway to an LDAP directory where users "
-#| "and groups are stored. However, contrary to the traditional SSSD "
-#| "deployment where all users and groups either have POSIX attributes or "
-#| "those attributes can be inferred from the Windows SIDs, in many cases the "
-#| "users and groups in the application support scenario have no POSIX "
-#| "attributes.  Instead of setting a <quote>[domain/<replaceable>NAME</"
-#| "replaceable>]</quote> section, the administrator can set up an "
-#| "<quote>[application/<replaceable>NAME</replaceable>]</quote> section that "
-#| "internally represents a domain with type <quote>application</quote> "
-#| "optionally inherits settings from a tradition SSSD domain."
 msgid ""
 "SSSD, with its D-Bus interface (see <citerefentry> <refentrytitle>sssd-ifp</"
 "refentrytitle> <manvolnum>5</manvolnum> </citerefentry>) is appealing to "
@@ -6607,18 +6530,19 @@ msgid ""
 "<quote>application</quote> optionally inherits settings from a traditional "
 "SSSD domain."
 msgstr ""
-"SSSD, с его интерфейсом D-Bus (см. <citerefentry> <refentrytitle>sssd-ifp</"
-"refentrytitle> <manvolnum>5</manvolnum> </citerefentry>), обращается к "
-"программам как шлюз в каталог LDAP, где хранятся данные пользователей и "
-"групп. Впрочем, в отличие от традиционного формата работы SSSD, где все "
-"пользователи и группы имеют либо атрибуты POSIX, либо атрибуты, производные "
-"от SID Windows, во многих случаях пользователи и группы в сценарии поддержки "
-"приложений не имеют атрибутов POSIX.  Вместо установки раздела "
-"<quote>[domain/<replaceable>NAME</replaceable>]</quote> администратор может "
-"установить раздел <quote>[application/<replaceable>NAME</replaceable>]</"
-"quote>, который на внутреннем уровне представляет собой домен с типом "
-"<quote>application</quote>, который может наследовать параметры "
-"традиционного домена SSSD."
+"SSSD с интерфейсом D-Bus (см. <citerefentry> <refentrytitle>sssd-ifp</"
+"refentrytitle> <manvolnum>5</manvolnum> </citerefentry>) может "
+"использоваться приложениями в качестве шлюза к каталогу LDAP, в котором "
+"хранятся пользователи и группы. Однако, в отличие от традиционного сценария "
+"использования SSSD, при котором для всех пользователей и групп заданы "
+"атрибуты POSIX или эти атрибуты могут быть получены на основе "
+"идентификаторов безопасности Windows (SID), во многих случаях в сценарии "
+"поддержки приложений у пользователей и групп такие атрибуты отсутствуют. "
+"Вместо установки раздела <quote>[domain/<replaceable>NAME</replaceable>]</"
+"quote> администратор может настроить раздел <quote>[application/<replaceable>"
+"NAME</replaceable>]</quote>, который на внутреннем уровне представляет домен "
+"с типом <quote>application</quote> и при необходимости наследует настройки "
+"от обычного домена SSSD."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><para>
 #: sssd.conf.5.xml:4526
@@ -7242,19 +7166,13 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd.conf.5.xml:4908
-#, fuzzy
-#| msgid ""
-#| "It is possible to add a subsection for specific PAM services, e.g. "
-#| "<quote>[prompting/password/sshd]</quote> to individual change the "
-#| "prompting for this service."
 msgid ""
 "It is possible to add a subsection for specific PAM services, e.g. "
 "<quote>[prompting/password/sshd]</quote> to individually change the "
 "prompting for this service."
 msgstr ""
-"Возможно добавить подраздел для определённых служб PAM, например "
-"<quote>[prompting/password/sshd]</quote>; это позволяет изменить запрос "
-"конкретно для этой службы."
+"Можно добавить подраздел для отдельных служб PAM, например <quote>[prompting/"
+"password/sshd]</quote>, чтобы настроить запросы отдельно для этой службы."
 
 #. type: Content of: <reference><refentry><refsect1><title>
 #: sssd.conf.5.xml:4915 pam_sss_gss.8.xml:157 idmap_sss.8.xml:43
@@ -7337,14 +7255,6 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd.conf.5.xml:4947
-#, fuzzy
-#| msgid ""
-#| "2. The following example shows configuration of IPA AD trust where the AD "
-#| "forest consists of two domains in a parent-child structure.  Suppose IPA "
-#| "domain (ipa.com) has trust with AD domain(ad.com).  ad.com has child "
-#| "domain (child.ad.com). To enable shortnames in the child domain the "
-#| "following configuration should be used.  <placeholder "
-#| "type=\"programlisting\" id=\"0\"/>"
 msgid ""
 "2. The following example shows configuration of IPA AD trust where the AD "
 "forest consists of two domains in a parent-child structure.  Suppose IPA "
@@ -7353,11 +7263,12 @@ msgid ""
 "configuration should be used.  <placeholder type=\"programlisting\" id=\"0\"/"
 ">"
 msgstr ""
-"2. В следующем примере показана конфигурация доверия AD IPA, где лес AD "
-"состоит из двух доменов структуры «родитель — потомок». Предположим, что "
-"домен IPA (ipa.com) имеет отношения доверия с доменом AD (ad.com). У ad.com "
-"есть дочерний домен (child.ad.com). Чтобы включить краткие имена в дочернем "
-"домене, следует использовать следующую конфигурацию. <placeholder "
+"2. В следующем примере показана настройка доверительных отношений IPA с AD, "
+"в котором лес AD состоит из двух доменов, связанных отношением «родитель — "
+"потомок». Предположим, что для домена IPA (ipa.com) настроены доверительные "
+"отношения с доменом AD (ad.com), у которого есть дочерний домен "
+"(child.ad.com). Чтобы включить использование кратких имён в дочернем домене, "
+"необходимо использовать следующую конфигурацию: <placeholder "
 "type=\"programlisting\" id=\"0\"/>"
 
 #. type: Content of: <reference><refentry><refsect1><para><programlisting>
@@ -8286,16 +8197,6 @@ msgstr "Отключить получение диапазонов Active Direct
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap.5.xml:739
-#, fuzzy
-#| msgid ""
-#| "Active Directory limits the number of members that can be retrieved in a "
-#| "single lookup using the MaxValRange policy, which defaults to 1500 "
-#| "members. If a group contains more than 1500 members, the reply includes "
-#| "an AD-specific range extension. When enabled, this option prevents SSSD "
-#| "from parsing the range extension. As a result large groups will appear as "
-#| "they have no members.  This option does not enable SSSD to read "
-#| "subsequent ranges. To retrieve all members of a group, you must increase "
-#| "the MaxValRange setting in Active Directory."
 msgid ""
 "Active Directory limits the number of members that can be retrieved in a "
 "single lookup using the MaxValRange policy, which defaults to 1500 members. "
@@ -8310,9 +8211,7 @@ msgstr ""
 "участников, в ответе используется специфичное для AD расширение диапазона. "
 "При включении этого параметра SSSD не будет обрабатывать расширение "
 "диапазона. В результате большие группы будут отображаться как не имеющие "
-"участников. Этот параметр не позволяет SSSD считывать последующие диапазоны. "
-"Чтобы получить всех участников группы, необходимо увеличить значение "
-"MaxValRange в настройках Active Directory."
+"участников."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap.5.xml:749
@@ -8321,13 +8220,15 @@ msgid ""
 "to complete information.  The maximum number of queries is controlled by the "
 "<emphasis>ldap_range_retrieval_max_steps</emphasis> parameter."
 msgstr ""
+"По умолчанию SSSD выполняет дополнительные запросы для получения последующих "
+"диапазонов значений и дополнения информации. Максимальное количество "
+"запросов определяется параметром <emphasis>ldap_range_retrieval_max_steps</"
+"emphasis>."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><term>
 #: sssd-ldap.5.xml:762
-#, fuzzy
-#| msgid "idmap_range_max (integer)"
 msgid "ldap_range_retrieval_max_steps (integer)"
-msgstr "idmap_range_max (целое число)"
+msgstr "ldap_range_retrieval_max_steps (целое число)"
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap.5.xml:765
@@ -8335,6 +8236,9 @@ msgid ""
 "Maximum number of range retrieval steps SSSD will perform when fetching "
 "multi-valued attributes that exceed the Active Directory MaxValRange limit."
 msgstr ""
+"Максимальное количество шагов получения диапазонов значений, выполняемых "
+"SSSD при получении многозначных атрибутов, размер которых превышает "
+"ограничение Active Directory MaxValRange."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap.5.xml:770
@@ -8344,6 +8248,10 @@ msgid ""
 "suggesting to increase this value. Setting this option to 0 disables the "
 "limit."
 msgstr ""
+"На каждом шаге извлекается следующая порция значений. Если до получения всех "
+"значений достигается установленный предел, SSSD записывает в журнал "
+"критическое сообщение об ошибке с рекомендацией увеличить это значение. "
+"Установка значения 0 отключает ограничение."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><term>
 #: sssd-ldap.5.xml:783
@@ -8375,6 +8283,18 @@ msgid ""
 "<refentrytitle>sssd-ad</refentrytitle> <manvolnum>5</manvolnum> </"
 "citerefentry>), both options are set to 0 automatically."
 msgstr ""
+"Обратите внимание, что Active Directory не допускает использования "
+"нескольких уровней шифрования на одном соединении. Это означает, что "
+"механизмы SASL sign или seal, обычно используемые SASL/GSSAPI или SASL/GSS-"
+"SPNEGO, нельзя применять, если соединение защищено с помощью TLS или SSL. "
+"При использовании StartTLS (см. параметр <emphasis>ldap_id_use_start_tls</"
+"emphasis>), для обеспечения возможности аутентификации в Active Directory "
+"необходимо установить значения параметров <emphasis>ldap_sasl_minssf</"
+"emphasis> и <emphasis>ldap_sasl_maxssf</emphasis> равными 0. При "
+"использовании LDAPS с поставщиком AD (см. параметр <emphasis>ad_use_ldaps</"
+"emphasis> в справочной странице <citerefentry> <refentrytitle>sssd-ad</"
+"refentrytitle> <manvolnum>5</manvolnum> </citerefentry>), оба параметра "
+"автоматически устанавливаются в 0."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap.5.xml:813 sssd-ldap.5.xml:850
@@ -8665,13 +8585,23 @@ msgid ""
 "emphasis> have to be set to 0 because the connection is already protected by "
 "TLS."
 msgstr ""
+"Обратите внимание, что Active Directory не допускает использования "
+"нескольких уровней шифрования в рамках одного соединения. Поскольку SASL/"
+"GSSAPI и SASL/GSS-SPNEGO, которые по умолчанию используются для "
+"аутентификации поставщиком AD или поставщиком LDAP, если соответствующим "
+"образом задан параметр <emphasis>ldap_sasl_mech</emphasis>, обычно требуют "
+"применения SASL sign или seal, при использовании этого параметра привязка к "
+"Active Directory может завершиться ошибкой <quote>Server is unwilling to "
+"perform</quote> и сообщением вида <quote>Cannot bind using sign/seal on a "
+"connection on which TLS or SSL is in effect</quote>. В этом случае параметры "
+"<emphasis>ldap_sasl_minssf</emphasis> и <emphasis>ldap_sasl_maxssf</"
+"emphasis> необходимо установить равными 0, поскольку соединение уже защищено "
+"с помощью TLS."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
 #: sssd-ldap.5.xml:1066
-#, fuzzy
-#| msgid "Default: True (False for AD provider)"
 msgid "Default: true, false for the AD and IPA provider"
-msgstr "По умолчанию: True (False для поставщика данных AD)"
+msgstr "По умолчанию: true; для поставщиков AD и IPA — false"
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><term>
 #: sssd-ldap.5.xml:1073
@@ -14247,14 +14177,15 @@ msgid ""
 "Kerberos locator plugin."
 msgstr ""
 "Так как любой запрос идентификационных данных пользователя или группы из "
-"доверенного домена, который активирован клиентом IPA, разрешается сервером "
+"доверенного домена, инициированный клиентом IPA, обрабатывается сервером "
 "IPA, параметры <quote>ad_server</quote> и <quote>ad_site</quote> влияют "
-"только на то, на каком контроллере домена AD DC будет выполняться проверка "
-"подлинности. В частности, полученные из этих списков адреса будут записаны в "
-"файлы <quote>kdcinfo</quote>, чтение которых выполняет модуль локатора "
-"Kerberos. Дополнительные сведения о модуле локатора Kerberos доступны на "
-"справочной странице<citerefentry> <refentrytitle>sssd_krb5_locator_plugin</"
-"refentrytitle> <manvolnum>8</manvolnum> </citerefentry>."
+"только на выбор контроллера домена AD, на котором будет выполняться "
+"аутентификация. В частности, адреса, полученные из этих списков, "
+"записываются в файлы <quote>kdcinfo</quote>, которые считывает модуль "
+"локатора Kerberos. Дополнительные сведения о модуле локатора Kerberos "
+"доступны на справочной странице <citerefentry> <refentrytitle>"
+"sssd_krb5_locator_plugin</refentrytitle> <manvolnum>8</manvolnum> </"
+"citerefentry>."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-ipa.5.xml:981
@@ -14745,14 +14676,14 @@ msgid ""
 "url=\"https://msdn.microsoft.com/en-us/library/cc223367.aspx\"> [MS-ADTS] "
 "section LDAP extensions</ulink>"
 msgstr ""
-"Поиск участия во вложенных группах выполняется с помощью специального OID "
+"Членство во вложенных группах необходимо искать с помощью специального OID "
 "<quote>:1.2.840.113556.1.4.1941:</quote> в дополнение к полной "
-"синтаксической конструкции DOM:domain.example.org:, чтобы средство обработки "
-"не пыталось интерпретировать символы двоеточия, связанные с OID. Без "
-"использования этого OID разрешение участия во вложенных группах не будет "
-"выполняться. Пример использования приводится ниже, а дополнительные сведения "
-"о OID доступны <ulink url=\"https://msdn.microsoft.com/en-us/library/"
-"cc223367.aspx\">в разделе технической спецификации Active Directory MS, "
+"синтаксической конструкции DOM:domain.example.org:, чтобы анализатор не "
+"пытался интерпретировать символы двоеточия, входящие в запись OID. Если этот "
+"OID не используется, членство во вложенных группах определяться не будет. "
+"Пример использования приводится ниже, а дополнительные сведения об этом OID "
+"доступны <ulink url=\"https://msdn.microsoft.com/en-us/library/"
+"cc223367.aspx\"> в разделе технической спецификации Active Directory MS, "
 "посвящённом расширениям LDAP</ulink>"
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><listitem><para>
@@ -16089,14 +16020,6 @@ msgstr "Настройка SSSD для получения правил sudo"
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-sudo.5.xml:84
-#, fuzzy
-#| msgid ""
-#| "All configuration that is needed on SSSD side is to extend the list of "
-#| "<emphasis>services</emphasis> with \"sudo\" in [sssd] section of "
-#| "<citerefentry> <refentrytitle>sssd.conf</refentrytitle> <manvolnum>5</"
-#| "manvolnum> </citerefentry>. To speed up the LDAP lookups, you can also "
-#| "set search base for sudo rules using <emphasis>ldap_sudo_search_base</"
-#| "emphasis> option."
 msgid ""
 "All configuration that is needed on SSSD side is to extend the list of "
 "<emphasis>services</emphasis> with \"sudo\" in [sssd] section of "
@@ -16109,10 +16032,14 @@ msgid ""
 "section below."
 msgstr ""
 "На стороне SSSD достаточно расширить список <emphasis>служб</emphasis> "
-"добавлением «sudo» в раздел [sssd] <citerefentry> <refentrytitle>sssd.conf</"
-"refentrytitle> <manvolnum>5</manvolnum> </citerefentry>. Чтобы ускорить "
-"поиск LDAP, также можно указать базу поиска для правил sudo с помощью "
-"параметра <emphasis>ldap_sudo_search_base</emphasis>."
+"добавлением «sudo» в раздел [sssd] файла <citerefentry> <refentrytitle>"
+"sssd.conf</refentrytitle> <manvolnum>5</manvolnum> </citerefentry>. Для "
+"повышения безопасности при использовании поставщика LDAP или AD настоятельно "
+"рекомендуется также задать область поиска правил sudo с помощью параметра "
+"<emphasis>ldap_sudo_search_base</emphasis>. Это не только ускоряет поиск в "
+"LDAP, но и ограничивает набор записей LDAP, которые SSSD принимает в "
+"качестве правил sudo. См. раздел <quote>СООБРАЖЕНИЯ БЕЗОПАСНОСТИ</quote> "
+"ниже."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-sudo.5.xml:97
@@ -16180,10 +16107,8 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><title>
 #: sssd-sudo.5.xml:130
-#, fuzzy
-#| msgid "SPECIAL SECTIONS"
 msgid "SECURITY CONSIDERATIONS"
-msgstr "ОСОБЫЕ РАЗДЕЛЫ"
+msgstr "СООБРАЖЕНИЯ БЕЗОПАСНОСТИ"
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-sudo.5.xml:132
@@ -16195,6 +16120,14 @@ msgid ""
 "create or modify such an entry anywhere under the configured search base can "
 "therefore grant themselves or others root privileges on the client machines."
 msgstr ""
+"SSSD рассматривает каждую найденную в пределах области поиска <emphasis>"
+"ldap_sudo_search_base</emphasis> запись с классом объекта правил sudo (по "
+"умолчанию <emphasis>sudoRole</emphasis> ) как действительное правило sudo и "
+"применяет его на клиенте. SSSD не проверяет и не может проверить, кто создал "
+"или изменил это правило. Поэтому любой пользователь, имеющий возможность "
+"создавать или изменять такие записи в пределах заданной области поиска, "
+"может предоставить себе или другим пользователям привилегии root на "
+"клиентских компьютерах."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-sudo.5.xml:142
@@ -16207,6 +16140,15 @@ msgid ""
 "service tools, delegated administrators or other services are allowed to "
 "create entries or to add object classes to existing entries."
 msgstr ""
+"Область поиска должна указывать только на контейнер, в котором право на "
+"запись (создание, изменение, перемещение или переименование записей) "
+"предоставлено исключительно администраторам, которым доверено управление "
+"правилами sudo. В частности, не следует задавать в параметре <emphasis>"
+"ldap_sudo_search_base</emphasis> базовое DN каталога (например, "
+"dc=example,dc=com) или любую другую ветвь каталога, в которой обычным "
+"пользователям, средствам самообслуживания, делегированным администраторам "
+"или другим службам разрешено создавать записи либо добавлять классы объектов "
+"к существующим записям."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-sudo.5.xml:152
@@ -16221,6 +16163,15 @@ msgid ""
 "ou=sudoers,dc=example,dc=com, and to review the access control on that "
 "container."
 msgstr ""
+"Обратите внимание, что для поставщиков LDAP и AD, если параметр <emphasis>"
+"ldap_sudo_search_base</emphasis> не задан, по умолчанию используется "
+"значение параметра <emphasis>ldap_search_base</emphasis>, которое, в свою "
+"очередь, по умолчанию соответствует базовому DN, определённому на основании "
+"RootDSE сервера. В этом случае SSSD выполняет поиск правил sudo во всём "
+"дереве каталога. Поэтому администраторам рекомендуется всегда явно задавать "
+"для параметра <emphasis>ldap_sudo_search_base</emphasis> отдельный "
+"контейнер, например ou=sudoers,dc=example,dc=com, и проверять настройки "
+"управления доступом для этого контейнера."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-sudo.5.xml:163
@@ -16229,6 +16180,10 @@ msgid ""
 "(cn=sudo,$SUFFIX), whose content is protected by the IPA access control. "
 "Overriding it with a broader search base weakens this protection."
 msgstr ""
+"Для поставщика IPA в качестве области поиска по умолчанию используется "
+"собственное дерево sudo IPA (cn=sudo,$SUFFIX), содержимое которого защищено "
+"механизмом управления доступом IPA. Замена этой области поиска на более "
+"широкую ослабляет данную защиту."
 
 #. type: Content of: <reference><refentry><refsect1><title>
 #: sssd-sudo.5.xml:171
@@ -16391,19 +16346,16 @@ msgstr ""
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-sudo.5.xml:270
-#, fuzzy
-#| msgid ""
-#| "2. <emphasis>Set ldap_sudo_search_base</emphasis>. Set the search base to "
-#| "the container that holds the sudo rules to limit the scope of the lookup."
 msgid ""
 "2. <emphasis>Set ldap_sudo_search_base</emphasis>. Set the search base to "
 "the container that holds the sudo rules to limit the scope of the lookup. "
 "This is also important for security, see the <quote>SECURITY CONSIDERATIONS</"
 "quote> section."
 msgstr ""
-"2. <emphasis>Задайте ldap_sudo_search_base</emphasis>. Укажите в качестве "
-"базы поиска контейнер, который содержит правила sudo, чтобы ограничить "
-"область поиска."
+"2. <emphasis>Задайте ldap_sudo_search_base</emphasis>. В качестве области "
+"поиска укажите контейнер, содержащий правила sudo, чтобы ограничить область "
+"поиска. Это также важно с точки зрения безопасности, см. раздел <quote>"
+"СООБРАЖЕНИЯ БЕЗОПАСНОСТИ</quote>."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-sudo.5.xml:276
@@ -16498,7 +16450,7 @@ msgstr ""
 #. type: Content of: <reference><refentry><refsect1><title>
 #: sssd-idp.5.xml:54
 msgid "FULLY QUALIFIED NAMES"
-msgstr ""
+msgstr "ПОЛНЫЕ КВАЛИФИЦИРОВАННЫЕ ИМЕНА"
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-idp.5.xml:56
@@ -16508,6 +16460,10 @@ msgid ""
 "names conflict with local system groups. Fully qualified names keep IdP "
 "groups distinct from local groups."
 msgstr ""
+"По умолчанию поставщик IdP устанавливает для параметра <quote>"
+"use_fully_qualified_names</quote> значение true. Поставщики данных для "
+"идентификации могут разрешать обычным пользователям создавать группы, имена "
+"которых совпадают с именами локальных системных групп."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-idp.5.xml:63
@@ -16520,6 +16476,15 @@ msgid ""
 "quote> or <quote>libvirt@entra_id</quote> for an SSSD domain named "
 "<quote>entra_id</quote>, keeping them distinct from the local groups."
 msgstr ""
+"Например, Entra ID по умолчанию разрешает обычным пользователям создавать "
+"группы безопасности. Пользователь может создать группу с именем <quote>"
+"wheel</quote> или <quote>libvirt</quote> — такими же именами обладают "
+"локальные системные группы, которые могут предоставлять права root "
+"посредством правил <command>sudo</command> или polkit. При включённом "
+"использовании полных квалифицированных имён SSSD возвращает имена таких "
+"групп в виде <quote>wheel@entra_id</quote> или <quote>libvirt@entra_id</"
+"quote> для домена SSSD с именем <quote>entra_id</quote>. Это позволяет "
+"отличать их от локальных групп."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-idp.5.xml:75
@@ -16531,6 +16496,13 @@ msgid ""
 "qualified names when conflicting groups exist, or users can create such "
 "groups, is a misconfiguration of SSSD."
 msgstr ""
+"Прежде чем устанавливать <quote>use_fully_qualified_names = false</quote>, "
+"администраторы должны убедиться, что имена групп IdP не совпадают с именами "
+"локальных системных групп и что обычные пользователи не могут самостоятельно "
+"создавать группы. Совпадение имён может привести к неопределённому "
+"поведению. Отключение использования полных квалифицированных имён при "
+"наличии групп с совпадающими именами или возможности создания таких групп "
+"обычными пользователями является ошибочной настройкой SSSD."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-idp.5.xml:85
@@ -16542,6 +16514,13 @@ msgid ""
 "or permissions allowing them to create groups. SSSD does not check this "
 "policy automatically."
 msgstr ""
+"Для Entra ID необходимо также убедиться, что свойство политики авторизации "
+"<quote>defaultUserRolePermissions.allowedToCreateSecurityGroups</quote> "
+"имеет значение <quote>false</quote>. Это свойство определяет разрешения, "
+"предоставляемые пользователям с ролью по умолчанию. Администраторы также "
+"должны проверить, что обычным пользователям не назначены дополнительные роли "
+"или разрешения, позволяющие создавать группы. SSSD не проверяет эту политику "
+"автоматически."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-idp.5.xml:94
@@ -16552,6 +16531,13 @@ msgid ""
 "<refentrytitle>sssd.conf</refentrytitle> <manvolnum>5</manvolnum> </"
 "citerefentry> for details. These options filter name-based lookups only."
 msgstr ""
+"При установке <quote>use_fully_qualified_names = false</quote> "
+"администраторам следует добавить имена локальных пользователей в параметр "
+"<quote>filter_users</quote>, а имена локальных групп — в параметр <quote>"
+"filter_groups</quote>. Подробную информацию см. на справочной странице "
+"<citerefentry> <refentrytitle>sssd.conf</refentrytitle> <manvolnum>5</"
+"manvolnum> </citerefentry>. Эти параметры фильтруют только запросы поиска по "
+"именам."
 
 #. type: Content of: <reference><refentry><refsect1><para><variablelist><varlistentry><term>
 #: sssd-idp.5.xml:115
@@ -19244,8 +19230,8 @@ msgid ""
 msgstr ""
 "По умолчанию интерфейс InfoPipe `/Users` позволяет запрашивать только "
 "стандартный набор атрибутов POSIX. Этот тот же набор, который возвращает "
-"программа<citerefentry> <refentrytitle>getpwnam</refentrytitle> "
-"<manvolnum>3</manvolnum> </citerefentry>, он содержит: <placeholder "
+"программа <citerefentry> <refentrytitle>getpwnam</refentrytitle> <manvolnum>"
+"3</manvolnum> </citerefentry>, он содержит: <placeholder "
 "type=\"variablelist\" id=\"0\"/>"
 
 #. type: Content of: <reference><refentry><refsect1><variablelist><varlistentry><listitem><para><programlisting>
@@ -19585,19 +19571,19 @@ msgid ""
 "certificate is valid SSSD will extract the public key from the certificate "
 "and convert it into the format expected by sshd."
 msgstr ""
-"Чтобы включить эту возможность, необходимо установить параметр "
-"<quote>ssh_use_certificate_keys</quote> в значение «true» (по умолчанию) в "
-"разделе [ssh] файла <filename>sssd.conf</filename>. Если запись пользователя "
+"Чтобы включить эту возможность, необходимо установить параметр <quote>"
+"ssh_use_certificate_keys</quote> в значение «true» (по умолчанию) в разделе "
+"[ssh] файла <filename>sssd.conf</filename>. Если запись пользователя "
 "содержит сертификаты (подробные сведения доступны в описании параметра "
-"<quote>ldap_user_certificate</quote> на справочной странице "
-"<citerefentry><refentrytitle>sssd-ldap</refentrytitle> <manvolnum>5</"
-"manvolnum></citerefentry>) или имеется сертификат в записи переопределения "
-"для пользователя (подробные сведения доступны на справочной "
-"странице<citerefentry><refentrytitle>sss_override</refentrytitle> "
-"<manvolnum>8</manvolnum></citerefentry> или "
-"<citerefentry><refentrytitle>sssd-ipa</refentrytitle> <manvolnum>5</"
-"manvolnum></citerefentry>) и этот сертификат действителен, то SSSD извлечёт "
-"открытый ключ из сертификата и преобразует его в формат, ожидаемый sshd."
+"<quote>ldap_user_certificate</quote> на справочной странице <citerefentry>"
+"<refentrytitle>sssd-ldap</refentrytitle> <manvolnum>5</manvolnum></"
+"citerefentry>) или имеется сертификат в записи переопределения для "
+"пользователя (подробные сведения доступны на справочной странице "
+"<citerefentry><refentrytitle>sss_override</refentrytitle> <manvolnum>8</"
+"manvolnum></citerefentry> или <citerefentry><refentrytitle>sssd-ipa</"
+"refentrytitle> <manvolnum>5</manvolnum></citerefentry>) и этот сертификат "
+"действителен, то SSSD извлечёт открытый ключ из сертификата и преобразует "
+"его в формат, ожидаемый sshd."
 
 #. type: Content of: <reference><refentry><refsect1><refsect2><para>
 #: sss_ssh_authorizedkeys.1.xml:90
@@ -19648,8 +19634,8 @@ msgid ""
 "certificate validation if the <command>sshd</command> configuration permits "
 "this."
 msgstr ""
-"Следует отметить, что производный открытый ключ SSH можно добавить в "
-"файл<filename>authorized_keys</filename> пользователя для обхода проверки "
+"Следует отметить, что производный открытый ключ SSH можно добавить в файл "
+"<filename>authorized_keys</filename> пользователя для обхода проверки "
 "действительности сертификата, если это позволяет конфигурация <command>sshd</"
 "command>."
 
@@ -20098,12 +20084,12 @@ msgid ""
 "being referred to as a <quote>\"KCM server\"</quote>. The client and server "
 "communicate over a UNIX socket."
 msgstr ""
-"В конфигурации, где кэшами Kerberos управляет KCM, библиотека Kerberos "
-"(обычно используемая через приложение, например <citerefentry> "
-"<refentrytitle>kinit</refentrytitle><manvolnum>1</manvolnum> </"
-"citerefentry>) является <quote>клиентом KCM</quote>, а внутренняя служба KCM "
-"называется <quote>сервером KCM</quote>. Клиент и сервер обмениваются данными "
-"с помощью сокета UNIX."
+"В конфигурации, в которой управление кэшами Kerberos осуществляется с "
+"помощью KCM, библиотека Kerberos (обычно используемая через приложение, "
+"например <citerefentry> <refentrytitle>kinit</refentrytitle><manvolnum>1</"
+"manvolnum> </citerefentry>) называется <quote>клиентом KCM</quote>, а демон "
+"KCM — <quote>сервером KCM</quote>. Клиент и сервер обмениваются данными "
+"через сокет UNIX."
 
 #. type: Content of: <reference><refentry><refsect1><para>
 #: sssd-kcm.8.xml:42
@@ -20452,12 +20438,11 @@ msgid ""
 "manvolnum> </citerefentry> manual page for a complete list. In addition, "
 "there are some KCM-specific options as well."
 msgstr ""
-"Службе kcm можно передавать типовые параметры сервиса SSSD, такие как "
-"<quote>debug_level</quote> или<quote>fd_limit</quote>. Полный список "
-"параметров доступен на справочной странице <citerefentry> "
-"<refentrytitle>sssd.conf</refentrytitle> <manvolnum>5</manvolnum> </"
-"citerefentry>. Кроме того, предусмотрено несколько специфичных для KCM "
-"параметров."
+"Службе kcm можно передавать типовые параметры сервиса SSSD, такие как <quote>"
+"debug_level</quote> или <quote>fd_limit</quote>. Полный список параметров "
+"доступен на справочной странице <citerefentry> <refentrytitle>sssd.conf</"
+"refentrytitle> <manvolnum>5</manvolnum> </citerefentry>. Кроме того, "
+"предусмотрено несколько специфичных для KCM параметров."
 
 #. type: Content of: <reference><refentry><refsect1><variablelist><varlistentry><term>
 #: sssd-kcm.8.xml:233
@@ -23778,16 +23763,16 @@ msgid ""
 "quote>, <quote>NT AUTHORITY</quote> and <quote>BUILTIN</quote> should not be "
 "used as domain names in <filename>sssd.conf</filename>."
 msgstr ""
-"Так как некоторые утилиты позволяют изменять данные управления доступом на "
-"основе SID с помощью имени, а не непосредственного использования SID, SSSD "
-"также поддерживает поиск SID по имени. Чтобы избежать конфликтов, для поиска "
-"известных (Well-Known) SID разрешается использовать только полные имена. "
-"Следовательно, нельзя использовать следующие названия: <quote>NULL "
-"AUTHORITY</quote>, <quote>WORLD AUTHORITY</quote>, <quote> LOCAL AUTHORITY</"
-"quote>, <quote>CREATOR AUTHORITY</quote>, <quote>MANDATORY LABEL AUTHORITY</"
-"quote>, <quote>AUTHENTICATION AUTHORITY</quote>, <quote>NT AUTHORITY</quote> "
-"и <quote>BUILTIN</quote> в качестве имён доменов в <filename>sssd.conf</"
-"filename>."
+"Так как некоторые утилиты позволяют изменять сведения об управлении доступом "
+"на основе SID с помощью имени, а не непосредственно SID, SSSD также "
+"поддерживает поиск SID по имени. Чтобы избежать конфликтов, для поиска "
+"общеизвестных SID можно использовать только полные квалифицированные имена. "
+"Поэтому следующие имена доменов: <quote>NULL AUTHORITY</quote>, <quote>WORLD "
+"AUTHORITY</quote>, <quote>LOCAL AUTHORITY</quote>, <quote>CREATOR AUTHORITY</"
+"quote>, <quote>MANDATORY LABEL AUTHORITY</quote>, <quote>AUTHENTICATION "
+"AUTHORITY</quote>, <quote>NT AUTHORITY</quote> и <quote>BUILTIN</quote> — не "
+"следует использовать в качестве имён доменов в <filename>sssd.conf</filename>"
+"."
 
 #. type: Content of: <varlistentry><term>
 #: include/param_help.xml:3
