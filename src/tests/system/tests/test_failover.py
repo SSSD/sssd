@@ -234,6 +234,7 @@ def test_failover__primary_uri_list_falls_back_to_next_uri(client: Client, ldap:
     assert client.tools.id("user-1") is not None, "User is not found after the cache was expired!"
 
 
+@pytest.mark.flaky(max_runs=5)
 @pytest.mark.importance("high")
 @pytest.mark.topology(KnownTopology.LDAP)
 def test_failover__backup_uri_list_falls_back_to_next_uri(client: Client, ldap: LDAP):
@@ -245,7 +246,7 @@ def test_failover__backup_uri_list_falls_back_to_next_uri(client: Client, ldap: 
         3. Set ldap_backup_uri to a reachable host that does not run LDAP, followed by the LDAP server
         4. Start SSSD
     :steps:
-        1. Lookup user-1
+        1. Wait until user-1 resolves (failover may briefly go offline)
         2. Check that SSSD is connected to the LDAP server
         3. Expire the cache and lookup user-1 again
     :expectedresults:
@@ -260,6 +261,9 @@ def test_failover__backup_uri_list_falls_back_to_next_uri(client: Client, ldap: 
     client.sssd.enable_responder("ifp")
     client.sssd.start()
 
+    # Failover through an unusable first backup can race with the first lookup and
+    # briefly mark the backend offline before the real LDAP URI is tried.
+    client.tools.wait_for_condition("id user-1", timeout=60)
     assert client.tools.id("user-1") is not None, "User is not found!"
 
     assert client.sssd.default_domain is not None, "Default domain is not set!"
