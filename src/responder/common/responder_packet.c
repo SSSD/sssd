@@ -27,6 +27,7 @@
 
 #include "util/util.h"
 #include "responder/common/responder_packet.h"
+#include "sss_client/sss_bot_protocol.h"
 
 #define SSSSRV_PACKET_MEM_SIZE 512
 
@@ -227,6 +228,10 @@ int sss_packet_recv(struct sss_packet *packet, int fd)
 
         /* Allow certain packet types to use a larger buffer. */
         switch (cmd) {
+        case SSS_PAM_BOT_REGISTER:
+            max_recv_size = SSS_BOT_REGISTER_MAX_PACKET_SIZE;
+            break;
+
         case SSS_NSS_GETNAMEBYCERT:
         case SSS_NSS_GETLISTBYCERT:
             max_recv_size = SSS_CERT_PACKET_MAX_RECV_SIZE;

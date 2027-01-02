@@ -1,0 +1,34 @@
+/* Shared FreeIPA principal-format cases for both bot parser interfaces. */
+#ifndef SSS_BOT_TEST_DATA_H_
+#define SSS_BOT_TEST_DATA_H_
+
+static const struct {
+    const char *input;
+    const char *name;
+    uint32_t uid;
+} bot_valid[] = {
+    {"BOT-1-aB0123456789xyZ9", "BOT-1-aB0123456789xyZ9", 1},
+    {"BOT-1000-aB0123456789xyZ9", "BOT-1000-aB0123456789xyZ9", 1000},
+    {"BOT-1000-aB0123456789xyZ9@EXAMPLE.COM",
+     "BOT-1000-aB0123456789xyZ9", 1000},
+    {"BOT-5001-aB0123456789xyZ9@example.com",
+     "BOT-5001-aB0123456789xyZ9", 5001},
+    {"BOT-4294967294-aB0123456789xyZ9",
+     "BOT-4294967294-aB0123456789xyZ9", UINT32_MAX - 1},
+};
+
+static const char *bot_invalid[] = {
+    NULL, "", "user@EXAMPLE.COM", "BOT-", "BOT-1000-", "BOT-1000-@REALM",
+    "BOT~1000~aB0123456789xyZ9", "bot-1000-aB0123456789xyZ9",
+    "BOT-0-aB0123456789xyZ9", "BOT-01000-aB0123456789xyZ9",
+    "BOT-4294967295-aB0123456789xyZ9", "BOT-4294967296-aB0123456789xyZ9",
+    "BOT-18446744073709551616-aB0123456789xyZ9",
+    "BOT-abc-aB0123456789xyZ9", "BOT- 1000-aB0123456789xyZ9",
+    "BOT-+1000-aB0123456789xyZ9", "BOT--1-aB0123456789xyZ9",
+    "BOT-1000-abc", "BOT-1000-aB0123456789xyZ99",
+    "BOT-1000-aB0123456789xyZ", "BOT-1000-aB0123456789xyZ-",
+    "BOT-1000-aB0123456789xyZ/", "BOT-1000-aB0123456789xyZ_",
+    "BOT-1000-aB0123456789xyZ9@", "BOT-1000-aB0123456789xyZ9@R@R",
+};
+
+#endif /* SSS_BOT_TEST_DATA_H_ */

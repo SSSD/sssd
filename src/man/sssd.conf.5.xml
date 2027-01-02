@@ -3292,6 +3292,63 @@ pam_json_services = gdm-switchable-auth
                     </listitem>
                 </varlistentry>
                 <varlistentry>
+                    <term>bot_accounts_enabled (boolean)</term>
+                    <listitem>
+                        <para>
+                            Enable bot accounts for this domain.
+                        </para>
+                        <para>
+                            Bot accounts are special, ephemeral accounts,
+                            that represent a workload acting on behalf of a
+                            real user. The bot name has the format:
+                            BOT-$UID-$RANDOM where $UID is the user ID of the
+                            desired user and $RANDOM is an auto-generated random
+                            string of 16 ASCII letters or digits to distinguish
+                            between multiple workloads. UID zero, leading zeroes
+                            and the invalid UID UINT32_MAX are not accepted.
+                        </para>
+                        <para>
+                            When SSSD resolves the bot input name it lookups the
+                            UID in the cache and creates a transformed user
+                            entry where the original username is set to the bot
+                            name and the original shell is set to
+                            sss-confined-shell, keeping the UID, GID and GECOS
+                            fields intact.
+                        </para>
+                        <para>
+                            <emphasis>NOTE:</emphasis> This is currently useful
+                            for IPA users only.
+                        </para>
+                        <para>
+                            Workload sessions require verified FreeIPA PAC
+                            client claims, registered by the SSSD Kerberos
+                            authdata plugin through a privileged local process
+                            such as sshd. SSSD must be built with Samba PAC
+                            client-claims decoding support. Missing, malformed
+                            or expired context prevents opening the session;
+                            authentication indicators are no longer accepted
+                            as a source of workload metadata.
+                        </para>
+                        <para>
+                            The mandatory claims are exported through PAM as
+                            SSS_BOT_CLAIM_VERSION, SSS_BOT_OBO_PRINCIPAL,
+                            SSS_BOT_OBO_USERNAME, SSS_BOT_SERVICE_PRINCIPAL and
+                            SSS_BOT_SERVICE_REQUEST_ID. SSS_BOT_NAME,
+                            SSS_BOT_ORIGINAL_USER and SSS_BOT_ORIGINAL_SHELL
+                            describe the local session. Optional service
+                            metadata is not exported. The OAuth2 token is
+                            never part of the downstream claims or environment.
+                        </para>
+                        <para>
+                            If set to TRUE, SSSD will look up bot accounts
+                            for this domain.
+                        </para>
+                        <para>
+                            Default: FALSE
+                        </para>
+                    </listitem>
+                </varlistentry>
+                <varlistentry>
                     <term>auth_provider (string)</term>
                     <listitem>
                         <para>

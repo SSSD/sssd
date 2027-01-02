@@ -165,3 +165,30 @@ AC_CHECK_MEMBERS([struct PAC_UPN_DNS_INFO.ex], ,
                     #include <gen_ndr/krb5pac.h>
                     #include <gen_ndr/krb5pac.h>]])
 CFLAGS=$SAVE_CFLAGS
+
+dnl Client claims are optional for older Samba builds, but required for WIs.
+sss_have_ipa_pac_claims=no
+if test x"$with_samba" = xyes; then
+    SAVE_CFLAGS=$CFLAGS
+    SAVE_LIBS=$LIBS
+    CFLAGS="$CFLAGS $NDR_KRB5PAC_CFLAGS"
+    LIBS="$NDR_KRB5PAC_LIBS $LIBS"
+    AC_MSG_CHECKING([for Samba PAC client claims decoder])
+    AC_LINK_IFELSE(
+        [AC_LANG_PROGRAM([[
+            #include <ndr.h>
+            #include <gen_ndr/claims.h>
+            extern enum ndr_err_code ndr_pull_CLAIMS_SET_METADATA_NDR(
+                struct ndr_pull *, ndr_flags_type,
+                struct CLAIMS_SET_METADATA_NDR *);
+        ]], [[return ndr_pull_CLAIMS_SET_METADATA_NDR(0, 0, 0);]])],
+        [sss_have_ipa_pac_claims=yes])
+    AC_MSG_RESULT([$sss_have_ipa_pac_claims])
+    AS_IF([test x"$sss_have_ipa_pac_claims" = xyes],
+          [AC_DEFINE([HAVE_IPA_PAC_CLAIMS], [1],
+                     [Samba supports decoding PAC client claims])])
+    CFLAGS=$SAVE_CFLAGS
+    LIBS=$SAVE_LIBS
+fi
+AM_CONDITIONAL([HAVE_IPA_PAC_CLAIMS],
+               [test x"$sss_have_ipa_pac_claims" = xyes])
