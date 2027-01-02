@@ -662,6 +662,8 @@ static int get_san(TALLOC_CTX *mem_ctx, X509 *cert, struct san_list **san_list)
             ret = add_to_san_list(mem_ctx, true,
                                   openssl_name_type_to_san_opt(current->type),
                                   data, len, &item);
+            /* add_to_san_list() creates its own copy of the data */
+            talloc_free(data);
             if (ret != 0) {
                 goto done;
             }
@@ -689,6 +691,8 @@ static int get_san(TALLOC_CTX *mem_ctx, X509 *cert, struct san_list **san_list)
             ret = add_to_san_list(mem_ctx, true,
                                   openssl_name_type_to_san_opt(current->type),
                                   data, len, &item);
+            /* add_to_san_list() creates its own copy of the data */
+            talloc_free(data);
             if (ret != 0) {
                 goto done;
             }
@@ -834,7 +838,8 @@ static int get_extended_key_usage_oids(TALLOC_CTX *mem_ctx,
         len = OBJ_obj2txt(oid_buf, sizeof(oid_buf),
                           sk_ASN1_OBJECT_value(extusage, c), 1);
         if (len < 0) {
-            return EIO;
+            ret = EIO;
+            goto done;
         }
 
         oids_list[c] = talloc_strndup(oids_list, oid_buf, len);
